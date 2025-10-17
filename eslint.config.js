@@ -34,7 +34,7 @@ export default [
       '@typescript-eslint/no-empty-function': 0,
       '@typescript-eslint/no-explicit-any': 0,
       eqeqeq: 2,
-      "prettier/prettier": "warn"
+      'prettier/prettier': 'warn',
     },
   },
   // 修改7: 使用展开运算符展开配置
