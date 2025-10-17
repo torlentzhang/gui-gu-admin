@@ -1,15 +1,13 @@
 <script setup lang="ts">
-for (let i = 0;i < 10;i++) {
-  console.log(i);
+for (let i = 0; i < 10; i++) {
+  console.log(i)
 }
 </script>
-  
+
 <template>
   <div>
     <h1>我是app</h1>
   </div>
 </template>
 
-<style scoped>
-
-</style>
+<style scoped></style>
