@@ -10,5 +10,5 @@ const app = createApp(App) // 创建app
 app.use(ElementPlus, {
   locale: zhCn,
 })
-
+console.log('========>', import.meta.env)
 app.mount('#app') // 挂载
