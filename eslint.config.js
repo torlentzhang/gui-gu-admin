@@ -17,27 +17,27 @@ export default [
       prettier: pluginPrettier,
     },
     // 修改4: 使用 configs 而不是字符串
-    extends: [js.configs.recommended],
     languageOptions: {
       // 修改5: 添加了 parser 选项
       globals: globals.browser,
       parser: tseslint.parser,
     },
     rules: {
-      'no-var': 2,
-      'no-sequences': 1,
-      'no-extra-bind': 2,
-      'no-extra-boolean-cast': 2,
-      'no-extra-parens': 2,
-      'no-extra-semi': 2,
-      'no-trailing-spaces': 2,
-      '@typescript-eslint/no-empty-function': 0,
-      '@typescript-eslint/no-explicit-any': 0,
-      eqeqeq: 2,
-      'prettier/prettier': 'warn',
+      'no-var': 2, // 禁止使用 var
+      'no-sequences': 1, // 禁止使用不必要的括号
+      'no-extra-bind': 2, // 禁止不必要的 bind
+      'no-extra-boolean-cast': 2, // 禁止使用不必要的布尔转换
+      'no-extra-parens': 2, // 禁止使用不必要的括号
+      'no-extra-semi': 2, // 禁止使用不必要的分号
+      'no-trailing-spaces': 2, // 禁止使用不必要的空格
+      '@typescript-eslint/no-empty-function': 0, // 禁止使用空函数
+      '@typescript-eslint/no-explicit-any': 0, // 禁止使用 any
+      eqeqeq: 2, // 要求使用 === 和 !==
+      'prettier/prettier': 'warn', // 使用 prettier
     },
   },
   // 修改7: 使用展开运算符展开配置
+  js.configs.recommended, // 直接引用 js.configs.recommended，因为它是一个配置对象而不是数组
   ...tseslint.configs.recommended,
   ...pluginVue.configs['flat/essential'],
   configPrettier,

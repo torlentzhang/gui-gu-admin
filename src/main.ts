@@ -1,5 +1,14 @@
 import { createApp } from 'vue'
-import './style.css'
 import App from './App.vue'
 
-createApp(App).mount('#app')
+import ElementPlus from 'element-plus' // element-plus
+import 'element-plus/dist/index.css' // element-plus样式
+import zhCn from 'element-plus/es/locale/lang/zh-cn' // element-plus中文语言包
+
+const app = createApp(App) // 创建app
+// 使用element-plus
+app.use(ElementPlus, {
+  locale: zhCn,
+})
+
+app.mount('#app') // 挂载

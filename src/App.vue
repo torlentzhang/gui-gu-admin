@@ -1,12 +1,12 @@
 <script setup lang="ts">
-for (let i = 0; i < 10; i++) {
-  console.log(i)
-}
+import { Edit } from '@element-plus/icons-vue'
 </script>
 
 <template>
   <div>
     <h1>我是app</h1>
+    <el-button type="primary" :icon="Edit">编辑</el-button>
+    <el-button type="success">成功</el-button>
   </div>
 </template>
 
