@@ -1,5 +1,5 @@
 import { createApp } from 'vue'
-import App from './App.vue'
+import App from '@/App.vue'
 
 import ElementPlus from 'element-plus' // element-plus
 import 'element-plus/dist/index.css' // element-plus样式
