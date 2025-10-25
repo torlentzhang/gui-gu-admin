@@ -15,10 +15,12 @@ export default defineConfig({
   },
   plugins: [
     vue(),
+    // 引入svg图标
     createSvgIconsPlugin({
       iconDirs: [path.resolve(process.cwd(), 'src/assets/icons')],
       symbolId: 'icon-[dir]-[name]',
     }),
+    // 引入mock数据
     viteMockServe({
       mockPath: 'mock', // 指定mock文件目录
       enable: true, // 是否启用

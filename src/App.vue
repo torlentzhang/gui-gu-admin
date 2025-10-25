@@ -1,13 +1,23 @@
 <script setup lang="ts">
-import { Edit } from '@element-plus/icons-vue'
+import request from './utils/request'
+import { onMounted } from 'vue'
+
+onMounted(async () => {
+  const res = await request({
+    url: '/user/login',
+    method: 'post',
+    data: {
+      username: 'admin',
+      password: '111111',
+    },
+  })
+  console.log('=========', res)
+})
 </script>
 
 <template>
   <div>
-    <h1>我是app</h1>
-    <SvgIcon iconName="home"></SvgIcon>
-    <el-button type="primary" :icon="Edit">编辑</el-button>
-    <el-button type="success">成功</el-button>
+    <h1>测试axios</h1>
   </div>
 </template>
 
