@@ -1,15 +1,15 @@
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
+import { defineConfig } from 'vite' // 引入vite
+import vue from '@vitejs/plugin-vue' // 引入vue插件
 import path from 'path' // node.js的路径模块
 
-import { createSvgIconsPlugin } from 'vite-plugin-svg-icons'
-
+import { createSvgIconsPlugin } from 'vite-plugin-svg-icons' // svg图标
+import { viteMockServe } from 'vite-plugin-mock' // mock数据
 // https://vite.dev/config/
 export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        additionalData: `@use "@/styles/variable.scss" as *;`,
+        additionalData: `@use "@/styles/variable.scss" as *;`, // 引入全局scss变量
       },
     },
   },
@@ -18,6 +18,10 @@ export default defineConfig({
     createSvgIconsPlugin({
       iconDirs: [path.resolve(process.cwd(), 'src/assets/icons')],
       symbolId: 'icon-[dir]-[name]',
+    }),
+    viteMockServe({
+      mockPath: 'mock', // 指定mock文件目录
+      enable: true, // 是否启用
     }),
   ],
   resolve: {
