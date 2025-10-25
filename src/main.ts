@@ -10,9 +10,11 @@ import 'virtual:svg-icons-register' // 引入svg注册插件
 import globalComponents from '@/components'
 
 const app = createApp(App) // 创建app
+
 app.use(globalComponents) // 使用自定义插件
-// 使用element-plus
-app.use(ElementPlus, {
-  locale: zhCn,
-})
+app.use(ElementPlus, { locale: zhCn }) // 使用element-plus,配置为中文
+
+// 引入全局样式
+import '@/styles/index.scss'
+
 app.mount('#app') // 挂载

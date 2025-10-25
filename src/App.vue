@@ -11,4 +11,10 @@ import { Edit } from '@element-plus/icons-vue'
   </div>
 </template>
 
-<style scoped></style>
+<style scoped lang="scss">
+div {
+  h1 {
+    color: $color;
+  }
+}
+</style>

@@ -6,6 +6,13 @@ import { createSvgIconsPlugin } from 'vite-plugin-svg-icons'
 
 // https://vite.dev/config/
 export default defineConfig({
+  css: {
+    preprocessorOptions: {
+      scss: {
+        additionalData: `@use "@/styles/variable.scss" as *;`,
+      },
+    },
+  },
   plugins: [
     vue(),
     createSvgIconsPlugin({
