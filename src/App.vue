@@ -12,6 +12,7 @@ onMounted(async () => {
 </script>
 
 <template>
+  <router-view></router-view>
   <div>
     <h1>测试axios</h1>
   </div>
