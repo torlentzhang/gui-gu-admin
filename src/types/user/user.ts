@@ -17,7 +17,7 @@ export interface LoginRequest {
   password: string
 }
 // 获取用户信息请求
-export interface MockRequest {
+export interface UserInfoRequest {
   body: LoginRequest
   headers: {
     token?: string

@@ -1,1 +1,1 @@
-export * from './user.ts'
+export * from '@/types/user/user'

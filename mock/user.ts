@@ -26,7 +26,7 @@ function createUserList() {
   ]
 }
 
-import type { LoginRequest, MockRequest } from '../src/types'
+import type { LoginRequest, UserInfoRequest } from '../src/types/user/user'
 export default [
   // 用户登录接口
   {
@@ -50,7 +50,7 @@ export default [
   {
     url: '/api/user/info',
     method: 'get',
-    response: (request: MockRequest) => {
+    response: (request: UserInfoRequest) => {
       //获取请求头携带token
       const token = request.headers.token
       //查看用户信息是否包含有次token用户
