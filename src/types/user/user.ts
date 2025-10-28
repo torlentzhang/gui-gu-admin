@@ -20,7 +20,7 @@ export interface LoginRequest {
 export interface UserInfoRequest {
   body: LoginRequest
   headers: {
-    token?: string
+    token: string
   }
 }
 // 登录响应
@@ -35,7 +35,7 @@ export interface LoginResponse {
 export interface UserInfoResponse {
   code: number
   data: {
-    checkUser?: UserInfo
-    message?: string
+    checkUser: UserInfo
+    message: string
   }
 }

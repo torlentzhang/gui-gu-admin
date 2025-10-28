@@ -1,0 +1,40 @@
+import { defineStore } from 'pinia' // 引入定义store的方法
+import { reqLogin } from '@/api/user' // 引入登录接口请求方法
+import { GET_TOKEN, SET_TOKEN } from '@/utils/token'
+
+import type { LoginRequest } from '@/types' // 引入登录请求数据类型
+import type { UserState } from '@/store/modules/types' // 引入用户状态数据类型
+
+const useUserStore = defineStore('User', {
+  // 数据
+  state: (): UserState => {
+    return {
+      token: GET_TOKEN(),
+    }
+  },
+  // 逻辑
+  actions: {
+    /**
+     * 用户登录功能
+     * @param loginForm 登录表单数据，包含用户名和密码
+     * @returns 登录成功则解析为undefined，失败则拒绝并返回错误信息
+     */
+    async userLogin(loginForm: LoginRequest): Promise<void> {
+      try {
+        const res = await reqLogin(loginForm)
+        if (res.code === 200) {
+          this.token = res.data.token as string
+          SET_TOKEN(res.data.token as string)
+        } else {
+          return Promise.reject(new Error(res.data.message || '登录失败'))
+        }
+      } catch {
+        return Promise.reject(new Error('网络错误'))
+      }
+    },
+  },
+  // 简化数据
+  getters: {},
+})
+
+export default useUserStore
