@@ -4,7 +4,7 @@ import { Lock, User } from '@element-plus/icons-vue' // 引入图标
 import useUserStore from '@/store/modules/user' // 引入用户store
 import { ElNotification } from 'element-plus' // 引入通知组件
 import { useRouter } from 'vue-router' // 引入路由
-import { getDateTime } from '@/utils/time'
+import { getDateTime } from '@/utils/time' // 引入时间工具类
 
 defineOptions({
   name: 'YunLogin',
@@ -13,12 +13,24 @@ const useStore = useUserStore() // 获取用户store实例
 const $router = useRouter() // 获取路由实例
 const loginForm = reactive({ username: '', password: '' }) // 登录表单数据
 let isLoading = ref(false) // 登录加载状态标识
+const loginFormRef = ref() // 登录表单实例
+const rules = {
+  username: [
+    { required: true, message: '请输入用户名', trigger: 'blur' },
+    { min: 5, max: 10, message: '请输入5-10位账户名', trigger: 'blur' },
+  ],
+  password: [
+    { required: true, message: '请输入用户名', trigger: 'blur' },
+    { min: 5, max: 10, message: '请输入5-10位账户名', trigger: 'blur' },
+  ],
+}
 
 /**
  * 处理用户登录操作
  * 调用用户store中的登录方法验证用户凭据，并在成功时跳转到主页，失败时显示错误提示
  */
 const login = async (): Promise<void> => {
+  await loginFormRef.value.validate() // 验证表单数据
   isLoading.value = true // 显示加载状态
   try {
     await useStore.userLogin(loginForm)
@@ -37,7 +49,6 @@ const login = async (): Promise<void> => {
     })
   }
 }
-getDateTime()
 </script>
 
 <template>
@@ -46,13 +57,13 @@ getDateTime()
       <el-col :span="12" :xs="0"></el-col>
       <!-- 登录表单开始 -->
       <el-col :span="12" :xs="24">
-        <el-form class="login-form">
+        <el-form class="login-form" :model="loginForm" :rules="rules" ref="loginFormRef">
           <h1>Hello</h1>
           <h2>欢迎来到硅谷甄选</h2>
-          <el-form-item>
+          <el-form-item prop="username">
             <el-input :prefix-icon="User" v-model="loginForm.username"></el-input>
           </el-form-item>
-          <el-form-item>
+          <el-form-item prop="password">
             <el-input :prefix-icon="Lock" type="password" v-model="loginForm.password" show-password></el-input>
           </el-form-item>
           <el-form-item>
