@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import YunLogo from '@/components/Logo.vue'
 defineOptions({
   name: 'YunLayout',
 })
@@ -7,7 +8,9 @@ defineOptions({
 <template>
   <div class="layout-container">
     <!-- 左侧菜单开始 -->
-    <div class="layout-left-menu"></div>
+    <div class="layout-left-menu">
+      <YunLogo></YunLogo>
+    </div>
     <!-- 左侧菜单结束 -->
 
     <!-- 顶部导航开始 -->
