@@ -14,14 +14,29 @@ const $router = useRouter() // 获取路由实例
 const loginForm = reactive({ username: '', password: '' }) // 登录表单数据
 let isLoading = ref(false) // 登录加载状态标识
 const loginFormRef = ref() // 登录表单实例
+const validatorUsername = (_rule: unknown, value: string, callback: (error?: Error) => void) => {
+  if (value.length < 5 || value.length > 10) {
+    callback(new Error('用户名长度应该在5-10位之间'))
+  } else {
+    callback()
+  }
+}
+const validatorPassword = (_rule: unknown, value: string, callback: (error?: Error) => void) => {
+  if (value.length > 5) {
+    callback()
+  } else {
+    callback(new Error('密码长度不能小于六位'))
+  }
+}
+// 定义表单验证规则
 const rules = {
   username: [
     { required: true, message: '请输入用户名', trigger: 'blur' },
-    { min: 5, max: 10, message: '请输入5-10位账户名', trigger: 'blur' },
+    { validator: validatorUsername, trigger: 'blur' },
   ],
   password: [
     { required: true, message: '请输入用户名', trigger: 'blur' },
-    { min: 5, max: 10, message: '请输入5-10位账户名', trigger: 'blur' },
+    { validator: validatorPassword, trigger: 'blur' },
   ],
 }
 
