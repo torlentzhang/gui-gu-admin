@@ -6,14 +6,14 @@ export const constantRoutes = [
     meta: { title: '登录' },
   },
   {
-    name: 'yun-home',
-    path: '/home',
-    component: () => import('@/views/Home/index.vue'),
+    name: 'yun-layout',
+    path: '/layout',
+    component: () => import('@/layout/index.vue'),
     meta: { title: '首页' },
   },
   {
     path: '/',
-    redirect: '/home',
+    redirect: '/layout',
   },
   {
     name: 'yun-404',

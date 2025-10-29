@@ -49,7 +49,7 @@ const login = async (): Promise<void> => {
   isLoading.value = true // 显示加载状态
   try {
     await useStore.userLogin(loginForm)
-    $router.push('/home') // 跳转到主页
+    $router.push('/layout') // 跳转到主页
     ElNotification({
       type: 'success',
       message: '登录成功',
