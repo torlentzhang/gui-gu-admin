@@ -24,6 +24,7 @@ const title = import.meta.env.VITE_APP_TITLE // 从env中引入项目标题
     height: 40px;
   }
   p {
+    color: white;
     font-size: $logo-container-fontsize;
   }
 }

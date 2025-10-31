@@ -1,15 +1,28 @@
 <script lang="ts" setup>
-import YunLogo from '@/components/Logo.vue'
+import YunLogo from '@/components/YunLogo.vue'
+import YunMenu from '@/components/YunMenu.vue'
+import { useRouter } from 'vue-router'
 defineOptions({
   name: 'YunLayout',
 })
+
+const router = useRouter() // 路由实例
+const routes = [...router.options.routes] // 获取路由配置
 </script>
 
 <template>
   <div class="layout-container">
     <!-- 左侧菜单开始 -->
     <div class="layout-left-menu">
+      <!-- logo -->
       <YunLogo></YunLogo>
+      <!-- 滚动条 -->
+      <el-scrollbar class="left-menu-scrollbar">
+        <!-- 菜单展示 -->
+        <el-menu background-color="#212f3d" text-color="white">
+          <YunMenu :routesArray="routes"></YunMenu>
+        </el-menu>
+      </el-scrollbar>
     </div>
     <!-- 左侧菜单结束 -->
 
@@ -33,6 +46,12 @@ defineOptions({
     width: $layout-leftmenu-with;
     height: 100vh;
     background-color: $layout-leftmenu-color;
+    .left-menu-scrollbar {
+      height: calc(100vh - $logo-container-height);
+      .el-menu {
+        border: none;
+      }
+    }
   }
   .layout-top-tabbar {
     position: fixed;

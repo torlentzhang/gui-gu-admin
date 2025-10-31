@@ -5,7 +5,7 @@ defineOptions({
 </script>
 
 <template>
-  <div class="home">我是一级路由home</div>
+  <div class="home">我是二级路由home</div>
 </template>
 
 <style scoped></style>
