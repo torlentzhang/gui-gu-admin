@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { reactive, ref } from 'vue' // 引入响应式API
-import { Lock, User } from '@element-plus/icons-vue' // 引入图标
+import { Lock, User } from '@element-plus/icons-vue'
 import useUserStore from '@/store/modules/user' // 引入用户store
 import { ElNotification } from 'element-plus' // 引入通知组件
 import { useRouter } from 'vue-router' // 引入路由

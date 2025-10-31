@@ -9,14 +9,19 @@ import router from '@/router' // 引入路由
 import ElementPlus from 'element-plus' // element-plus
 import 'element-plus/dist/index.css' // element-plus样式
 import zhCn from 'element-plus/es/locale/lang/zh-cn' // element-plus中文语言包
-import pinia from '@/store'
+import * as ElementPlusIconsVue from '@element-plus/icons-vue' // element-plus图标库
+import pinia from '@/store' // 引入pinia状态管理
 import 'virtual:svg-icons-register' // 引入svg注册插件
 
 const app = createApp(App) // 创建app
 
 app.use(globalComponents) // 使用自定义插件
 app.use(ElementPlus, { locale: zhCn }) // 使用element-plus,配置为中文
+// 全局注册element-plus图标组件
+for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+  app.component(key, component)
+}
 app.use(router) // 使用路由
-app.use(pinia)
+app.use(pinia) // 使用pinia状态管理
 
 app.mount('#app') // 挂载

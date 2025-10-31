@@ -1,7 +1,8 @@
 <script lang="ts" setup>
-import YunLogo from '@/components/YunLogo.vue'
-import YunMenu from '@/components/YunMenu.vue'
+import YunLogo from '@/layout/YunLogo/YunLogo.vue'
+import YunMenu from '@/layout/YunMenu/YunMenu.vue'
 import { useRouter } from 'vue-router'
+import YunMain from '@/layout/YunMain/YunMain.vue'
 defineOptions({
   name: 'YunLayout',
 })
@@ -19,7 +20,7 @@ const routes = [...router.options.routes] // 获取路由配置
       <!-- 滚动条 -->
       <el-scrollbar class="left-menu-scrollbar">
         <!-- 菜单展示 -->
-        <el-menu background-color="#212f3d" text-color="white">
+        <el-menu background-color="#212f3d" text-color="white" router>
           <YunMenu :routesArray="routes"></YunMenu>
         </el-menu>
       </el-scrollbar>
@@ -32,7 +33,7 @@ const routes = [...router.options.routes] // 获取路由配置
 
     <!-- 内容展示区开始 -->
     <div class="layout-main">
-      <p style="height: 10000px; background-color: azure">111</p>
+      <YunMain></YunMain>
     </div>
     <!-- 内容展示区结束 -->
   </div>
