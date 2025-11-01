@@ -30,5 +30,6 @@ export default defineConfig({
     alias: {
       '@': path.resolve(__dirname, 'src'), // @ -> src
     },
+    extensions: ['.js', '.ts', '.vue'], // 引入时省略文件后缀
   },
 })

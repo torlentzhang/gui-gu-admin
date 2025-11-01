@@ -1,8 +1,12 @@
 <script lang="ts" setup>
+// 引入子组件
 import YunLogo from '@/layout/YunLogo/YunLogo.vue'
 import YunMenu from '@/layout/YunMenu/YunMenu.vue'
-import { useRouter, useRoute } from 'vue-router'
 import YunMain from '@/layout/YunMain/YunMain.vue'
+import YunTabbar from '@/layout/YunTabbar/index.vue'
+// 引入路由
+import { useRouter, useRoute } from 'vue-router'
+
 defineOptions({
   name: 'YunLayout',
 })
@@ -28,7 +32,9 @@ const routes = [...router.options.routes] // 获取路由配置
     <!-- 左侧菜单结束 -->
 
     <!-- 顶部导航开始 -->
-    <div class="layout-top-tabbar"></div>
+    <div class="layout-top-tabbar">
+      <YunTabbar></YunTabbar>
+    </div>
     <!-- 顶部导航结束 -->
 
     <!-- 内容展示区开始 -->
