@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import YunLogo from '@/layout/YunLogo/YunLogo.vue'
 import YunMenu from '@/layout/YunMenu/YunMenu.vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import YunMain from '@/layout/YunMain/YunMain.vue'
 defineOptions({
   name: 'YunLayout',
 })
-
-const router = useRouter() // 路由实例
+const route = useRoute() // 路由实例
+const router = useRouter() // 路由器实例
 const routes = [...router.options.routes] // 获取路由配置
 </script>
 
@@ -20,7 +20,7 @@ const routes = [...router.options.routes] // 获取路由配置
       <!-- 滚动条 -->
       <el-scrollbar class="left-menu-scrollbar">
         <!-- 菜单展示 -->
-        <el-menu background-color="#212f3d" text-color="white" router>
+        <el-menu background-color="#212f3d" text-color="white" router :default-active="route.path">
           <YunMenu :routesArray="routes"></YunMenu>
         </el-menu>
       </el-scrollbar>

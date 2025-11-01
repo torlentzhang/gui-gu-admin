@@ -10,10 +10,10 @@ const routes = routesArray.filter((route) => route.meta) // 过滤掉没有meta�
     <!-- 没有子路由 -->
     <template v-if="!route.children">
       <el-menu-item :index="route.path" v-if="!route.meta?.hidden">
+        <el-icon>
+          <component :is="route.meta?.icon"></component>
+        </el-icon>
         <template #title>
-          <el-icon>
-            <component :is="route.meta?.icon"></component>
-          </el-icon>
           <span>{{ route.meta?.title }}</span>
         </template>
       </el-menu-item>
@@ -21,10 +21,10 @@ const routes = routesArray.filter((route) => route.meta) // 过滤掉没有meta�
     <!-- 子路由只有一个 -->
     <template v-else-if="route.children && route.children.length === 1">
       <el-menu-item :index="route.children[0]!.path" v-if="!route.children[0]!.meta?.hidden">
+        <el-icon>
+          <component :is="route.children[0]!.meta?.icon"></component>
+        </el-icon>
         <template #title>
-          <el-icon>
-            <component :is="route.children[0]!.meta?.icon"></component>
-          </el-icon>
           <span>{{ route.children[0]!.meta?.title }}</span>
         </template>
       </el-menu-item>
