@@ -1,9 +1,16 @@
 <script lang="ts" setup>
+import useLayoutSettingStore from '@/store/modules/setting'
+
+const settingStore = useLayoutSettingStore()
+// 刷新页面
+function refresh() {
+  settingStore.changeRefreshFlag()
+}
 defineOptions({ name: 'AdminBar' })
 </script>
 
 <template>
-  <el-button size="small" icon="Refresh" circle></el-button>
+  <el-button size="small" icon="Refresh" circle @click="refresh"></el-button>
   <el-button size="small" icon="FullScreen" circle></el-button>
   <el-button size="small" icon="Setting" circle></el-button>
   <img src="/logo.png" style="height: 24px; width: 24px; margin: 0 10px" />
