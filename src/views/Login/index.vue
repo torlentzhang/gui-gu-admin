@@ -9,7 +9,7 @@ import { getDateTime } from '@/utils/time' // 引入时间工具类
 defineOptions({
   name: 'YunLogin',
 })
-const useStore = useUserStore() // 获取用户store实例
+const userStore = useUserStore() // 获取用户store实例
 const $router = useRouter() // 获取路由实例
 const loginForm = reactive({ username: '', password: '' }) // 登录表单数据
 let isLoading = ref(false) // 登录加载状态标识
@@ -48,7 +48,7 @@ const login = async (): Promise<void> => {
   await loginFormRef.value.validate() // 验证表单数据
   isLoading.value = true // 显示加载状态
   try {
-    await useStore.userLogin(loginForm)
+    await userStore.userLogin(loginForm)
     $router.push('/layout') // 跳转到主页
     ElNotification({
       type: 'success',

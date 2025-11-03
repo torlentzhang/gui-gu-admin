@@ -9,7 +9,7 @@ export const constantRoutes = [
     name: 'yun-layout',
     path: '/layout',
     component: () => import('@/layout/index.vue'),
-    meta: { title: 'layout' },
+    meta: { title: '' },
     redirect: '/layout/home',
     children: [
       {
@@ -46,6 +46,7 @@ export const constantRoutes = [
     path: '/acl',
     component: () => import('@/layout/index.vue'),
     meta: { title: '权限管理', icon: 'Setting' },
+    redirect: '/acl/permission',
     children: [
       {
         name: 'yun-permission',
@@ -72,6 +73,7 @@ export const constantRoutes = [
     path: '/product',
     component: () => import('@/layout/index.vue'),
     meta: { title: '商品管理', icon: 'Goods' },
+    redirect: '/product/attr',
     children: [
       {
         name: 'yun-attr',
@@ -93,7 +95,7 @@ export const constantRoutes = [
       },
       {
         name: 'yun-tradmark',
-        path: '/product/attr',
+        path: '/product/tradmark',
         component: () => import('@/views/product/tradmark/index.vue'),
         meta: { title: '品牌管理', icon: 'Medal' },
       },

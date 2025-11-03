@@ -5,7 +5,7 @@ import { GET_TOKEN, SET_TOKEN } from '@/utils/token'
 import type { LoginRequest } from '@/types' // 引入登录请求数据类型
 import type { UserState } from '@/store/modules/types' // 引入用户状态数据类型
 
-const useUserStore = defineStore('User', {
+const useUserStore = defineStore('UserStore', {
   // 数据
   state: (): UserState => {
     return {

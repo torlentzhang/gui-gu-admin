@@ -19,6 +19,7 @@ const title = import.meta.env.VITE_APP_TITLE // 从env中引入项目标题
   height: $logo-container-height;
   width: 100%;
   align-items: center;
+  padding: 0 10px;
   img {
     width: 40px;
     height: 40px;
@@ -26,6 +27,7 @@ const title = import.meta.env.VITE_APP_TITLE // 从env中引入项目标题
   p {
     color: white;
     font-size: $logo-container-fontsize;
+    margin-left: 10px;
   }
 }
 </style>

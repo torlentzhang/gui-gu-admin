@@ -6,25 +6,26 @@ import YunMain from '@/layout/YunMain/YunMain.vue'
 import YunTabbar from '@/layout/YunTabbar/index.vue'
 // 引入路由
 import { useRouter, useRoute } from 'vue-router'
+import useLayoutSettingStore from '@/store/modules/setting'
+const settingStore = useLayoutSettingStore()
 
-defineOptions({
-  name: 'YunLayout',
-})
-const route = useRoute() // 路由实例
+const $route = useRoute() // 路由实例
 const router = useRouter() // 路由器实例
 const routes = [...router.options.routes] // 获取路由配置
+
+defineOptions({ name: 'YunLayout' })
 </script>
 
 <template>
   <div class="layout-container">
     <!-- 左侧菜单开始 -->
-    <div class="layout-left-menu">
+    <div class="layout-left-menu" :class="{ fold: settingStore.isFold ? true : false }">
       <!-- logo -->
       <YunLogo></YunLogo>
       <!-- 滚动条 -->
       <el-scrollbar class="left-menu-scrollbar">
         <!-- 菜单展示 -->
-        <el-menu background-color="#212f3d" text-color="white" router :default-active="route.path">
+        <el-menu :collapse="settingStore.isFold ? true : false" background-color="#212f3d" text-color="white" router :default-active="$route.path">
           <YunMenu :routesArray="routes"></YunMenu>
         </el-menu>
       </el-scrollbar>
@@ -32,13 +33,13 @@ const routes = [...router.options.routes] // 获取路由配置
     <!-- 左侧菜单结束 -->
 
     <!-- 顶部导航开始 -->
-    <div class="layout-top-tabbar">
+    <div class="layout-top-tabbar" :class="{ fold: settingStore.isFold ? true : false }">
       <YunTabbar></YunTabbar>
     </div>
     <!-- 顶部导航结束 -->
 
     <!-- 内容展示区开始 -->
-    <div class="layout-main">
+    <div class="layout-main" :class="{ fold: settingStore.isFold ? true : false }">
       <YunMain></YunMain>
     </div>
     <!-- 内容展示区结束 -->
@@ -53,11 +54,15 @@ const routes = [...router.options.routes] // 获取路由配置
     width: $layout-leftmenu-with;
     height: 100vh;
     background-color: $layout-leftmenu-color;
+    transition: all 0.3s;
     .left-menu-scrollbar {
       height: calc(100vh - $logo-container-height);
       .el-menu {
         border: none;
       }
+    }
+    &.fold {
+      width: $layout-leftmenu-with-fold;
     }
   }
   .layout-top-tabbar {
@@ -67,6 +72,11 @@ const routes = [...router.options.routes] // 获取路由配置
     width: calc(100% - $layout-leftmenu-with);
     height: $layout-toptabbar-height;
     background-color: $layout-toptabbar-color;
+    transition: all 0.3s;
+    &.fold {
+      width: calc(100vw - $layout-leftmenu-with-fold);
+      left: $layout-leftmenu-with-fold;
+    }
   }
   .layout-main {
     position: absolute;
@@ -77,6 +87,11 @@ const routes = [...router.options.routes] // 获取路由配置
     background-color: #f4d03f;
     padding: 20px;
     overflow: auto;
+    transition: all 0.3s;
+    &.fold {
+      width: calc(100vw - $layout-leftmenu-with-fold);
+      left: $layout-leftmenu-with-fold;
+    }
   }
 }
 </style>
