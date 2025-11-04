@@ -1,19 +1,18 @@
 <script lang="ts" setup>
 import { reactive, ref } from 'vue' // 引入响应式API
-import { Lock, User } from '@element-plus/icons-vue'
-import useUserStore from '@/store/modules/user' // 引入用户store
 import { ElNotification } from 'element-plus' // 引入通知组件
-import { useRouter } from 'vue-router' // 引入路由
-import { getDateTime } from '@/utils/time' // 引入时间工具类
+import { useRouter, useRoute } from 'vue-router' // 引入路由
 
-defineOptions({
-  name: 'YunLogin',
-})
+import { getDateTime } from '@/utils/time' // 引入时间工具类
+import useUserStore from '@/store/modules/user' // 引入用户store
+
 const userStore = useUserStore() // 获取用户store实例
-const $router = useRouter() // 获取路由实例
+const $router = useRouter() // 获取路由器实例
+const $route = useRoute() // 获取路由实例
 const loginForm = reactive({ username: '', password: '' }) // 登录表单数据
 let isLoading = ref(false) // 登录加载状态标识
 const loginFormRef = ref() // 登录表单实例
+// 自定义用户名验证规则
 const validatorUsername = (_rule: unknown, value: string, callback: (error?: Error) => void) => {
   if (value.length < 5 || value.length > 10) {
     callback(new Error('用户名长度应该在5-10位之间'))
@@ -21,6 +20,7 @@ const validatorUsername = (_rule: unknown, value: string, callback: (error?: Err
     callback()
   }
 }
+// 自定义密码验证规则
 const validatorPassword = (_rule: unknown, value: string, callback: (error?: Error) => void) => {
   if (value.length > 5) {
     callback()
@@ -49,7 +49,8 @@ const login = async (): Promise<void> => {
   isLoading.value = true // 显示加载状态
   try {
     await userStore.userLogin(loginForm)
-    $router.push('/layout') // 跳转到主页
+    const redirect = ($route.query.redirect as string) || undefined
+    $router.push({ path: redirect || '/layout' }) // 跳转到主页
     ElNotification({
       type: 'success',
       message: '登录成功',
@@ -64,6 +65,7 @@ const login = async (): Promise<void> => {
     })
   }
 }
+defineOptions({ name: 'YunLogin' })
 </script>
 
 <template>
@@ -76,10 +78,10 @@ const login = async (): Promise<void> => {
           <h1>Hello</h1>
           <h2>欢迎来到硅谷甄选</h2>
           <el-form-item prop="username">
-            <el-input :prefix-icon="User" v-model="loginForm.username"></el-input>
+            <el-input prefix-icon="User" v-model="loginForm.username"></el-input>
           </el-form-item>
           <el-form-item prop="password">
-            <el-input :prefix-icon="Lock" type="password" v-model="loginForm.password" show-password></el-input>
+            <el-input prefix-icon="Lock" type="password" v-model="loginForm.password" show-password></el-input>
           </el-form-item>
           <el-form-item>
             <el-button :loading="isLoading" class="login-btn" type="primary" size="default" @click="login">登录</el-button>

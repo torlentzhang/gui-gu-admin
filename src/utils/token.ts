@@ -12,3 +12,9 @@ export const SET_TOKEN = (token: string): void => {
 export const GET_TOKEN = (): string | null => {
   return localStorage.getItem('TOKEN')
 }
+/**
+ * 从本地存储中删除 TOKEN 值
+ */
+export const DELETE_TOKEN = (): void => {
+  localStorage.removeItem('TOKEN')
+}

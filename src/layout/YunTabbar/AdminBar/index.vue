@@ -1,21 +1,29 @@
 <script lang="ts" setup>
 import useLayoutSettingStore from '@/store/modules/setting' // 引入布局设置store
 import useUserStore from '@/store/modules/user' // 引入用户store
+import { useRoute, useRouter } from 'vue-router'
 
+const $route = useRoute()
+const $router = useRouter()
 const userStore = useUserStore()
 const settingStore = useLayoutSettingStore()
 // 刷新按钮点击的回调
-function refresh() {
+const refresh = () => {
   settingStore.changeRefreshFlag()
 }
 // 全屏按钮点击的回调
-function fullScreen() {
+const fullScreen = () => {
   let fullScreenFlag = document.fullscreenElement
   if (!fullScreenFlag) {
     document.documentElement.requestFullscreen()
   } else {
     document.exitFullscreen()
   }
+}
+// 点击退出登录的回调
+const exitLogin = () => {
+  userStore.userLogout()
+  $router.push({ path: '/login', query: { redirect: $route.path } })
 }
 defineOptions({ name: 'AdminBar' })
 </script>
@@ -35,7 +43,7 @@ defineOptions({ name: 'AdminBar' })
     </span>
     <template #dropdown>
       <el-dropdown-menu>
-        <el-dropdown-item>退出登录</el-dropdown-item>
+        <el-dropdown-item @click="exitLogin">退出登录</el-dropdown-item>
       </el-dropdown-menu>
     </template>
   </el-dropdown>
