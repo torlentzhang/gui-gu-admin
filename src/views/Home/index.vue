@@ -1,7 +1,13 @@
 <script lang="ts" setup>
-defineOptions({
-  name: 'YunHome',
+import useUserStore from '@/store/modules/user'
+import { onMounted } from 'vue'
+
+const userStore = useUserStore()
+
+onMounted(() => {
+  userStore.userInfo()
 })
+defineOptions({ name: 'YunHome' })
 </script>
 
 <template>

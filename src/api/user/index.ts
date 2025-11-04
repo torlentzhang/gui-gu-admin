@@ -1,5 +1,5 @@
 import request from '@/utils/request' // 引入封装的axios
-import type { LoginRequest, LoginResponse, UserInfoRequest, UserInfoResponse } from '@/types' // 引入接口类型
+import type { LoginRequest, LoginResponse, UserInfoResponse } from '@/types' // 引入接口类型
 
 // 统一管理接口地址
 const API = {
@@ -18,9 +18,8 @@ export const reqLogin = (body: LoginRequest) => {
 
 /**
  * 获取用户信息接口
- * @param body 用户信息请求参数，包含请求头和登录信息
  * @returns 返回用户信息响应结果，包含用户详细信息
  */
-export const reqUserInfo = (body: UserInfoRequest) => {
-  return request.post<UserInfoRequest, UserInfoResponse>(API.USERINFO_URL, body)
+export const reqUserInfo = () => {
+  return request.get<void, UserInfoResponse>(API.USERINFO_URL)
 }

@@ -1,7 +1,7 @@
 // axios二次封装
 import axios from 'axios' // 引入axios
-
 import { ElMessage } from 'element-plus' // 引入element-plus的message
+import useUserStore from '@/store/modules/user' // 引入用户store
 
 // 创建axios实例
 const request = axios.create({
@@ -11,6 +11,11 @@ const request = axios.create({
 
 // 请求拦截器
 request.interceptors.request.use((config) => {
+  const userStore = useUserStore()
+  const token = userStore.token
+  if (token) {
+    config.headers.token = token // 设置请求头携带token
+  }
   //配置请求头
   return config
 })

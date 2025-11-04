@@ -16,13 +16,6 @@ export interface LoginRequest {
   username: string
   password: string
 }
-// 获取用户信息请求
-export interface UserInfoRequest {
-  body: LoginRequest
-  headers: {
-    token: string
-  }
-}
 // 登录响应
 export interface LoginResponse {
   code: number

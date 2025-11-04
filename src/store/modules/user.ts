@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia' // 引入定义store的方法
-import { reqLogin } from '@/api/user' // 引入登录接口请求方法
+import { reqLogin, reqUserInfo } from '@/api/user' // 引入登录接口请求方法
 import { GET_TOKEN, SET_TOKEN } from '@/utils/token'
 
 import type { LoginRequest } from '@/types' // 引入登录请求数据类型
@@ -10,6 +10,8 @@ const useUserStore = defineStore('UserStore', {
   state: (): UserState => {
     return {
       token: GET_TOKEN(),
+      avatar: '',
+      username: '',
     }
   },
   // 逻辑
@@ -22,6 +24,7 @@ const useUserStore = defineStore('UserStore', {
     async userLogin(loginForm: LoginRequest): Promise<void> {
       try {
         const res = await reqLogin(loginForm)
+        console.log('reslogin', res)
         if (res.code === 200) {
           this.token = res.data.token as string
           SET_TOKEN(res.data.token as string)
@@ -31,6 +34,13 @@ const useUserStore = defineStore('UserStore', {
       } catch {
         return Promise.reject(new Error('网络错误'))
       }
+    },
+
+    async userInfo(): Promise<void> {
+      const res = await reqUserInfo()
+      console.log('res', res)
+      this.avatar = res.data.checkUser.avatar
+      this.username = res.data.checkUser.username
     },
   },
   // 简化数据
