@@ -2,16 +2,25 @@
 import useLayoutSettingStore from '@/store/modules/setting'
 
 const settingStore = useLayoutSettingStore()
-// 刷新页面
+// 刷新按钮点击的回调
 function refresh() {
   settingStore.changeRefreshFlag()
+}
+// 全屏按钮点击的回调
+function fullScreen() {
+  let fullScreenFlag = document.fullscreenElement
+  if (!fullScreenFlag) {
+    document.documentElement.requestFullscreen()
+  } else {
+    document.exitFullscreen()
+  }
 }
 defineOptions({ name: 'AdminBar' })
 </script>
 
 <template>
   <el-button size="small" icon="Refresh" circle @click="refresh"></el-button>
-  <el-button size="small" icon="FullScreen" circle></el-button>
+  <el-button size="small" icon="FullScreen" circle @click="fullScreen"></el-button>
   <el-button size="small" icon="Setting" circle></el-button>
   <img src="/logo.png" style="height: 24px; width: 24px; margin: 0 10px" />
   <!-- 下拉菜单 -->
