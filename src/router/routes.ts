@@ -2,7 +2,7 @@ export const constantRoutes = [
   {
     name: 'yun-login',
     path: '/login',
-    component: () => import('@/views/Login/index.vue'),
+    component: () => import('@/views/login/index.vue'),
     meta: { title: '登录', hidden: true, icon: 'Plus' },
   },
   {
@@ -15,7 +15,7 @@ export const constantRoutes = [
       {
         name: 'yun-home',
         path: '/layout/home',
-        component: () => import('@/views/Home/index.vue'),
+        component: () => import('@/views/home/index.vue'),
         meta: { title: '首页', icon: 'House' },
       },
     ],
