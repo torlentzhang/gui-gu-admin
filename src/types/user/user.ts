@@ -32,3 +32,10 @@ export interface UserInfoResponse {
     message: string
   }
 }
+// 登出响应
+export interface UserLoginoutResponse {
+  code: number
+  data: {
+    message: string
+  }
+}

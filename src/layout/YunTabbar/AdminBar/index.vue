@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import useLayoutSettingStore from '@/store/modules/setting' // 引入布局设置store
 import useUserStore from '@/store/modules/user' // 引入用户store
+
 import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 
 const $route = useRoute()
 const $router = useRouter()
@@ -21,9 +23,17 @@ const fullScreen = () => {
   }
 }
 // 点击退出登录的回调
-const exitLogin = () => {
-  userStore.userLogout()
-  $router.push({ path: '/login', query: { redirect: $route.path } })
+const exitLogin = async () => {
+  try {
+    const message = await userStore.userLogout()
+    ElMessage.success(message || '退出登录成功')
+  } catch (error) {
+    // 即使出错也跳转到登录页
+    ElMessage((error as Error).message || '退出过程出现异常，但已安全退出')
+  } finally {
+    // 总是跳转到登录页
+    $router.push({ path: '/login', query: { redirect: $route.path } })
+  }
 }
 defineOptions({ name: 'AdminBar' })
 </script>

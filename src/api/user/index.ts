@@ -1,10 +1,11 @@
 import request from '@/utils/request' // 引入封装的axios
-import type { LoginRequest, LoginResponse, UserInfoResponse } from '@/types' // 引入接口类型
+import type { LoginRequest, LoginResponse, UserInfoResponse, UserLoginoutResponse } from '@/types' // 引入接口类型
 
 // 统一管理接口地址
 const API = {
   LOGIN_URL: '/user/login',
   USERINFO_URL: '/user/info',
+  USERLOGINOUT_URL: '/user/loginout',
 }
 // 暴露接口方法
 /**
@@ -22,4 +23,12 @@ export const reqLogin = (body: LoginRequest) => {
  */
 export const reqUserInfo = () => {
   return request.get<void, UserInfoResponse>(API.USERINFO_URL)
+}
+
+/**
+ * 用户退出登录接口
+ * @returns 返回退出登录响应结果
+ */
+export const reqUserLoginout = () => {
+  return request.post<void, UserLoginoutResponse>(API.USERLOGINOUT_URL)
 }

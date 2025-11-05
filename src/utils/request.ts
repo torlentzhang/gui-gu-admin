@@ -16,7 +16,7 @@ request.interceptors.request.use((config) => {
   if (token) {
     config.headers.token = token // 设置请求头携带token
   }
-  //配置请求头
+  // 返回配置
   return config
 })
 // 响应拦截器

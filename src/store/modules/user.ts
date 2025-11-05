@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia' // 引入定义store的方法
-import { reqLogin, reqUserInfo } from '@/api/user' // 引入登录接口请求方法
+import { reqLogin, reqUserInfo, reqUserLoginout } from '@/api/user' // 引入登录接口请求方法
 import { GET_TOKEN, SET_TOKEN, DELETE_TOKEN } from '@/utils/token'
 
 import type { LoginRequest } from '@/types' // 引入登录请求数据类型
@@ -45,11 +45,29 @@ const useUserStore = defineStore('UserStore', {
       }
     },
     // 退出登录
-    userLogout() {
-      this.username = ''
-      this.avatar = ''
-      this.token = ''
-      DELETE_TOKEN()
+    async userLogout() {
+      try {
+        const res = await reqUserLoginout()
+        // 总是清除本地状态以保证安全
+        this.username = ''
+        this.avatar = ''
+        this.token = ''
+        DELETE_TOKEN()
+        if (res.code === 200) {
+          return res.data.message
+        } else {
+          // 记录日志或进行其他处理
+          return Promise.reject(new Error(res.data.message || '本地退出成功，服务端状态同步失败'))
+        }
+      } catch (error) {
+        // 网络错误等情况下也要清理本地状态
+        this.username = ''
+        this.avatar = ''
+        this.token = ''
+        DELETE_TOKEN()
+        console.error('退出登录请求失败:', error)
+        return Promise.reject(new Error('网络异常，仅本地退出成功'))
+      }
     },
   },
   // 简化数据
