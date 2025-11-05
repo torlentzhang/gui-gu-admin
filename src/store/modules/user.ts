@@ -35,16 +35,28 @@ const useUserStore = defineStore('UserStore', {
       }
     },
 
+    /**
+     * 获取用户信息功能
+     * @returns 获取成功则解析为undefined，失败则拒绝并返回错误信息
+     */
     async userInfo(): Promise<void> {
-      const res = await reqUserInfo()
-      if (res.code === 200) {
-        this.avatar = res.data.checkUser.avatar
-        this.username = res.data.checkUser.username
-      } else {
-        return Promise.reject(new Error(res.data.message || '登录失败'))
+      try {
+        const res = await reqUserInfo()
+        if (res.code === 200) {
+          this.avatar = res.data.checkUser.avatar
+          this.username = res.data.checkUser.username
+        } else {
+          return Promise.reject(new Error(res.data.message || '登录失败'))
+        }
+      } catch {
+        return Promise.reject(new Error('网络异常'))
       }
     },
-    // 退出登录
+
+    /**
+     * 用户退出登录功能
+     * @returns 退出成功返回消息，失败则拒绝并返回错误信息
+     */
     async userLogout() {
       try {
         const res = await reqUserLoginout()
@@ -59,13 +71,12 @@ const useUserStore = defineStore('UserStore', {
           // 记录日志或进行其他处理
           return Promise.reject(new Error(res.data.message || '本地退出成功，服务端状态同步失败'))
         }
-      } catch (error) {
+      } catch {
         // 网络错误等情况下也要清理本地状态
         this.username = ''
         this.avatar = ''
         this.token = ''
         DELETE_TOKEN()
-        console.error('退出登录请求失败:', error)
         return Promise.reject(new Error('网络异常，仅本地退出成功'))
       }
     },

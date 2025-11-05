@@ -29,13 +29,13 @@ router.beforeEach(async (to, _, next) => {
           // 获取成功放行
           await userStore.userInfo()
           next()
-        } catch {
+        } catch (error) {
           // 获取失败重新登录
           userStore.userLogout()
           next({ path: '/login', query: { redirect: to.path } })
           ElNotification({
             type: 'error',
-            message: 'Token失效请重新登录',
+            message: (error as Error).message || 'Token失效请重新登录',
           })
         }
       }
