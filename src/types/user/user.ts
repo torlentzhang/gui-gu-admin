@@ -8,7 +8,6 @@ export interface UserInfo {
   roles: string[]
   buttons: string[]
   routes: string[]
-  token: string
 }
 
 // 登录请求
