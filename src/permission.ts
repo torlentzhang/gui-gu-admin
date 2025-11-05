@@ -2,8 +2,10 @@ import router from '@/router/index'
 import nprogress from 'nprogress'
 import 'nprogress/nprogress.css'
 import pinia from '@/store/index'
-import useUserStore from './store/modules/user'
 import { ElNotification } from 'element-plus'
+
+import useUserStore from './store/modules/user'
+import { DELETE_TOKEN } from './utils/token'
 
 const userStore = useUserStore(pinia)
 
@@ -31,7 +33,11 @@ router.beforeEach(async (to, _, next) => {
           next()
         } catch (error) {
           // 获取失败重新登录
-          userStore.userLogout()
+          // 只清理本地状态，不调用服务端登出接口，因为token已经无效
+          userStore.token = ''
+          userStore.username = ''
+          userStore.avatar = ''
+          DELETE_TOKEN()
           next({ path: '/login', query: { redirect: to.path } })
           ElNotification({
             type: 'error',

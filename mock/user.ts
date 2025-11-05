@@ -1,4 +1,11 @@
-//用户信息数据
+/* eslint-disable @typescript-eslint/no-explicit-any */
+// 添加crypto模块支持
+import { v4 as uuidv4 } from 'uuid'
+
+// 存储已登录用户的tokens
+const userTokens: Map<string, any> = new Map()
+
+//用户信息数据（不含token）
 function createUserList() {
   return [
     {
@@ -10,7 +17,6 @@ function createUserList() {
       roles: ['平台管理员'],
       buttons: ['cuser.detail'],
       routes: ['home'],
-      token: 'Admin Token',
     },
     {
       userId: 2,
@@ -21,10 +27,10 @@ function createUserList() {
       roles: ['系统管理员'],
       buttons: ['cuser.detail', 'cuser.user'],
       routes: ['home'],
-      token: 'System Token',
     },
   ]
 }
+
 export default [
   // 用户登录接口
   {
@@ -39,8 +45,13 @@ export default [
       if (!checkUser) {
         return { code: 201, data: { message: '账号或者密码不正确' } }
       }
-      //如果有返回成功信息
-      const { token } = checkUser
+
+      // 为用户生成UUID作为token
+      const token = uuidv4()
+      // 将token和用户信息关联存储
+      userTokens.set(token, { ...checkUser, token })
+
+      //返回成功信息和token
       return { code: 200, data: { token } }
     },
   },
@@ -51,8 +62,8 @@ export default [
     response: (request) => {
       //获取请求头携带token
       const token = request.headers.token
-      //查看用户信息是否包含有次token用户
-      const checkUser = createUserList().find((item) => item.token === token)
+      //从存储中查找用户信息
+      const checkUser = userTokens.get(token)
       //没有返回失败的信息
       if (!checkUser) {
         return { code: 201, data: { message: '获取用户信息失败' } }
@@ -69,8 +80,11 @@ export default [
       // 获取请求头中的token
       const token = request.headers.token
       // 查找是否存在该token的用户
-      const checkUser = createUserList().find((item) => item.token === token)
-      // 如果没有找到对应用户，仍然返回成功（因为退出登录的操作本质就是清除客户端的token）
+      const checkUser = userTokens.get(token)
+      // 删除token
+      userTokens.delete(token)
+
+      // 如果没有找到对应用户，仍然返回成功
       if (!checkUser) {
         return { code: 201, data: { message: '获取用户信息失败' } }
       }
