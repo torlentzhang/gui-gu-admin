@@ -4,6 +4,7 @@ import App from '@/App.vue'
 import '@/styles/index.scss' // 引入全局样式
 import globalComponents from '@/components' //引入自定义插件：全局注册组件
 import router from '@/router' // 引入路由
+import '@/permission' // 引入权限控制
 
 // 引入三方插件和库
 import ElementPlus from 'element-plus' // element-plus

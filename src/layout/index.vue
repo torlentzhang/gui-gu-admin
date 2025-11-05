@@ -19,7 +19,7 @@ defineOptions({ name: 'YunLayout' })
 <template>
   <div class="layout-container">
     <!-- 左侧菜单开始 -->
-    <div class="layout-left-menu" :class="{ fold: settingStore.isFold ? true : false }">
+    <div class="layout-left-menu">
       <!-- logo -->
       <YunLogo></YunLogo>
       <!-- 滚动条 -->
@@ -60,9 +60,6 @@ defineOptions({ name: 'YunLayout' })
       .el-menu {
         border: none;
       }
-    }
-    &.fold {
-      width: $layout-leftmenu-with-fold;
     }
   }
   .layout-top-tabbar {
