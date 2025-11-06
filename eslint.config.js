@@ -1,9 +1,9 @@
-import js from '@eslint/js'
-import globals from 'globals'
-import tseslint from 'typescript-eslint'
-import pluginVue from 'eslint-plugin-vue'
-import pluginPrettier from 'eslint-plugin-prettier'
-import configPrettier from 'eslint-config-prettier'
+import js from '@eslint/js' // 引入 js 插件
+import globals from 'globals' // 引入 globals 插件
+import tseslint from 'typescript-eslint' // 引入 typescript-eslint 插件
+import pluginVue from 'eslint-plugin-vue' // 引入 eslint-plugin-vue 插件
+import pluginPrettier from 'eslint-plugin-prettier' // 引入 eslint-plugin-prettier 插件
+import configPrettier from 'eslint-config-prettier' // 引入 eslint-config-prettier 插件
 
 // 修改2: 使用数组而不是 defineConfig 函数
 export default [

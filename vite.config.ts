@@ -76,6 +76,15 @@ export default defineConfig(({ command, mode }) => {
         },
         extensions: ['.js', '.ts', '.vue'], // 引入时省略文件后缀
       },
+      server: {
+        proxy: {
+          '/api': {
+            target: env.VITE_SERVE,
+            changeOrigin: true,
+            rewrite: (path) => path.replace(/^\/api/, ''),
+          },
+        },
+      },
     }
   }
 })

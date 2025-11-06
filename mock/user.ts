@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// 添加crypto模块支持
 import { v4 as uuidv4 } from 'uuid'
 
 // 存储已登录用户的tokens
@@ -36,7 +35,7 @@ export default [
   {
     url: '/api/user/login', //请求地址
     method: 'post', //请求方式
-    response: ({ body }) => {
+    response: ({ body }: { body: { username: string; password: string } }) => {
       //获取请求体携带过来的用户名与密码
       const { username, password } = body
       //调用获取用户信息函数,用于判断是否有此用户
@@ -59,7 +58,7 @@ export default [
   {
     url: '/api/user/info',
     method: 'get',
-    response: (request) => {
+    response: (request: any) => {
       //获取请求头携带token
       const token = request.headers.token
       //从存储中查找用户信息
@@ -76,7 +75,7 @@ export default [
   {
     url: '/api/user/loginout',
     method: 'post',
-    response: (request) => {
+    response: (request: any) => {
       // 获取请求头中的token
       const token = request.headers.token
       // 查找是否存在该token的用户
