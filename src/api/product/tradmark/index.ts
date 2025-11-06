@@ -6,11 +6,11 @@ const API = {
   TRADMARK_URL: '/product/trademark/getList',
 }
 
-export const reqGetTradmarkList = (page: number, limit: number) => {
+export const reqGetTradmarkList = (currentPage: number, pageSize: number) => {
   return request.get<getTrademarkRequest, getTrademarkResponse>(API.TRADMARK_URL, {
     params: {
-      page,
-      limit,
+      currentPage,
+      pageSize,
     },
   })
 }

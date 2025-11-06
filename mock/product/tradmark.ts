@@ -45,11 +45,32 @@ function createTrademarkList() {
     '创维',
   ]
 
-  return brandNames.slice(0, 35).map((name, index) => ({
-    id: index + 1,
-    name: name,
-    logoUrl: `https://picsum.photos/seed/brand${index + 1}/200/200`,
-  }))
+  return brandNames.slice(0, 35).map((name, index) => {
+    // 生成随机的创建和更新时间，确保更新时间不早于创建时间
+    const createDate = new Date()
+    createDate.setDate(createDate.getDate() - Math.floor(Math.random() * 365)) // 随机创建时间，一年内
+    const updateDate = new Date(createDate)
+    updateDate.setDate(updateDate.getDate() + Math.floor(Math.random() * 30)) // 随机更新时间，创建后30天内
+
+    // 格式化时间为 YYYY-MM-DD HH:mm:ss
+    const formatDateTime = (date: Date) => {
+      const year = date.getFullYear()
+      const month = String(date.getMonth() + 1).padStart(2, '0')
+      const day = String(date.getDate()).padStart(2, '0')
+      const hours = String(date.getHours()).padStart(2, '0')
+      const minutes = String(date.getMinutes()).padStart(2, '0')
+      const seconds = String(date.getSeconds()).padStart(2, '0')
+      return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
+    }
+
+    return {
+      id: index + 1,
+      name: name,
+      logoUrl: `https://picsum.photos/seed/brand${index + 1}/200/200`,
+      createTime: formatDateTime(createDate),
+      updateTime: formatDateTime(updateDate),
+    }
+  })
 }
 
 // 创建品牌列表
@@ -60,12 +81,12 @@ export default [
   {
     url: '/api/product/trademark/getList',
     method: 'get',
-    response: ({ query }: { query: { page: number; limit: number } }) => {
-      const { page, limit } = query
+    response: ({ query }: { query: { currentPage: number; pageSize: number } }) => {
+      const { currentPage, pageSize } = query
 
       // 计算分页数据
-      const startIndex = (page - 1) * limit
-      const endIndex = startIndex + limit
+      const startIndex = (currentPage - 1) * pageSize
+      const endIndex = startIndex + pageSize
       const paginatedData = trademarkList.slice(startIndex, endIndex)
 
       // 返回符合接口定义的响应数据
@@ -73,7 +94,10 @@ export default [
         code: 200,
         data: {
           message: '获取品牌列表成功',
-          trademarkList: paginatedData,
+          records: paginatedData,
+          total: trademarkList.length, // 品牌总数
+          currentPage: currentPage, // 当前页码
+          pageSize: pageSize, // 每页显示数量
         },
         message: 'success',
       }
