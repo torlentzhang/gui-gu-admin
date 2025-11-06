@@ -1,7 +1,21 @@
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref } from 'vue' // 引入 ref 用于响应式数据
+import { onMounted } from 'vue' // 引入 onMounted 用于组件挂载时调用
+
+import { reqGetTradmarkList } from '@/api/product/tradmark' // 引入获取品牌列表的 API 函数
+
 const currentPage = ref(1)
 const pageSize = ref(3)
+// 品牌列表数据
+const getTradmarkList = async () => {
+  const res = await reqGetTradmarkList(currentPage.value, pageSize.value)
+  console.log('品牌列表数据', res)
+}
+
+// 组件挂载时调用获取品牌列表
+onMounted(() => {
+  getTradmarkList()
+})
 
 defineOptions({ name: 'YunTradmack' })
 </script>
@@ -34,7 +48,7 @@ defineOptions({ name: 'YunTradmack' })
         size="large"
         :background="true"
         layout="total, sizes, prev, pager,->, next, jumper"
-        :total="400"
+        :total="10"
       />
     </template>
     <!-- 分页器结束 -->
