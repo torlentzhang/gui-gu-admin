@@ -85,8 +85,8 @@ export default [
       const { currentPage, pageSize } = query
 
       // 计算分页数据
-      const startIndex = (currentPage - 1) * pageSize
-      const endIndex = startIndex + pageSize
+      const startIndex = (+currentPage - 1) * +pageSize
+      const endIndex = +(startIndex + +pageSize)
       const paginatedData = trademarkList.slice(startIndex, endIndex)
 
       // 返回符合接口定义的响应数据
