@@ -29,10 +29,22 @@ export interface addTrademarkRequest {
   name: string
   logoUrl: string
 }
+// 添加品牌响应参数
+export interface addTrademarkResponse {
+  code: number
+  data: trademark
+  message: string
+}
 
 // 修改品牌请求参数
 export interface updateTrademarkRequest {
   id: number
   name: string
   logoUrl: string
+}
+// 修改品牌响应参数
+export interface updateTrademarkResponse {
+  code: number
+  data: trademark
+  message: string
 }
