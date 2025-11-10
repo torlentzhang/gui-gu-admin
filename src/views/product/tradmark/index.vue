@@ -3,10 +3,10 @@ import { ref } from 'vue' // 引入 ref 用于响应式数据
 import { onMounted } from 'vue' // 引入 onMounted 用于组件挂载时调用
 import { ElMessage } from 'element-plus' // 引入 Element Plus 的消息提示组件
 
-import { reqGetTradmarkList, reqAddTradmark } from '@/api/product/tradmark' // 引入获取品牌列表的 API 函数
+import { reqGetTradmarkList, reqAddTradmark, reqUpdateTradmark } from '@/api/product/tradmark' // 引入获取品牌列表的 API 函数
 
 // 类型引入
-import type { trademark, addTrademarkRequest } from '@/types/product/tradmark' // 引入品牌类型
+import type { trademark, addTrademarkRequest, updateTrademarkRequest } from '@/types/product/tradmark' // 引入品牌类型
 import type { UploadRawFile, UploadFile } from 'element-plus' // 引入 Element Plus 的上传组件类型
 import type { uploadLogoImgResponse } from '@/types/file' // 引入上传品牌logo响应参数类型
 
@@ -15,8 +15,10 @@ const currentPage = ref(1) // 当前页码
 const pageSize = ref(3) // 每页显示数量
 const total = ref(0) // 品牌总数
 const trademarkList = ref<trademark[]>([]) // 品牌列表数据
-const isDiablogShow = ref(false) // 对话框显示状态
+const isDialogShow = ref(false) // 对话框显示状态
+const DiaLogMode = ref('')
 const addTrademarkForm = ref<addTrademarkRequest>({ name: '', logoUrl: '' }) // 添加品牌表单数据
+const uploadTrademarkForm = ref<updateTrademarkRequest>({ name: '', logoUrl: '', id: -1 }) // 更新品牌表单数据
 
 onMounted(() => {
   getTradmarkList() // 组件挂载时调用获取品牌列表
@@ -34,32 +36,55 @@ const getTradmarkList = async () => {
 }
 // 点击编辑的回调
 const handleEdit = (row: trademark) => {
+  // 设置对话框模式为编辑
+  DiaLogMode.value = 'edit'
   // 显示对话框
-  isDiablogShow.value = true
-  console.log('编辑品牌', row)
+  isDialogShow.value = true
+  // 赋值编辑品牌数据到表单
+  addTrademarkForm.value.name = row.name
+  addTrademarkForm.value.logoUrl = row.logoUrl
+  uploadTrademarkForm.value.id = row.id
 }
 // 点击添加品牌的回调
 const handleAdd = () => {
+  // 设置对话框模式为添加
+  DiaLogMode.value = 'add'
   // 清空表单数据
   addTrademarkForm.value = { name: '', logoUrl: '' }
   // 显示对话框
-  isDiablogShow.value = true
+  isDialogShow.value = true
 }
-// 添加品牌点击取消的回调
+// 点击取消的回调
 const cancel = () => {
   // 隐藏对话框
-  isDiablogShow.value = false
+  isDialogShow.value = false
 }
 // 添加品牌点击确定的回调
 const confirm = async () => {
-  const res = await reqAddTradmark(addTrademarkForm.value)
-  if (res.code === 200) {
-    // 隐藏对话框
-    isDiablogShow.value = false
-    ElMessage.success('添加品牌成功')
-    getTradmarkList() // 刷新品牌列表
-  } else {
-    ElMessage.error('添加品牌失败')
+  if (DiaLogMode.value === 'add') {
+    // 调用添加品牌 API
+    const res = await reqAddTradmark(addTrademarkForm.value)
+    if (res.code === 200) {
+      // 隐藏对话框
+      isDialogShow.value = false
+      ElMessage.success('添加品牌成功')
+      getTradmarkList() // 刷新品牌列表
+    } else {
+      ElMessage.error('添加品牌失败')
+    }
+  } else if (DiaLogMode.value === 'edit') {
+    uploadTrademarkForm.value.name = addTrademarkForm.value.name
+    uploadTrademarkForm.value.logoUrl = addTrademarkForm.value.logoUrl
+    // 调用更新品牌 API
+    const res = await reqUpdateTradmark(uploadTrademarkForm.value)
+    if (res.code === 200) {
+      // 隐藏对话框
+      isDialogShow.value = false
+      ElMessage.success('更新品牌成功')
+      getTradmarkList() // 刷新品牌列表
+    } else {
+      ElMessage.error('更新品牌失败')
+    }
   }
 }
 // 品牌logo上传前的钩子
@@ -73,11 +98,12 @@ const beforeLogoUpload = (rawFile: UploadRawFile) => {
   }
 }
 // logo上传成功后的钩子
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const logoUploadSuccess = (res: uploadLogoImgResponse, file: UploadFile) => {
   if (res.code === 200) {
-    console.log('logo上传成功', res)
-    console.log('上传的文件', file)
     addTrademarkForm.value.logoUrl = res.data.logoUrl // 赋值品牌logo URL
+  } else {
+    ElMessage.error('上传品牌logo失败')
   }
 }
 
@@ -135,7 +161,7 @@ defineOptions({ name: 'YunTradmack' })
       <!-- 分页器结束 -->
     </el-card>
     <!-- 添加商品弹出框 -->
-    <el-dialog v-model="isDiablogShow" title="添加品牌">
+    <el-dialog v-model="isDialogShow" :title="DiaLogMode === 'add' ? '添加品牌' : '编辑品牌'">
       <el-form style="width: 90%">
         <el-form-item label="品牌名称:" label-width="100px">
           <el-input v-model="addTrademarkForm.name" placeholder="请输入品牌名称" />
