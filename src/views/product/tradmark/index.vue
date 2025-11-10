@@ -1,15 +1,26 @@
 <script lang="ts" setup>
 import { ref } from 'vue' // 引入 ref 用于响应式数据
 import { onMounted } from 'vue' // 引入 onMounted 用于组件挂载时调用
+import { ElMessage } from 'element-plus' // 引入 Element Plus 的消息提示组件
 
-import { reqGetTradmarkList } from '@/api/product/tradmark' // 引入获取品牌列表的 API 函数
-import { type trademark } from '@/types/product/tradmark' // 引入品牌类型
+import { reqGetTradmarkList, reqAddTradmark } from '@/api/product/tradmark' // 引入获取品牌列表的 API 函数
 
+// 类型引入
+import type { trademark, addTrademarkRequest } from '@/types/product/tradmark' // 引入品牌类型
+import type { UploadRawFile, UploadFile } from 'element-plus' // 引入 Element Plus 的上传组件类型
+import type { uploadLogoImgResponse } from '@/types/file' // 引入上传品牌logo响应参数类型
+
+// 定义数据
 const currentPage = ref(1) // 当前页码
 const pageSize = ref(3) // 每页显示数量
 const total = ref(0) // 品牌总数
 const trademarkList = ref<trademark[]>([]) // 品牌列表数据
 const isDiablogShow = ref(false) // 对话框显示状态
+const addTrademarkForm = ref<addTrademarkRequest>({ name: '', logoUrl: '' }) // 添加品牌表单数据
+
+onMounted(() => {
+  getTradmarkList() // 组件挂载时调用获取品牌列表
+})
 
 // 封装获取品牌列表数据函数
 const getTradmarkList = async () => {
@@ -17,6 +28,8 @@ const getTradmarkList = async () => {
   if (res.code === 200) {
     total.value = res.data.total // 品牌总数
     trademarkList.value = res.data.records // 品牌列表数据
+  } else {
+    ElMessage.error('获取品牌列表失败')
   }
 }
 // 点击编辑的回调
@@ -27,6 +40,8 @@ const handleEdit = (row: trademark) => {
 }
 // 点击添加品牌的回调
 const handleAdd = () => {
+  // 清空表单数据
+  addTrademarkForm.value = { name: '', logoUrl: '' }
   // 显示对话框
   isDiablogShow.value = true
 }
@@ -36,15 +51,35 @@ const cancel = () => {
   isDiablogShow.value = false
 }
 // 添加品牌点击确定的回调
-const confirm = () => {
-  // 隐藏对话框
-  isDiablogShow.value = false
+const confirm = async () => {
+  const res = await reqAddTradmark(addTrademarkForm.value)
+  if (res.code === 200) {
+    // 隐藏对话框
+    isDiablogShow.value = false
+    ElMessage.success('添加品牌成功')
+    getTradmarkList() // 刷新品牌列表
+  } else {
+    ElMessage.error('添加品牌失败')
+  }
 }
-
-// 组件挂载时调用获取品牌列表
-onMounted(() => {
-  getTradmarkList()
-})
+// 品牌logo上传前的钩子
+const beforeLogoUpload = (rawFile: UploadRawFile) => {
+  if (!rawFile.type.includes('image')) {
+    ElMessage.error('上传品牌logo必须是图片格式')
+    return false
+  } else {
+    ElMessage.success('上传品牌logo成功')
+    return true
+  }
+}
+// logo上传成功后的钩子
+const logoUploadSuccess = (res: uploadLogoImgResponse, file: UploadFile) => {
+  if (res.code === 200) {
+    console.log('logo上传成功', res)
+    console.log('上传的文件', file)
+    addTrademarkForm.value.logoUrl = res.data.logoUrl // 赋值品牌logo URL
+  }
+}
 
 defineOptions({ name: 'YunTradmack' })
 </script>
@@ -103,11 +138,17 @@ defineOptions({ name: 'YunTradmack' })
     <el-dialog v-model="isDiablogShow" title="添加品牌">
       <el-form style="width: 90%">
         <el-form-item label="品牌名称:" label-width="100px">
-          <el-input placeholder="请输入品牌名称" />
+          <el-input v-model="addTrademarkForm.name" placeholder="请输入品牌名称" />
         </el-form-item>
         <el-form-item label="品牌LOGO:" label-width="100px">
-          <el-upload class="avatar-uploader" :show-file-list="false">
-            <img v-if="false" class="avatar" />
+          <el-upload
+            class="avatar-uploader"
+            action="/api/file/upload/logo"
+            :show-file-list="false"
+            :before-upload="beforeLogoUpload"
+            :on-success="logoUploadSuccess"
+          >
+            <img v-if="addTrademarkForm.logoUrl" :src="addTrademarkForm.logoUrl" class="avatar" />
             <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
           </el-upload>
         </el-form-item>

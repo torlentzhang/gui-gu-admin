@@ -81,12 +81,13 @@ export default [
   {
     url: '/api/product/trademark/getList',
     method: 'get',
-    response: ({ query }: { query: { currentPage: number; pageSize: number } }) => {
-      const { currentPage, pageSize } = query
+    response: ({ query }: { query: Record<string, string> }) => {
+      const currentPage = +(query.currentPage || '1')
+      const pageSize = +(query.pageSize || '5')
 
       // 计算分页数据
-      const startIndex = (+currentPage - 1) * +pageSize
-      const endIndex = +(startIndex + +pageSize)
+      const startIndex = (currentPage - 1) * pageSize
+      const endIndex = startIndex + pageSize
       const paginatedData = trademarkList.slice(startIndex, endIndex)
 
       // 返回符合接口定义的响应数据
@@ -95,10 +96,83 @@ export default [
         data: {
           message: '获取品牌列表成功',
           records: paginatedData,
-          total: trademarkList.length, // 品牌总数
-          currentPage: currentPage, // 当前页码
-          pageSize: pageSize, // 每页显示数量
+          total: trademarkList.length,
+          currentPage: currentPage,
+          pageSize: pageSize,
         },
+        message: 'success',
+      }
+    },
+  },
+  // 添加品牌接口
+  {
+    url: '/api/product/trademark/add',
+    method: 'post',
+    response: ({ body }: { body: { name: string; logoUrl: string } }) => {
+      const { name, logoUrl } = body
+      // 检查品牌名是否已存在
+      const existingBrand = trademarkList.find((item) => item.name === name)
+      if (existingBrand) {
+        return {
+          code: 400,
+          data: null,
+          message: '品牌名称已存在',
+        }
+      }
+      // 创建新品牌
+      const now = new Date()
+      const newBrand = {
+        id: trademarkList.length + 1,
+        name,
+        logoUrl,
+        createTime: now.toISOString(),
+        updateTime: now.toISOString(),
+      }
+      // 添加到列表
+      trademarkList.push(newBrand)
+
+      return {
+        code: 200,
+        data: newBrand,
+        message: 'success',
+      }
+    },
+  },
+  // 修改品牌接口
+  {
+    url: '/api/product/trademark/update',
+    method: 'post',
+    response: ({ body }: { body: { id: number; name: string; logoUrl: string } }) => {
+      const { id, name, logoUrl } = body
+      // 查找要修改的品牌
+      const brandIndex = trademarkList.findIndex((item) => item.id === id)
+      if (brandIndex === -1) {
+        return {
+          code: 404,
+          data: null,
+          message: '品牌不存在',
+        }
+      }
+      // 检查品牌名是否与其他品牌重复
+      const existingBrand = trademarkList.find((item) => item.name === name && item.id !== id)
+      if (existingBrand) {
+        return {
+          code: 400,
+          data: null,
+          message: '品牌名称已存在',
+        }
+      }
+      // 更新品牌信息
+      const updatedBrand = {
+        ...trademarkList[brandIndex],
+        name,
+        logoUrl,
+        updateTime: new Date().toISOString(),
+      }
+      trademarkList[brandIndex] = updatedBrand
+      return {
+        code: 200,
+        data: updatedBrand,
         message: 'success',
       }
     },
