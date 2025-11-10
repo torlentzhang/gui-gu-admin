@@ -177,4 +177,36 @@ export default [
       }
     },
   },
+  // 删除品牌接口
+  {
+    url: '/api/product/trademark/delete',
+    method: 'delete',
+    response: ({ query }: { query: Record<string, string> }) => {
+      const id = Number(query.id)
+      // 验证ID参数
+      if (isNaN(id) || id <= 0) {
+        return {
+          code: 400,
+          data: null,
+          message: '无效的品牌ID',
+        }
+      }
+      // 查找要删除的品牌
+      const brandIndex = trademarkList.findIndex((item) => item.id === id)
+      if (brandIndex === -1) {
+        return {
+          code: 404,
+          data: null,
+          message: '品牌不存在',
+        }
+      }
+      // 从列表中删除品牌
+      trademarkList.splice(brandIndex, 1)
+      return {
+        code: 200,
+        data: null,
+        message: '删除品牌成功',
+      }
+    },
+  },
 ]

@@ -48,3 +48,14 @@ export interface updateTrademarkResponse {
   data: trademark
   message: string
 }
+
+// 删除品牌请求参数
+export interface deleteTrademarkRequest {
+  id: number
+}
+// 删除品牌响应参数
+export interface deleteTrademarkResponse {
+  code: number
+  data: null
+  message: string
+}

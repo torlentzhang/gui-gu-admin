@@ -7,6 +7,8 @@ import type {
   addTrademarkResponse,
   updateTrademarkRequest,
   updateTrademarkResponse,
+  deleteTrademarkRequest,
+  deleteTrademarkResponse,
 } from '@/types/product/tradmark'
 
 // 品牌接口路径
@@ -14,6 +16,7 @@ const API = {
   TRADMARK_URL: '/product/trademark/getList',
   ADD_TRADMARK_URL: '/product/trademark/add',
   UPDATE_TRADMARK_URL: '/product/trademark/update',
+  DELETE_TRADMARK_URL: '/product/trademark/delete',
 }
 /**
  * 分页获取品牌列表
@@ -45,4 +48,17 @@ export const reqAddTradmark = (data: addTrademarkRequest) => {
  */
 export const reqUpdateTradmark = (data: updateTrademarkRequest) => {
   return request.post<updateTrademarkRequest, updateTrademarkResponse>(API.UPDATE_TRADMARK_URL, data)
+}
+
+/**
+ * 删除品牌
+ * @param id 品牌ID
+ * @returns 返回删除品牌的响应数据
+ */
+export const reqDeleteTradmark = (id: number) => {
+  return request.delete<deleteTrademarkRequest, deleteTrademarkResponse>(API.DELETE_TRADMARK_URL, {
+    params: {
+      id,
+    },
+  })
 }
