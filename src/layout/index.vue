@@ -81,6 +81,7 @@ defineOptions({ name: 'YunLayout' })
     top: $layout-toptabbar-height;
     width: calc(100% - $layout-leftmenu-with);
     height: calc(100vh - $layout-toptabbar-height);
+    background-color: #fff;
     padding: 20px;
     overflow: auto;
     transition: all 0.3s;
