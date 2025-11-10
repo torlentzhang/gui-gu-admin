@@ -1,113 +1,131 @@
 <script lang="ts" setup>
-import { ref } from 'vue' // 引入 ref 用于响应式数据
-import { onMounted } from 'vue' // 引入 onMounted 用于组件挂载时调用
-import { ElMessage } from 'element-plus' // 引入 Element Plus 的消息提示组件
+import { ref, reactive } from 'vue'
+import { onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
 
-import { reqGetTradmarkList, reqAddTradmark, reqUpdateTradmark } from '@/api/product/tradmark' // 引入获取品牌列表的 API 函数
+// 引入品牌相关API
+import { reqGetTradmarkList, reqAddTradmark, reqUpdateTradmark } from '@/api/product/tradmark'
 
 // 类型引入
-import type { trademark, addTrademarkRequest, updateTrademarkRequest } from '@/types/product/tradmark' // 引入品牌类型
-import type { UploadRawFile, UploadFile } from 'element-plus' // 引入 Element Plus 的上传组件类型
-import type { uploadLogoImgResponse } from '@/types/file' // 引入上传品牌logo响应参数类型
+import type { trademark, addTrademarkRequest, updateTrademarkRequest, addTrademarkResponse, updateTrademarkResponse } from '@/types/product/tradmark'
+import type { UploadRawFile } from 'element-plus'
+import type { uploadLogoImgResponse } from '@/types/file'
 
-// 定义数据
-const currentPage = ref(1) // 当前页码
-const pageSize = ref(3) // 每页显示数量
-const total = ref(0) // 品牌总数
-const trademarkList = ref<trademark[]>([]) // 品牌列表数据
-const isDialogShow = ref(false) // 对话框显示状态
-const DiaLogMode = ref('')
-const addTrademarkForm = ref<addTrademarkRequest>({ name: '', logoUrl: '' }) // 添加品牌表单数据
-const uploadTrademarkForm = ref<updateTrademarkRequest>({ name: '', logoUrl: '', id: -1 }) // 更新品牌表单数据
-
-onMounted(() => {
-  getTradmarkList() // 组件挂载时调用获取品牌列表
+// 分页相关状态
+const pagination = reactive({
+  currentPage: 1, // 当前页码
+  pageSize: 3, // 每页显示数量
+  total: 0, // 总记录数
+})
+// 品牌列表数据
+const trademarkList = ref<trademark[]>([])
+// 对话框状态管理
+const dialogState = reactive({
+  isVisible: false, // 对话框是否可见
+  mode: '' as 'add' | 'edit', // 对话框模式：添加或编辑
+  currentBrandId: -1, // 当前操作的品牌ID
+})
+// 表单数据 - 统一管理
+const dialogFormData = ref<addTrademarkRequest>({
+  name: '', // 品牌名称
+  logoUrl: '', // 品牌logo URL
 })
 
-// 封装获取品牌列表数据函数
+// 组件挂载时自动加载数据
+onMounted(async () => {
+  await getTradmarkList()
+})
+
+// 获取品牌列表数据函数
 const getTradmarkList = async () => {
-  const res = await reqGetTradmarkList(currentPage.value, pageSize.value)
-  if (res.code === 200) {
-    total.value = res.data.total // 品牌总数
-    trademarkList.value = res.data.records // 品牌列表数据
-  } else {
-    ElMessage.error('获取品牌列表失败')
+  try {
+    const { code, data, message } = await reqGetTradmarkList(pagination.currentPage, pagination.pageSize)
+    if (code === 200) {
+      pagination.total = data.total
+      trademarkList.value = data.records
+    } else {
+      ElMessage.error(message || '获取品牌列表失败')
+    }
+  } catch {
+    ElMessage.error('获取品牌列表时发生错误')
   }
 }
-// 点击编辑的回调
+// 处理编辑操作
 const handleEdit = (row: trademark) => {
-  // 设置对话框模式为编辑
-  DiaLogMode.value = 'edit'
-  // 显示对话框
-  isDialogShow.value = true
-  // 赋值编辑品牌数据到表单
-  addTrademarkForm.value.name = row.name
-  addTrademarkForm.value.logoUrl = row.logoUrl
-  uploadTrademarkForm.value.id = row.id
+  dialogState.mode = 'edit'
+  dialogState.currentBrandId = row.id
+  dialogState.isVisible = true
+  // 设置表单数据
+  dialogFormData.value = {
+    name: row.name,
+    logoUrl: row.logoUrl,
+  }
 }
-// 点击添加品牌的回调
+
+// 处理添加操作
 const handleAdd = () => {
-  // 设置对话框模式为添加
-  DiaLogMode.value = 'add'
-  // 清空表单数据
-  addTrademarkForm.value = { name: '', logoUrl: '' }
-  // 显示对话框
-  isDialogShow.value = true
+  dialogState.mode = 'add'
+  dialogState.currentBrandId = -1
+  dialogState.isVisible = true
+
+  // 重置表单数据
+  dialogFormData.value = { name: '', logoUrl: '' }
 }
-// 点击取消的回调
+
+// 取消操作
 const cancel = () => {
-  // 隐藏对话框
-  isDialogShow.value = false
+  dialogState.isVisible = false
 }
-// 添加品牌点击确定的回调
+// 确认操作 - 处理添加或更新
 const confirm = async () => {
-  if (DiaLogMode.value === 'add') {
-    // 调用添加品牌 API
-    const res = await reqAddTradmark(addTrademarkForm.value)
-    if (res.code === 200) {
-      // 隐藏对话框
-      isDialogShow.value = false
-      ElMessage.success('添加品牌成功')
-      getTradmarkList() // 刷新品牌列表
-    } else {
-      ElMessage.error('添加品牌失败')
+  try {
+    let result: addTrademarkResponse | updateTrademarkResponse // 定义结果类型
+    const operation = dialogState.mode // 获取对话框模式
+    // 根据mode判断是添加还是更新
+    if (operation === 'add') {
+      result = await reqAddTradmark(dialogFormData.value)
+      if (result.code === 200) {
+        dialogState.isVisible = false // 操作成功后关闭对话框
+        await getTradmarkList() // 刷新品牌列表
+        ElMessage.success('添加品牌成功')
+      } else {
+        ElMessage.error(result?.message || '添加品牌失败')
+      }
+    } else if (operation === 'edit') {
+      // 更新的数据
+      const updateData: updateTrademarkRequest = { ...dialogFormData.value, id: dialogState.currentBrandId }
+      result = await reqUpdateTradmark(updateData)
+      if (result.code === 200) {
+        dialogState.isVisible = false // 操作成功后关闭对话框
+        await getTradmarkList() // 刷新品牌列表
+        ElMessage.success('更新品牌成功')
+      } else {
+        ElMessage.error(result?.message || '更新品牌失败')
+      }
     }
-  } else if (DiaLogMode.value === 'edit') {
-    uploadTrademarkForm.value.name = addTrademarkForm.value.name
-    uploadTrademarkForm.value.logoUrl = addTrademarkForm.value.logoUrl
-    // 调用更新品牌 API
-    const res = await reqUpdateTradmark(uploadTrademarkForm.value)
-    if (res.code === 200) {
-      // 隐藏对话框
-      isDialogShow.value = false
-      ElMessage.success('更新品牌成功')
-      getTradmarkList() // 刷新品牌列表
-    } else {
-      ElMessage.error('更新品牌失败')
-    }
+  } catch {
+    ElMessage.error('操作时发生错误')
   }
 }
 // 品牌logo上传前的钩子
 const beforeLogoUpload = (rawFile: UploadRawFile) => {
-  if (!rawFile.type.includes('image')) {
+  const isValid = rawFile.type.includes('image')
+  if (!isValid) {
     ElMessage.error('上传品牌logo必须是图片格式')
-    return false
-  } else {
-    ElMessage.success('上传品牌logo成功')
-    return true
   }
+  return isValid
 }
+
 // logo上传成功后的钩子
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const logoUploadSuccess = (res: uploadLogoImgResponse, file: UploadFile) => {
+const logoUploadSuccess = (res: uploadLogoImgResponse) => {
   if (res.code === 200) {
-    addTrademarkForm.value.logoUrl = res.data.logoUrl // 赋值品牌logo URL
+    dialogFormData.value.logoUrl = res.data.logoUrl
   } else {
-    ElMessage.error('上传品牌logo失败')
+    ElMessage.error(res.message || '上传品牌logo失败')
   }
 }
 
-defineOptions({ name: 'YunTradmack' })
+defineOptions({ name: 'YunTrademark' })
 </script>
 
 <template>
@@ -148,23 +166,23 @@ defineOptions({ name: 'YunTradmack' })
       <!-- 分页器 -->
       <template #footer>
         <el-pagination
-          v-model:current-page="currentPage"
-          v-model:page-size="pageSize"
+          v-model:current-page="pagination.currentPage"
+          v-model:page-size="pagination.pageSize"
           :page-sizes="[3, 5, 7]"
           size="large"
           :background="true"
           layout="total, sizes, prev, pager, next, ->, jumper"
-          :total="total"
+          :total="pagination.total"
           @change="getTradmarkList"
         />
       </template>
       <!-- 分页器结束 -->
     </el-card>
-    <!-- 添加商品弹出框 -->
-    <el-dialog v-model="isDialogShow" :title="DiaLogMode === 'add' ? '添加品牌' : '编辑品牌'">
+    <!-- 品牌编辑对话框 -->
+    <el-dialog v-model="dialogState.isVisible" :title="dialogState.mode === 'add' ? '添加品牌' : '编辑品牌'">
       <el-form style="width: 90%">
         <el-form-item label="品牌名称:" label-width="100px">
-          <el-input v-model="addTrademarkForm.name" placeholder="请输入品牌名称" />
+          <el-input v-model="dialogFormData.name" placeholder="请输入品牌名称" />
         </el-form-item>
         <el-form-item label="品牌LOGO:" label-width="100px">
           <el-upload
@@ -174,13 +192,13 @@ defineOptions({ name: 'YunTradmack' })
             :before-upload="beforeLogoUpload"
             :on-success="logoUploadSuccess"
           >
-            <img v-if="addTrademarkForm.logoUrl" :src="addTrademarkForm.logoUrl" class="avatar" />
+            <img v-if="dialogFormData.logoUrl" :src="dialogFormData.logoUrl" class="avatar" />
             <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
           </el-upload>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button type="primary" @click="cancel">取消</el-button>
+        <el-button @click="cancel">取消</el-button>
         <el-button type="primary" @click="confirm">确定</el-button>
       </template>
     </el-dialog>
