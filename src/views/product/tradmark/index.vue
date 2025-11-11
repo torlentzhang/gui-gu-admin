@@ -5,7 +5,7 @@ import { ElMessage } from 'element-plus'
 // 引入品牌相关API
 import { reqGetTradmarkList, reqAddTradmark, reqUpdateTradmark, reqDeleteTradmark } from '@/api/product/tradmark'
 // 类型引入
-import type { trademark, addTrademarkRequest, updateTrademarkRequest, addTrademarkResponse, updateTrademarkResponse } from '@/types/product/tradmark'
+import type { Trademark, addTrademarkRequest, updateTrademarkRequest, addTrademarkResponse, updateTrademarkResponse } from '@/types/product/tradmark'
 import type { UploadRawFile, FormRules, FormItemRule, ElForm } from 'element-plus'
 import type { uploadLogoImgResponse } from '@/types/file'
 
@@ -16,7 +16,7 @@ const pagination = reactive({
   total: 0, // 总记录数
 })
 // 品牌列表数据
-const trademarkList = ref<trademark[]>([])
+const trademarkList = ref<Trademark[]>([])
 // 对话框状态管理
 const dialogState = reactive({
   isVisible: false, // 对话框是否可见
@@ -51,7 +51,7 @@ const getTradmarkList = async () => {
   }
 }
 // 处理编辑操作
-const handleEdit = (row: trademark) => {
+const handleEdit = (row: Trademark) => {
   dialogState.mode = 'edit'
   dialogState.isVisible = true
   dialogState.currentBrandId = row.id

@@ -1,5 +1,5 @@
 // 品牌实体类
-export interface trademark {
+export interface Trademark {
   id: number
   name: string
   logoUrl: string
@@ -16,7 +16,7 @@ export interface getTrademarkResponse {
   code: number
   data: {
     message: string
-    records: trademark[] // 品牌列表
+    records: Trademark[] // 品牌列表
     total: number // 品牌总数
     currentPage: number // 当前页码
     pageSize: number // 每页显示数量
@@ -32,7 +32,7 @@ export interface addTrademarkRequest {
 // 添加品牌响应参数
 export interface addTrademarkResponse {
   code: number
-  data: trademark
+  data: Trademark
   message: string
 }
 
@@ -45,7 +45,7 @@ export interface updateTrademarkRequest {
 // 修改品牌响应参数
 export interface updateTrademarkResponse {
   code: number
-  data: trademark
+  data: Trademark
   message: string
 }
 
