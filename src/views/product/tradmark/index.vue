@@ -5,9 +5,9 @@ import { ElMessage } from 'element-plus'
 // 引入品牌相关API
 import { reqGetTradmarkList, reqAddTradmark, reqUpdateTradmark, reqDeleteTradmark } from '@/api/product/tradmark'
 // 类型引入
-import type { Trademark, addTrademarkRequest, updateTrademarkRequest, addTrademarkResponse, updateTrademarkResponse } from '@/types/product/tradmark'
+import type { Trademark, AddTrademarkRequest, UpdateTrademarkRequest, AddTrademarkResponse, UpdateTrademarkResponse } from '@/types/product/tradmark'
 import type { UploadRawFile, FormRules, FormItemRule, ElForm } from 'element-plus'
-import type { uploadLogoImgResponse } from '@/types/file'
+import type { UploadLogoImgResponse } from '@/types/file'
 
 // 分页相关状态
 const pagination = reactive({
@@ -24,7 +24,7 @@ const dialogState = reactive({
   currentBrandId: -1, // 当前操作的品牌ID
 })
 // 表单数据 - 统一管理
-const dialogFormData = ref<addTrademarkRequest>({
+const dialogFormData = ref<AddTrademarkRequest>({
   name: '', // 品牌名称
   logoUrl: '', // 品牌logo URL
 })
@@ -66,8 +66,8 @@ const handleAdd = () => {
   dialogState.mode = 'add' // 设置对话框模式为添加
   dialogState.isVisible = true // 显示对话框
   dialogState.currentBrandId = -1 // 重置当前品牌ID
-  formRef.value?.clearValidate() // 清空表单校验状态
   dialogFormData.value = { name: '', logoUrl: '' } // 重置表单数据
+  formRef.value?.clearValidate() // 清空表单校验状态
 }
 // 处理删除操作
 const handleDelete = async (id: number) => {
@@ -89,7 +89,7 @@ const confirm = async () => {
   if (!formRef.value) return
   await formRef.value.validate()
   try {
-    let result: addTrademarkResponse | updateTrademarkResponse // 定义结果类型
+    let result: AddTrademarkResponse | UpdateTrademarkResponse // 定义结果类型
     const operation = dialogState.mode // 获取对话框模式
     // 根据mode判断是添加还是更新
     if (operation === 'add') {
@@ -103,7 +103,7 @@ const confirm = async () => {
       }
     } else if (operation === 'edit') {
       // 更新的数据
-      const updateData: updateTrademarkRequest = { ...dialogFormData.value, id: dialogState.currentBrandId }
+      const updateData: UpdateTrademarkRequest = { ...dialogFormData.value, id: dialogState.currentBrandId }
       result = await reqUpdateTradmark(updateData)
       if (result.code === 200) {
         dialogState.isVisible = false // 操作成功后关闭对话框
@@ -127,7 +127,7 @@ const beforeLogoUpload = (rawFile: UploadRawFile) => {
 }
 
 // logo上传成功后的钩子
-const logoUploadSuccess = (res: uploadLogoImgResponse) => {
+const logoUploadSuccess = (res: UploadLogoImgResponse) => {
   if (res.code === 200) {
     dialogFormData.value.logoUrl = res.data.logoUrl
     formRef.value?.clearValidate('logoUrl')
@@ -154,7 +154,7 @@ const validateLogoUrl: FormItemRule['validator'] = (_, value, callback) => {
 }
 // 定义表单验证规则
 const validateRules = reactive<FormRules<typeof dialogFormData.value>>({
-  name: [{ required: true, validator: validateName, trigger: ['blur', 'change'] }],
+  name: [{ required: true, validator: validateName, trigger: ['blur'] }],
   logoUrl: [{ required: true, validator: validateLogoUrl }],
 })
 

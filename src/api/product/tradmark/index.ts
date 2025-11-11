@@ -1,14 +1,14 @@
 import request from '@/utils/request' // 引入封装的axios
 // 品牌类型定义
 import type {
-  getTrademarkRequest,
-  getTrademarkResponse,
-  addTrademarkRequest,
-  addTrademarkResponse,
-  updateTrademarkRequest,
-  updateTrademarkResponse,
-  deleteTrademarkRequest,
-  deleteTrademarkResponse,
+  GetTrademarkRequest,
+  GetTrademarkResponse,
+  AddTrademarkRequest,
+  AddTrademarkResponse,
+  UpdateTrademarkRequest,
+  UpdateTrademarkResponse,
+  DeleteTrademarkRequest,
+  DeleteTrademarkResponse,
 } from '@/types/product/tradmark'
 
 // 品牌接口路径
@@ -25,7 +25,7 @@ const API = {
  * @returns 返回品牌列表数据
  */
 export const reqGetTradmarkList = (currentPage: number, pageSize: number) => {
-  return request.get<getTrademarkRequest, getTrademarkResponse>(API.TRADMARK_URL, {
+  return request.get<GetTrademarkRequest, GetTrademarkResponse>(API.TRADMARK_URL, {
     params: {
       currentPage,
       pageSize,
@@ -38,16 +38,16 @@ export const reqGetTradmarkList = (currentPage: number, pageSize: number) => {
  * @param data 品牌数据
  * @returns 返回添加品牌的响应数据
  */
-export const reqAddTradmark = (data: addTrademarkRequest) => {
-  return request.post<addTrademarkRequest, addTrademarkResponse>(API.ADD_TRADMARK_URL, data)
+export const reqAddTradmark = (data: AddTrademarkRequest) => {
+  return request.post<AddTrademarkRequest, AddTrademarkResponse>(API.ADD_TRADMARK_URL, data)
 }
 /**
  * 修改品牌
  * @param data 品牌数据
  * @returns 返回修改品牌的响应数据
  */
-export const reqUpdateTradmark = (data: updateTrademarkRequest) => {
-  return request.post<updateTrademarkRequest, updateTrademarkResponse>(API.UPDATE_TRADMARK_URL, data)
+export const reqUpdateTradmark = (data: UpdateTrademarkRequest) => {
+  return request.post<UpdateTrademarkRequest, UpdateTrademarkResponse>(API.UPDATE_TRADMARK_URL, data)
 }
 
 /**
@@ -56,7 +56,7 @@ export const reqUpdateTradmark = (data: updateTrademarkRequest) => {
  * @returns 返回删除品牌的响应数据
  */
 export const reqDeleteTradmark = (id: number) => {
-  return request.delete<deleteTrademarkRequest, deleteTrademarkResponse>(API.DELETE_TRADMARK_URL, {
+  return request.delete<DeleteTrademarkRequest, DeleteTrademarkResponse>(API.DELETE_TRADMARK_URL, {
     params: {
       id,
     },

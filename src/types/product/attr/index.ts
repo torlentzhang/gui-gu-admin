@@ -1,33 +1,24 @@
-// 一级分类实体类
-export interface Category1 {
-  id: number
-  name: string
-}
-// 二级分类实体类
-export interface Category2 {
+import type { RestfulRes } from '@/types/restfulApi'
+
+// 基础分类接口
+export interface CategoryObj {
   category1Id: number
-  id: number
   name: string
+  category2Id?: number
+  category3Id?: number
 }
-// 三级分类实体类
-export interface Category3 {
-  category2Id: number
-  id: number
-  name: string
-}
-// 属性实体类
-export interface Attr {
-  attrName: string
-  id: number
+
+// API响应类型定义 - 使用类型别名替代空接口
+export type GetCategory1ListResponse = RestfulRes<CategoryObj[]>
+export type GetCategory2ListResponse = RestfulRes<CategoryObj[]>
+export type GetCategory3ListResponse = RestfulRes<CategoryObj[]>
+
+// API请求接口定义
+// 根据一级分类ID查询二级分类
+export interface GetCategory2ListRequest {
   category1Id: number
-  category2Id: number
-  category3Id: number
-  categoryLevel: number
-  attrValueList: AttrValue[]
 }
-// 属性值实体类
-export interface AttrValue {
-  attrId: number
-  id: number
-  valueName: string
+// 根据二级分类ID查询三级分类
+export interface GetCategory3ListRequest {
+  category2Id: number
 }

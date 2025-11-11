@@ -1,5 +1,5 @@
 import request from '@/utils/request'
-import type { uploadLogoImgRequest, uploadLogoImgResponse } from '@/types/file'
+import type { UploadLogoImgRequest, UploadLogoImgResponse } from '@/types/file'
 
 const API = {
   UPLOAD_IMG_URL: '/file/upload/logo',
@@ -10,6 +10,6 @@ const API = {
  * @param data 上传图片请求参数
  * @returns 上传成功后的响应数据
  */
-export const reqUploadImg = (data: uploadLogoImgRequest) => {
-  return request.post<uploadLogoImgRequest, uploadLogoImgResponse>(API.UPLOAD_IMG_URL, data)
+export const reqUploadImg = (data: UploadLogoImgRequest) => {
+  return request.post<UploadLogoImgRequest, UploadLogoImgResponse>(API.UPLOAD_IMG_URL, data)
 }
