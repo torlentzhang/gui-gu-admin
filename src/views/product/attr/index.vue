@@ -2,27 +2,88 @@
 import { useCategoryStore } from '@/store/modules/category'
 import { watch } from 'vue'
 import { ref } from 'vue'
+import { ElMessage } from 'element-plus'
 // 引入API接口
-import { reqAttrValueList } from '@/api/product/attr'
+import { reqAttrValueList, reqAddOrUpdateAttr } from '@/api/product/attr'
 // 引入类型定义
-import type { AttrResData } from '@/types/product/attr'
+import type { AttrData, AddOrUpdateAttrRequest, AttrValue } from '@/types/product/attr'
 
 const categoryStore = useCategoryStore() // 引入分类模块的Pinia store
-const attrList = ref<AttrResData[]>([])
+const attrList = ref<AttrData[]>([]) // 属性列表
+const attrParams = ref<AddOrUpdateAttrRequest>({
+  attrName: '',
+  attrValueList: [],
+  categoryId: '',
+  categoryLevel: 3,
+})
+const inputRef = ref(null) // 输入框实例引用
 let addAttrCardTag = ref(false) // 是否显示添加平台属性的卡片
-let attrName = ref('') // 平台属性名称
+
+// 获取属性值列表
+const getAttrList = async (category3Id: number | string) => {
+  const res = await reqAttrValueList(categoryStore.category1Id, categoryStore.category2Id, category3Id)
+  if (res.code === 200) {
+    attrList.value = res.data
+  }
+}
 
 // 点击添加平台属性的回调
 const addAttr = () => {
   addAttrCardTag.value = true
+  // 清空输入框
+  Object.assign(attrParams.value, {
+    attrName: '',
+    attrValueList: [],
+    categoryId: categoryStore.category3Id,
+    categoryLevel: 3,
+  })
+}
+
+// 点击添加属性值的回调
+const addAttrValue = () => {
+  attrParams.value.attrValueList.push({ valueName: '', isEdit: true })
 }
 
 // 点击编辑的回调
-const editAttr = (row: AttrResData) => {
+const editAttr = (row: AttrData) => {
   addAttrCardTag.value = true
   console.log('编辑属性:', row)
 }
-
+// 处理属性值输入框失去焦点的回调
+const handleBlur = (row: AttrValue) => {
+  // 获取当前行在数组中的索引
+  const index = attrParams.value.attrValueList.findIndex((item) => item === row)
+  // 检查属性值是否为空
+  if (row.valueName.trim() === '') {
+    attrParams.value.attrValueList.splice(index, 1)
+    ElMessage.warning('属性值不能为空')
+    return
+  }
+  // 检查是否重复
+  let repeat = attrParams.value.attrValueList.find((item) => {
+    if (item !== row) {
+      return item.valueName === row.valueName
+    }
+  })
+  if (repeat) {
+    attrParams.value.attrValueList.splice(index, 1)
+    ElMessage.warning('属性值已存在')
+    return
+  }
+  row.isEdit = false
+}
+// 点击保存的回调
+const saveAttr = async () => {
+  const res = await reqAddOrUpdateAttr(attrParams.value)
+  if (res.code === 200) {
+    addAttrCardTag.value = false
+    ElMessage.success('保存属性成功')
+  } else {
+    ElMessage.error(res?.message || '保存属性失败')
+  }
+  // 刷新属性值列表
+  await getAttrList(categoryStore.category3Id)
+}
 // 点击取消添加属性的回调
 const cancelAddAttr = () => {
   addAttrCardTag.value = false
@@ -33,10 +94,7 @@ watch(
   () => categoryStore.category3Id,
   async (newVal) => {
     if (newVal) {
-      const res = await reqAttrValueList(categoryStore.category1Id, categoryStore.category2Id, newVal)
-      if (res.code === 200) {
-        attrList.value = res.data
-      }
+      await getAttrList(newVal)
     }
   },
 )
@@ -71,16 +129,30 @@ defineOptions({ name: 'YunAttr' })
       <div v-show="addAttrCardTag">
         <el-form :inline="true">
           <el-form-item label="属性名称">
-            <el-input v-model="attrName" placeholder="请输入属性名称"></el-input>
+            <el-input v-model="attrParams.attrName" placeholder="请输入属性名称"></el-input>
           </el-form-item>
         </el-form>
-        <el-button type="primary">添加属性值</el-button>
-        <el-table border style="margin: 10px 0">
+        <el-button type="primary" :disabled="!attrParams.attrName" @click="addAttrValue">添加属性值</el-button>
+        <el-table border style="margin: 10px 0" :data="attrParams.attrValueList">
           <el-table-column label="序号" type="index" align="center" width="100px"></el-table-column>
-          <el-table-column label="属性值" align="center"></el-table-column>
-          <el-table-column label="操作" align="center"></el-table-column>
+          <el-table-column label="属性值" align="center">
+            <template #default="{ row }">
+              <div v-if="row.isEdit">
+                <el-input ref="inputRef" @blur="handleBlur(row)" v-model="row.valueName" placeholder="请输入属性值"></el-input>
+              </div>
+              <div v-else>
+                <p>{{ row.valueName }}</p>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" align="center">
+            <template #default="{ row }">
+              <el-button type="primary" size="small" icon="Edit" @click="row.isEdit = true">编辑</el-button>
+              <el-button type="danger" size="small" icon="Delete">删除</el-button>
+            </template>
+          </el-table-column>
         </el-table>
-        <el-button type="primary">保存</el-button>
+        <el-button type="primary" @click="saveAttr" :disabled="!attrParams.attrName || attrParams.attrValueList.length === 0">保存</el-button>
         <el-button type="danger" @click="cancelAddAttr">取消</el-button>
       </div>
     </el-card>

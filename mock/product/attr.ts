@@ -439,7 +439,8 @@ const mock: MockMethod[] = [
 
       // 属性查找策略：采用三级递进匹配机制
       // 1. 精确匹配：优先查找与分类ID完全匹配的属性配置
-      if (categoryAttrMap[category3IdNum]) {
+      // 这里会包含动态添加的属性
+      if (categoryAttrMap[category3IdNum] && categoryAttrMap[category3IdNum].length > 0) {
         attributes = categoryAttrMap[category3IdNum]
       } else {
         // 2. 范围匹配：根据分类ID的数值范围确定产品类别，返回相应类别的通用属性
@@ -467,15 +468,15 @@ const mock: MockMethod[] = [
 
       // 属性数据转换和生成：
       // 将内部存储的简洁属性格式转换为前端所需的完整数据结构
-      const attrData = attributes.map((attr, index) => {
+      const attrData = attributes.map((attr) => {
         // 为每个属性生成对应的属性值列表(attrValueList)
         // 通过属性ID和索引组合生成唯一的属性值ID，确保ID全局唯一性
         const attrValueList = attr.attrValues.map((valueName, valueIndex) => ({
           id: attr.attrId * 100 + valueIndex + 1, // 生成策略：属性ID * 100 + 索引 + 1
           valueName, // 属性值名称，如'红色'、'M码'等
           attrId: attr.attrId, // 关联的属性ID，用于前端构建关联关系
+          category3Id: category3IdNum, // 添加三级分类ID关联，便于前端展示
         }))
-
         // 构建符合接口规范的完整属性对象
         return {
           id: attr.attrId, // 属性ID
@@ -517,16 +518,40 @@ const mock: MockMethod[] = [
           message: `三级分类ID为${categoryId}不存在`,
         }
       }
-      // 模拟生成响应数据
       // 生成唯一ID（实际应用中由后端生成）
       const generatedAttrId = id || Date.now()
-      // 生成属性值列表，包含ID
+      // 提取属性值名称列表
+      const attrValueNames = attrValueList.map((value: { valueName: string }) => value.valueName)
+
+      // 持久化数据：将新增/修改的属性保存到categoryAttrMap中
+      // 确保该分类在categoryAttrMap中有对应的属性列表
+      if (!categoryAttrMap[categoryId]) {
+        categoryAttrMap[categoryId] = []
+      }
+
+      // 查找是否存在相同名称的属性
+      const existingAttrIndex = categoryAttrMap[categoryId].findIndex((attr) => attr.attrName === attrName || attr.attrId === generatedAttrId)
+
+      if (existingAttrIndex >= 0) {
+        // 修改现有属性：更新属性值列表
+        categoryAttrMap[categoryId][existingAttrIndex].attrValues = attrValueNames
+      } else {
+        // 新增属性：创建新的属性条目
+        categoryAttrMap[categoryId].push({
+          attrId: generatedAttrId,
+          attrName: attrName,
+          attrValues: attrValueNames,
+        })
+      }
+
+      // 生成响应数据中的属性值列表
       const generatedAttrValues = attrValueList.map((value: { valueName: string }, index: number) => ({
         id: attrId ? attrId + index : generatedAttrId * 100 + index + 1,
         valueName: value.valueName,
         attrId: generatedAttrId,
         category3Id: categoryId, // 添加三级分类ID关联
       }))
+
       // 返回符合AddOrUpdateAttrResponse类型的数据
       return {
         code: 200,

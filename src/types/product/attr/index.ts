@@ -15,7 +15,7 @@ export interface Category3 extends Category2 {
   category3Id: number
 }
 // 定义属性接口
-export interface AttrResData {
+export interface AttrData {
   id: number
   attrName: string
   categoryId: number
@@ -27,13 +27,14 @@ export interface AttrValue {
   id: number
   valueName: string
   attrId: number
+  isEdit?: boolean
 }
 
 // API响应类型定义
 export type GetCategory1ListResponse = RestfulRes<Category1[]> // 一级分类列表响应
 export type GetCategory2ListResponse = RestfulRes<Category2[]> // 二级分类列表响应
 export type GetCategory3ListResponse = RestfulRes<Category3[]> // 三级分类列表响应
-export type GetAttrValueListResponse = RestfulRes<AttrResData[]> // 属性值列表响应
+export type GetAttrValueListResponse = RestfulRes<AttrData[]> // 属性值列表响应
 export type AddOrUpdateAttrResponse = RestfulRes<AttrValue[]> // 新增属性响应
 
 // API请求接口定义
@@ -55,8 +56,8 @@ export interface GetAttrValueListRequest {
 
 export interface AddOrUpdateAttrRequest {
   attrName: string // 新增属性名称
-  attrValueList: { valueName: string }[] // 新增属性值列表
-  categoryId: number // 分类ID
+  attrValueList: { valueName: string; isEdit?: boolean }[] // 新增属性值列表
+  categoryId: number | string // 分类ID
   categoryLevel: number // 分类级别
   id?: number // 更新的属性ID
   attrId?: number // 更新的属性值ID
