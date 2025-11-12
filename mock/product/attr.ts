@@ -2,58 +2,231 @@
 // 产品属性相关的Mock模拟数据
 import { MockMethod } from 'vite-plugin-mock'
 
-// 一级分类模拟数据
+// 一级分类模拟数据 - 8个不同类别的一级分类
 const category1List = [
   { id: 1, name: '手机数码' },
   { id: 2, name: '电脑办公' },
   { id: 3, name: '家用电器' },
   { id: 4, name: '服装鞋帽' },
   { id: 5, name: '食品生鲜' },
+  { id: 6, name: '运动户外' },
+  { id: 7, name: '家居家装' },
+  { id: 8, name: '美妆个护' },
 ]
 
-// 二级分类模拟数据 - 根据类型定义，Category2继承自Category1并添加category2Id
+// 二级分类模拟数据 - 每个一级分类至少3个二级分类
 const category2List = [
   // 手机数码下的二级分类
   { id: 101, name: '手机', category2Id: 101 },
   { id: 102, name: '耳机音箱', category2Id: 102 },
   { id: 103, name: '智能手表', category2Id: 103 },
+  { id: 104, name: '相机摄像', category2Id: 104 },
 
   // 电脑办公下的二级分类
   { id: 201, name: '笔记本电脑', category2Id: 201 },
   { id: 202, name: '台式机', category2Id: 202 },
   { id: 203, name: '办公设备', category2Id: 203 },
+  { id: 204, name: '外设配件', category2Id: 204 },
 
   // 家用电器下的二级分类
   { id: 301, name: '冰箱', category2Id: 301 },
   { id: 302, name: '空调', category2Id: 302 },
   { id: 303, name: '洗衣机', category2Id: 303 },
+  { id: 304, name: '电视', category2Id: 304 },
 
-  // 边界条件测试：只有一个二级分类的情况
+  // 服装鞋帽下的二级分类
   { id: 401, name: '男装', category2Id: 401 },
+  { id: 402, name: '女装', category2Id: 402 },
+  { id: 403, name: '鞋靴', category2Id: 403 },
+  { id: 404, name: '箱包', category2Id: 404 },
 
-  // 边界条件测试：空分类的情况（分类ID为5的一级分类没有二级分类）
+  // 食品生鲜下的二级分类
+  { id: 501, name: '水果', category2Id: 501 },
+  { id: 502, name: '蔬菜', category2Id: 502 },
+  { id: 503, name: '肉禽蛋', category2Id: 503 },
+  { id: 504, name: '海鲜水产', category2Id: 504 },
+
+  // 运动户外下的二级分类
+  { id: 601, name: '跑步装备', category2Id: 601 },
+  { id: 602, name: '健身器材', category2Id: 602 },
+  { id: 603, name: '户外用品', category2Id: 603 },
+  { id: 604, name: '球类运动', category2Id: 604 },
+
+  // //家居下的二级分类
+  { id: 701, name: '家具', category2Id: 701 },
+  { id: 702, name: '厨具', category2Id: 702 },
+  { id: 703, name: '床上用品', category2Id: 703 },
+  { id: 704, name: '家居饰品', category2Id: 704 },
+
+  // 美妆个护下的二级分类
+  { id: 801, name: '面部护理', category2Id: 801 },
+  { id: 802, name: '彩妆', category2Id: 802 },
+  { id: 803, name: '香水香氛', category2Id: 803 },
+  { id: 804, name: '个人清洁', category2Id: 804 },
 ]
 
-// 三级分类模拟数据 - 根据类型定义，Category3继承自Category2并添加category3Id
+// 三级分类模拟数据 - 每个二级分类至少2个三级分类
 const category3List = [
   // 手机下的三级分类
   { id: 10101, name: '智能手机', category2Id: 10101, category3Id: 10101 },
   { id: 10102, name: '功能机', category2Id: 10102, category3Id: 10102 },
   { id: 10103, name: '老年机', category2Id: 10103, category3Id: 10103 },
+  { id: 10104, name: '游戏手机', category2Id: 10104, category3Id: 10104 },
+
+  // 耳机音箱下的三级分类
+  { id: 10201, name: '蓝牙耳机', category2Id: 10201, category3Id: 10201 },
+  { id: 10202, name: '有线耳机', category2Id: 10202, category3Id: 10202 },
+  { id: 10203, name: '智能音箱', category2Id: 10203, category3Id: 10203 },
+
+  // 智能手表下的三级分类
+  { id: 10301, name: '运动手表', category2Id: 10301, category3Id: 10301 },
+  { id: 10302, name: '儿童手表', category2Id: 10302, category3Id: 10302 },
+  { id: 10303, name: '老人手表', category2Id: 10303, category3Id: 10303 },
+
+  // 相机摄像下的三级分类
+  { id: 10401, name: '数码相机', category2Id: 10401, category3Id: 10401 },
+  { id: 10402, name: '单反相机', category2Id: 10402, category3Id: 10402 },
+  { id: 10403, name: '摄像机', category2Id: 10403, category3Id: 10403 },
 
   // 笔记本电脑下的三级分类
   { id: 20101, name: '轻薄本', category2Id: 20101, category3Id: 20101 },
   { id: 20102, name: '游戏本', category2Id: 20102, category3Id: 20102 },
   { id: 20103, name: '商务本', category2Id: 20103, category3Id: 20103 },
 
+  // 台式机下的三级分类
+  { id: 20201, name: '品牌整机', category2Id: 20201, category3Id: 20201 },
+  { id: 20202, name: 'DIY装机', category2Id: 20202, category3Id: 20202 },
+  { id: 20203, name: '一体机', category2Id: 20203, category3Id: 20203 },
+
+  // 办公设备下的三级分类
+  { id: 20301, name: '打印机', category2Id: 20301, category3Id: 20301 },
+  { id: 20302, name: '投影仪', category2Id: 20302, category3Id: 20302 },
+  { id: 20303, name: '扫描仪', category2Id: 20303, category3Id: 20303 },
+
+  // 外设配件下的三级分类
+  { id: 20401, name: '键盘', category2Id: 20401, category3Id: 20401 },
+  { id: 20402, name: '鼠标', category2Id: 20402, category3Id: 20402 },
+  { id: 20403, name: '显示器', category2Id: 20403, category3Id: 20403 },
+
   // 冰箱下的三级分类
   { id: 30101, name: '对开门冰箱', category2Id: 30101, category3Id: 30101 },
   { id: 30102, name: '双门冰箱', category2Id: 30102, category3Id: 30102 },
+  { id: 30103, name: '三门冰箱', category2Id: 30103, category3Id: 30103 },
 
-  // 男装下的三级分类（边界条件测试：只有一个三级分类）
+  // 空调下的三级分类
+  { id: 30201, name: '挂式空调', category2Id: 30201, category3Id: 30201 },
+  { id: 30202, name: '柜式空调', category2Id: 30202, category3Id: 30202 },
+  { id: 30203, name: '中央空调', category2Id: 30203, category3Id: 30203 },
+
+  // 洗衣机下的三级分类
+  { id: 30301, name: '滚筒洗衣机', category2Id: 30301, category3Id: 30301 },
+  { id: 30302, name: '波轮洗衣机', category2Id: 30302, category3Id: 30302 },
+  { id: 30303, name: '洗烘一体机', category2Id: 30303, category3Id: 30303 },
+
+  // 电视下的三级分类
+  { id: 30401, name: '智能电视', category2Id: 30401, category3Id: 30401 },
+  { id: 30402, name: '4K电视', category2Id: 30402, category3Id: 30402 },
+  { id: 30403, name: '曲面电视', category2Id: 30403, category3Id: 30403 },
+
+  // 男装下的三级分类
   { id: 40101, name: 'T恤', category2Id: 40101, category3Id: 40101 },
+  { id: 40102, name: '衬衫', category2Id: 40102, category3Id: 40102 },
+  { id: 40103, name: '牛仔裤', category2Id: 40103, category3Id: 40103 },
 
-  // 其他二级分类没有三级分类（边界条件测试）
+  // 女装下的三级分类
+  { id: 40201, name: '连衣裙', category2Id: 40201, category3Id: 40201 },
+  { id: 40202, name: '上衣', category2Id: 40202, category3Id: 40202 },
+  { id: 40203, name: '裙子', category2Id: 40203, category3Id: 40203 },
+
+  // 鞋靴下的三级分类
+  { id: 40301, name: '运动鞋', category2Id: 40301, category3Id: 40301 },
+  { id: 40302, name: '皮鞋', category2Id: 40302, category3Id: 40302 },
+  { id: 40303, name: '靴子', category2Id: 40303, category3Id: 40303 },
+
+  // 箱包下的三级分类
+  { id: 40401, name: '背包', category2Id: 40401, category3Id: 40401 },
+  { id: 40402, name: '钱包', category2Id: 40402, category3Id: 40402 },
+  { id: 40403, name: '手提包', category2Id: 40403, category3Id: 40403 },
+
+  // 水果下的三级分类
+  { id: 50101, name: '苹果', category2Id: 50101, category3Id: 50101 },
+  { id: 50102, name: '香蕉', category2Id: 50102, category3Id: 50102 },
+  { id: 50103, name: '橙子', category2Id: 50103, category3Id: 50103 },
+
+  // 蔬菜下的三级分类
+  { id: 50201, name: '叶菜类', category2Id: 50201, category3Id: 50201 },
+  { id: 50202, name: '根茎类', category2Id: 50202, category3Id: 50202 },
+  { id: 50203, name: '瓜类', category2Id: 50203, category3Id: 50203 },
+
+  // 肉禽蛋下的三级分类
+  { id: 50301, name: '猪肉', category2Id: 50301, category3Id: 50301 },
+  { id: 50302, name: '牛肉', category2Id: 50302, category3Id: 50302 },
+  { id: 50303, name: '鸡蛋', category2Id: 50303, category3Id: 50303 },
+
+  // 海鲜水产下的三级分类
+  { id: 50401, name: '鱼类', category2Id: 50401, category3Id: 50401 },
+  { id: 50402, name: '虾类', category2Id: 50402, category3Id: 50402 },
+  { id: 50403, name: '贝类', category2Id: 50403, category3Id: 50403 },
+
+  // 跑步装备下的三级分类
+  { id: 60101, name: '跑鞋', category2Id: 60101, category3Id: 60101 },
+  { id: 60102, name: '跑步服', category2Id: 60102, category3Id: 60102 },
+  { id: 60103, name: '运动手表', category2Id: 60103, category3Id: 60103 },
+
+  // 健身器材下的三级分类
+  { id: 60201, name: '哑铃', category2Id: 60201, category3Id: 60201 },
+  { id: 60202, name: '跑步机', category2Id: 60202, category3Id: 60202 },
+  { id: 60203, name: '健身车', category2Id: 60203, category3Id: 60203 },
+
+  // 户外用品下的三级分类
+  { id: 60301, name: '帐篷', category2Id: 60301, category3Id: 60301 },
+  { id: 60302, name: '登山鞋', category2Id: 60302, category3Id: 60302 },
+  { id: 60303, name: '背包', category2Id: 60303, category3Id: 60303 },
+
+  // 球类运动下的三级分类
+  { id: 60401, name: '篮球', category2Id: 60401, category3Id: 60401 },
+  { id: 60402, name: '足球', category2Id: 60402, category3Id: 60402 },
+  { id: 60403, name: '羽毛球', category2Id: 60403, category3Id: 60403 },
+
+  // 家具下的三级分类
+  { id: 70101, name: '沙发', category2Id: 70101, category3Id: 70101 },
+  { id: 70102, name: '床', category2Id: 70102, category3Id: 70102 },
+  { id: 70103, name: '餐桌', category2Id: 70103, category3Id: 70103 },
+
+  // 厨具下的三级分类
+  { id: 70201, name: '锅具', category2Id: 70201, category3Id: 70201 },
+  { id: 70202, name: '刀具', category2Id: 70202, category3Id: 70202 },
+  { id: 70203, name: '餐具', category2Id: 70203, category3Id: 70203 },
+
+  // 床上用品下的三级分类
+  { id: 70301, name: '被子', category2Id: 70301, category3Id: 70301 },
+  { id: 70302, name: '枕头', category2Id: 70302, category3Id: 70302 },
+  { id: 70303, name: '床单', category2Id: 70303, category3Id: 70303 },
+
+  // 家居饰品下的三级分类
+  { id: 70401, name: '装饰画', category2Id: 70401, category3Id: 70401 },
+  { id: 70402, name: '花瓶', category2Id: 70402, category3Id: 70402 },
+  { id: 70403, name: '灯具', category2Id: 70403, category3Id: 70403 },
+
+  // 面部护理下的三级分类
+  { id: 80101, name: '洁面产品', category2Id: 80101, category3Id: 80101 },
+  { id: 80102, name: '面霜', category2Id: 80102, category3Id: 80102 },
+  { id: 80103, name: '精华液', category2Id: 80103, category3Id: 80103 },
+
+  // 彩妆下的三级分类
+  { id: 80201, name: '粉底', category2Id: 80201, category3Id: 80201 },
+  { id: 80202, name: '口红', category2Id: 80202, category3Id: 80202 },
+  { id: 80203, name: '眼影', category2Id: 80203, category3Id: 80203 },
+
+  // 香水香氛下的三级分类
+  { id: 80301, name: '男士香水', category2Id: 80301, category3Id: 80301 },
+  { id: 80302, name: '女士香水', category2Id: 80302, category3Id: 80302 },
+  { id: 80303, name: '香氛蜡烛', category2Id: 80303, category3Id: 80303 },
+
+  // 个人清洁下的三级分类
+  { id: 80401, name: '洗发水', category2Id: 80401, category3Id: 80401 },
+  { id: 80402, name: '沐浴露', category2Id: 80402, category3Id: 80402 },
+  { id: 80403, name: '牙膏', category2Id: 80403, category3Id: 80403 },
 ]
 
 const mock: MockMethod[] = [
@@ -96,11 +269,10 @@ const mock: MockMethod[] = [
         }
       }
 
-      // 根据类型定义，Category2没有category1Id字段，但我们根据一级分类ID逻辑分组
-      // 这里按一定规则返回对应一级分类下的二级分类
+      // 根据一级分类ID过滤二级分类
+      // 使用ID范围来关联一级分类和二级分类
       let filteredCategory2: typeof category2List = []
 
-      // 简单的分组逻辑：根据category2Id的范围来判断属于哪个一级分类
       if (category1Id === 1) {
         filteredCategory2 = category2List.filter((item) => item.id >= 101 && item.id <= 199)
       } else if (category1Id === 2) {
@@ -109,22 +281,28 @@ const mock: MockMethod[] = [
         filteredCategory2 = category2List.filter((item) => item.id >= 301 && item.id <= 399)
       } else if (category1Id === 4) {
         filteredCategory2 = category2List.filter((item) => item.id >= 401 && item.id <= 499)
+      } else if (category1Id === 5) {
+        filteredCategory2 = category2List.filter((item) => item.id >= 501 && item.id <= 599)
+      } else if (category1Id === 6) {
+        filteredCategory2 = category2List.filter((item) => item.id >= 601 && item.id <= 699)
+      } else if (category1Id === 7) {
+        filteredCategory2 = category2List.filter((item) => item.id >= 701 && item.id <= 799)
+      } else if (category1Id === 8) {
+        filteredCategory2 = category2List.filter((item) => item.id >= 801 && item.id <= 899)
       }
 
+      // 确保返回的二级分类数据结构符合类型定义
+      const result = filteredCategory2.map((item) => ({
+        id: item.id,
+        name: item.name,
+        category2Id: item.category2Id,
+      }))
+
       // 模拟正常返回情况
-      if (filteredCategory2.length > 0) {
-        return {
-          code: 200,
-          data: filteredCategory2,
-          message: `获取一级分类ID为${category1Id}的二级分类列表成功`,
-        }
-      } else {
-        // 模拟空数据返回情况
-        return {
-          code: 200,
-          data: [],
-          message: `一级分类ID为${category1Id}的二级分类列表为空`,
-        }
+      return {
+        code: 200,
+        data: result,
+        message: `获取一级分类ID为${category1Id}的二级分类列表成功`,
       }
     },
   },
@@ -155,34 +333,79 @@ const mock: MockMethod[] = [
         }
       }
 
-      // 根据更新后的Category3结构查找对应的三级分类
-      // 使用category2Id的范围来判断属于哪个二级分类
+      // 根据二级分类ID过滤三级分类
+      // 使用ID范围来关联二级分类和三级分类
       let filteredCategory3: typeof category3List = []
 
-      if (category2Id === 101) {
-        filteredCategory3 = category3List.filter((item) => item.id >= 10101 && item.id <= 10199)
-      } else if (category2Id === 201) {
-        filteredCategory3 = category3List.filter((item) => item.id >= 20101 && item.id <= 20199)
-      } else if (category2Id === 301) {
-        filteredCategory3 = category3List.filter((item) => item.id >= 30101 && item.id <= 30199)
-      } else if (category2Id === 401) {
-        filteredCategory3 = category3List.filter((item) => item.id >= 40101 && item.id <= 40199)
-      }
+      // 为每个二级分类分配对应的三级分类
+      // 生成对应的ID范围（例如：二级分类101对应三级分类10101-10199）
+      const minId = category2Id * 100
+      const maxId = minId + 99
+      filteredCategory3 = category3List.filter((item) => item.id >= minId && item.id <= maxId)
+
+      // 确保返回的三级分类数据结构符合类型定义
+      const result = filteredCategory3.map((item) => ({
+        id: item.id,
+        name: item.name,
+        category2Id: item.category2Id,
+        category3Id: item.category3Id,
+      }))
 
       // 模拟正常返回情况
-      if (filteredCategory3.length > 0) {
+      return {
+        code: 200,
+        data: result,
+        message: `获取二级分类ID为${category2Id}的三级分类列表成功`,
+      }
+    },
+  },
+  {
+    url: '/api/product/attr/value-list',
+    method: 'get',
+    response: (request: any): any => {
+      // 获取查询参数
+      const { category1Id, category2Id, category3Id } = request.query || {}
+
+      // 验证参数
+      if (!category1Id || !category2Id || !category3Id || isNaN(Number(category1Id)) || isNaN(Number(category2Id)) || isNaN(Number(category3Id))) {
         return {
-          code: 200,
-          data: filteredCategory3,
-          message: `获取二级分类ID为${category2Id}的三级分类列表成功`,
+          code: 400,
+          data: null,
+          message: '参数错误：分类ID必须是有效的数字',
         }
-      } else {
-        // 模拟空数据返回情况
-        return {
-          code: 200,
-          data: [],
-          message: `二级分类ID为${category2Id}的三级分类列表为空`,
-        }
+      }
+
+      // 由于这是一个演示，我们返回一些示例属性数据
+      // 实际应用中应该根据分类ID返回对应的属性
+      const attrData = [
+        {
+          id: 1,
+          attrName: '颜色',
+          categoryId: Number(category3Id),
+          categoryLevel: 3,
+          attrValueList: [
+            { id: 101, valueName: '红色', attrId: 1 },
+            { id: 102, valueName: '蓝色', attrId: 1 },
+            { id: 103, valueName: '黑色', attrId: 1 },
+          ],
+        },
+        {
+          id: 2,
+          attrName: '尺寸',
+          categoryId: Number(category3Id),
+          categoryLevel: 3,
+          attrValueList: [
+            { id: 201, valueName: 'S', attrId: 2 },
+            { id: 202, valueName: 'M', attrId: 2 },
+            { id: 203, valueName: 'L', attrId: 2 },
+          ],
+        },
+      ]
+
+      return {
+        code: 200,
+        data: attrData,
+        message: '获取属性值列表成功',
       }
     },
   },

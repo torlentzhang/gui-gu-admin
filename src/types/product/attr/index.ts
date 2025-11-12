@@ -11,11 +11,25 @@ export interface Category2 extends Category1 {
 export interface Category3 extends Category2 {
   category3Id: number
 }
+// 定义属性接口
+export interface AttrResData {
+  id: number
+  attrName: string
+  categoryId: number
+  categoryLevel: number
+  attrValueList: AttrValue[]
+}
+export interface AttrValue {
+  id: number
+  valueName: string
+  attrId: number
+}
 
 // API响应类型定义
 export type GetCategory1ListResponse = RestfulRes<Category1[]> // 一级分类列表响应
 export type GetCategory2ListResponse = RestfulRes<Category2[]> // 二级分类列表响应
 export type GetCategory3ListResponse = RestfulRes<Category3[]> // 三级分类列表响应
+export type GetAttrValueListResponse = RestfulRes<AttrResData[]> // 属性值列表响应
 
 // API请求接口定义
 // 根据一级分类ID查询二级分类
@@ -25,4 +39,11 @@ export interface GetCategory2ListRequest {
 // 根据二级分类ID查询三级分类
 export interface GetCategory3ListRequest {
   category2Id: number
+}
+
+// 根据分类ID查询属性值列表
+export interface GetAttrValueListRequest {
+  category1Id: number
+  category2Id: number
+  category3Id: number
 }

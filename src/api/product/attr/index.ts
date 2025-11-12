@@ -6,6 +6,8 @@ import type {
   GetCategory2ListResponse,
   GetCategory3ListRequest,
   GetCategory3ListResponse,
+  GetAttrValueListRequest,
+  GetAttrValueListResponse,
 } from '@/types/product/attr'
 
 const API = {
@@ -15,6 +17,8 @@ const API = {
   CATEGORY2_LIST: '/product/attr/category2',
   // 获取三级分类列表
   CATEGORY3_LIST: '/product/attr/category3',
+  // 获取属性值列表
+  ATTR_VALUE_LIST: '/product/attr/value-list',
 }
 
 /**
@@ -41,4 +45,21 @@ export const reqCategory2List = (category1Id: number) => {
  */
 export const reqCategory3List = (category2Id: number) => {
   return request.get<GetCategory3ListRequest, GetCategory3ListResponse>(API.CATEGORY3_LIST + category2Id)
+}
+
+/**
+ * 获取属性值列表
+ * @param category1Id 一级分类ID
+ * @param category2Id 二级分类ID
+ * @param category3Id 三级分类ID
+ * @returns 返回属性值数据
+ */
+export const reqAttrValueList = (category1Id: number | string, category2Id: number | string, category3Id: number | string) => {
+  return request.get<GetAttrValueListRequest, GetAttrValueListResponse>(API.ATTR_VALUE_LIST, {
+    params: {
+      category1Id,
+      category2Id,
+      category3Id,
+    },
+  })
 }

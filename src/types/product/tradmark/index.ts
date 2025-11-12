@@ -1,5 +1,5 @@
 import type { RestfulRes } from '@/types/restfulApi'
-// 品牌实体类
+// 品牌类型接口
 export interface Trademark {
   id: number
   name: string
@@ -7,15 +7,16 @@ export interface Trademark {
   createTime: string
   updateTime: string
 }
-
-// 品牌列表查询响应参数
-export type GetTrademarkResponse = RestfulRes<{
+export interface TradmarkList {
   message: string
   records: Trademark[] // 品牌列表
   total: number // 品牌总数
   currentPage: number // 当前页码
   pageSize: number // 每页显示数量
-}>
+}
+
+// 品牌列表查询响应参数
+export type GetTrademarkResponse = RestfulRes<TradmarkList>
 // 添加品牌响应参数
 export type AddTrademarkResponse = RestfulRes<Trademark>
 // 修改品牌响应参数

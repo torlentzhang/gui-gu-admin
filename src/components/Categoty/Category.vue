@@ -1,7 +1,8 @@
 <script lang="ts" setup>
+const { isDisabled = false } = defineProps<{ isDisabled?: boolean }>() // 是否禁用分类选择的标识
+
 import { useCategoryStore } from '@/store/modules/category'
 import { onMounted } from 'vue'
-// 引入类型定义
 
 const categoryStore = useCategoryStore() // 引入分类模块的Pinia store
 
@@ -31,7 +32,7 @@ defineOptions({ name: 'YunCategory' })
 
 <template>
   <el-card>
-    <el-form :inline="true">
+    <el-form :inline="true" :disabled="isDisabled">
       <el-form-item label="一级分类:">
         <el-select style="width: 200px" v-model.number="categoryStore.category1Id" @change="handleCategory1Change">
           <el-option v-for="category in categoryStore.category1List" :key="category.id" :label="category.name" :value="category.id"></el-option>
