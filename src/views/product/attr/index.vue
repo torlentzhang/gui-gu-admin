@@ -48,9 +48,7 @@ const editAttr = (row: AttrData) => {
   console.log('编辑属性:', row)
 }
 // 处理属性值输入框失去焦点的回调
-const handleBlur = (row: AttrValue) => {
-  // 获取当前行在数组中的索引
-  const index = attrParams.value.attrValueList.findIndex((item) => item === row)
+const handleBlur = (row: AttrValue, index: number) => {
   // 检查属性值是否为空
   if (row.valueName.trim() === '') {
     attrParams.value.attrValueList.splice(index, 1)
@@ -134,9 +132,9 @@ defineOptions({ name: 'YunAttr' })
         <el-table border style="margin: 10px 0" :data="attrParams.attrValueList">
           <el-table-column label="序号" type="index" align="center" width="100px"></el-table-column>
           <el-table-column label="属性值" align="center">
-            <template #default="{ row }">
+            <template #default="{ row, $index }">
               <div v-if="row.isEdit">
-                <el-input v-focus @blur="handleBlur(row)" v-model="row.valueName" placeholder="请输入属性值"></el-input>
+                <el-input v-focus @blur="handleBlur(row, $index)" v-model="row.valueName" placeholder="请输入属性值"></el-input>
               </div>
               <div v-else>
                 <p>{{ row.valueName }}</p>
