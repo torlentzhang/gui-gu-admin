@@ -35,7 +35,6 @@ watch(
     if (newVal) {
       const res = await reqAttrValueList(categoryStore.category1Id, categoryStore.category2Id, newVal)
       if (res.code === 200) {
-        console.log('属性值列表:', res.data)
         attrList.value = res.data
       }
     }

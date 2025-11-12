@@ -8,6 +8,8 @@ import type {
   GetCategory3ListResponse,
   GetAttrValueListRequest,
   GetAttrValueListResponse,
+  AddOrUpdateAttrRequest,
+  AddOrUpdateAttrResponse,
 } from '@/types/product/attr'
 
 const API = {
@@ -19,6 +21,8 @@ const API = {
   CATEGORY3_LIST: '/product/attr/category3',
   // 获取属性值列表
   ATTR_VALUE_LIST: '/product/attr/value-list',
+  // 新增属性
+  ADD_ATTR: '/product/attr/add-update',
 }
 
 /**
@@ -62,4 +66,13 @@ export const reqAttrValueList = (category1Id: number | string, category2Id: numb
       category3Id,
     },
   })
+}
+
+/**
+ * 新增属性
+ * @param data 新增或更新属性数据
+ * @returns 返回新增或更新属性数据
+ */
+export const reqAddOrUpdateAttr = (data: AddOrUpdateAttrRequest) => {
+  return request.post<AddOrUpdateAttrRequest, AddOrUpdateAttrResponse>(API.ADD_ATTR, data)
 }
