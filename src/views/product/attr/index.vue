@@ -136,7 +136,7 @@ defineOptions({ name: 'YunAttr' })
           <el-table-column label="属性值" align="center">
             <template #default="{ row }">
               <div v-if="row.isEdit">
-                <el-input @blur="handleBlur(row)" v-model="row.valueName" placeholder="请输入属性值"></el-input>
+                <el-input v-focus @blur="handleBlur(row)" v-model="row.valueName" placeholder="请输入属性值"></el-input>
               </div>
               <div v-else>
                 <p>{{ row.valueName }}</p>

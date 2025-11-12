@@ -3,6 +3,7 @@ import App from '@/App.vue'
 
 import '@/styles/index.scss' // 引入全局样式
 import globalComponents from '@/components' //引入自定义插件：全局注册组件
+import directives from '@/utils/directive' // 引入自定义指令
 import router from '@/router' // 引入路由
 import '@/permission' // 引入权限控制
 
@@ -24,5 +25,6 @@ for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
 }
 app.use(router) // 使用路由
 app.use(pinia) // 使用pinia状态管理
+directives.registerDirectives(app) // 注册自定义指令
 
 app.mount('#app') // 挂载
