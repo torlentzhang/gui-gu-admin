@@ -5,11 +5,11 @@ import { ElMessage } from 'element-plus'
 // 引入API接口
 import { reqAttrValueList, reqAddOrUpdateAttr } from '@/api/product/attr'
 // 引入类型定义
-import type { AttrData, AddOrUpdateAttrRequest, AttrValue } from '@/types/product/attr'
+import type { AttrData, AttrValue } from '@/types/product/attr'
 
 const categoryStore = useCategoryStore() // 引入分类模块的Pinia store
 const attrList = ref<AttrData[]>([]) // 属性列表
-const attrParams = ref<AddOrUpdateAttrRequest>({
+const attrParams = ref<AttrData>({
   attrName: '',
   attrValueList: [],
   categoryId: '',

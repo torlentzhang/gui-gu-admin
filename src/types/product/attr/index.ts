@@ -16,17 +16,17 @@ export interface Category3 extends Category2 {
 }
 // 定义属性接口
 export interface AttrData {
-  id: number
+  id?: number
   attrName: string
-  categoryId: number
+  categoryId: number | string
   categoryLevel: number
   attrValueList: AttrValue[]
 }
 // 定义属性值接口
 export interface AttrValue {
-  id: number
+  id?: number
   valueName: string
-  attrId: number
+  attrId?: number
   isEdit?: boolean
 }
 
@@ -52,13 +52,4 @@ export interface GetAttrValueListRequest {
   category1Id: number
   category2Id: number
   category3Id: number
-}
-
-export interface AddOrUpdateAttrRequest {
-  attrName: string // 新增属性名称
-  attrValueList: { valueName: string; isEdit?: boolean }[] // 新增属性值列表
-  categoryId: number | string // 分类ID
-  categoryLevel: number // 分类级别
-  id?: number // 更新的属性ID
-  attrId?: number // 更新的属性值ID
 }
