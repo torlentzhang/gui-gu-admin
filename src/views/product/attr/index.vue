@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import { useCategoryStore } from '@/store/modules/category'
-import { watch } from 'vue'
-import { ref } from 'vue'
+import { watch, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入API接口
 import { reqAttrValueList, reqAddOrUpdateAttr } from '@/api/product/attr'
@@ -16,7 +15,6 @@ const attrParams = ref<AddOrUpdateAttrRequest>({
   categoryId: '',
   categoryLevel: 3,
 })
-const inputRef = ref(null) // 输入框实例引用
 let addAttrCardTag = ref(false) // 是否显示添加平台属性的卡片
 
 // 获取属性值列表
@@ -138,7 +136,7 @@ defineOptions({ name: 'YunAttr' })
           <el-table-column label="属性值" align="center">
             <template #default="{ row }">
               <div v-if="row.isEdit">
-                <el-input ref="inputRef" @blur="handleBlur(row)" v-model="row.valueName" placeholder="请输入属性值"></el-input>
+                <el-input @blur="handleBlur(row)" v-model="row.valueName" placeholder="请输入属性值"></el-input>
               </div>
               <div v-else>
                 <p>{{ row.valueName }}</p>
