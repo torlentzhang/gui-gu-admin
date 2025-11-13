@@ -10,19 +10,25 @@ import type {
   GetAttrValueListResponse,
   AddOrUpdateAttrResponse,
   AttrData,
+  DeleteAttrResponse,
+  DeleteAttrValueResponse,
 } from '@/types/product/attr'
 
-const API = {
+enum API {
   // 获取一级分类列表
-  CATEGORY1_LIST: '/product/attr/category1',
+  CATEGORY1_LIST = '/product/attr/category1',
   // 获取二级分类列表
-  CATEGORY2_LIST: '/product/attr/category2',
+  CATEGORY2_LIST = '/product/attr/category2',
   // 获取三级分类列表
-  CATEGORY3_LIST: '/product/attr/category3',
+  CATEGORY3_LIST = '/product/attr/category3',
   // 获取属性值列表
-  ATTR_VALUE_LIST: '/product/attr/value-list',
+  ATTR_VALUE_LIST = '/product/attr/value-list',
   // 新增属性
-  ADD_ATTR: '/product/attr/add-update',
+  ADD_ATTR = '/product/attr/add-update',
+  // 删除属性
+  DELETE_ATTR = '/product/attr/delete',
+  // 删除属性值
+  DELETE_ATTR_VALUE = '/product/attr/value/delete',
 }
 
 /**
@@ -58,12 +64,12 @@ export const reqCategory3List = (category2Id: number) => {
  * @param category3Id 三级分类ID
  * @returns 返回属性值数据
  */
-export const reqAttrValueList = (category1Id: number | string, category2Id: number | string, category3Id: number | string) => {
+export const reqAttrList = (data: GetAttrValueListRequest) => {
   return request.get<GetAttrValueListRequest, GetAttrValueListResponse>(API.ATTR_VALUE_LIST, {
     params: {
-      category1Id,
-      category2Id,
-      category3Id,
+      category1Id: data.category1Id,
+      category2Id: data.category2Id,
+      category3Id: data.category3Id,
     },
   })
 }
@@ -75,4 +81,22 @@ export const reqAttrValueList = (category1Id: number | string, category2Id: numb
  */
 export const reqAddOrUpdateAttr = (data: AttrData) => {
   return request.post<AttrData, AddOrUpdateAttrResponse>(API.ADD_ATTR, data)
+}
+
+/**
+ * 删除属性
+ * @param attrId 属性ID
+ * @returns 返回删除属性数据
+ */
+export const reqDeleteAttr = (id: number) => {
+  return request.delete<void, DeleteAttrResponse>(API.DELETE_ATTR + id)
+}
+
+/**
+ * 删除属性值
+ * @param attrValueId 属性值ID
+ * @returns 返回删除属性值数据
+ */
+export const reqDeleteAttrValue = (id: number) => {
+  return request.delete<void, DeleteAttrValueResponse>(API.DELETE_ATTR_VALUE + id)
 }

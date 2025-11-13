@@ -36,6 +36,8 @@ export type GetCategory2ListResponse = RestfulRes<Category2[]> // 二级分类�
 export type GetCategory3ListResponse = RestfulRes<Category3[]> // 三级分类列表响应
 export type GetAttrValueListResponse = RestfulRes<AttrData[]> // 属性值列表响应
 export type AddOrUpdateAttrResponse = RestfulRes<AttrValue[]> // 新增属性响应
+export type DeleteAttrResponse = RestfulRes<void> // 删除属性响应
+export type DeleteAttrValueResponse = RestfulRes<void> // 删除属性值响应
 
 // API请求接口定义
 // 根据一级分类ID查询二级分类

@@ -3,9 +3,9 @@ import { useCategoryStore } from '@/store/modules/category'
 import { watch, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入API接口
-import { reqAttrValueList, reqAddOrUpdateAttr } from '@/api/product/attr'
+import { reqAttrList, reqAddOrUpdateAttr, reqDeleteAttr, reqDeleteAttrValue } from '@/api/product/attr'
 // 引入类型定义
-import type { AttrData, AttrValue } from '@/types/product/attr'
+import type { AttrData, AttrValue, GetAttrValueListRequest } from '@/types/product/attr'
 
 const categoryStore = useCategoryStore() // 引入分类模块的Pinia store
 const attrList = ref<AttrData[]>([]) // 属性列表
@@ -19,7 +19,12 @@ let addAttrCardTag = ref(false) // 是否显示添加平台属性的卡片
 
 // 获取属性值列表
 const getAttrList = async (category3Id: number | string) => {
-  const res = await reqAttrValueList(categoryStore.category1Id, categoryStore.category2Id, category3Id)
+  const data: GetAttrValueListRequest = {
+    category1Id: Number(categoryStore.category1Id),
+    category2Id: Number(categoryStore.category2Id),
+    category3Id: Number(category3Id),
+  }
+  const res = await reqAttrList(data)
   if (res.code === 200) {
     attrList.value = res.data
   }
@@ -46,9 +51,7 @@ const addAttrValue = () => {
 const editAttr = (row: AttrData) => {
   addAttrCardTag.value = true
   // 赋值给表单
-  Object.assign(attrParams.value, row)
-  console.log('编辑属性:', attrParams.value)
-  console.log('编辑属性值:', row)
+  Object.assign(attrParams.value, JSON.parse(JSON.stringify(row)))
 }
 // 处理属性值输入框失去焦点的回调
 const handleBlur = (row: AttrValue, index: number) => {
@@ -83,9 +86,37 @@ const saveAttr = async () => {
   // 刷新属性值列表
   await getAttrList(categoryStore.category3Id)
 }
-// 点击取消添加属性的回调
+// 点击取消属性的回调
 const cancelAddAttr = () => {
   addAttrCardTag.value = false
+}
+
+// 删除属性的回调
+const deleteAttr = async (attrId: number) => {
+  const res = await reqDeleteAttr(attrId)
+  if (res.code === 200) {
+    ElMessage.success('删除属性成功')
+  } else {
+    ElMessage.error(res?.message || '删除属性失败')
+  }
+  // 刷新属性值列表
+  await getAttrList(categoryStore.category3Id)
+}
+
+// 删除属性值的回调
+const deleteAttrValue = async (id: number) => {
+  const res = await reqDeleteAttrValue(id)
+  if (res.code === 200) {
+    ElMessage.success('删除属性值成功')
+    // 刷新属性值列表
+    await getAttrList(categoryStore.category3Id)
+    // 刷新属性值列表
+    attrParams.value.attrValueList = attrParams.value.attrValueList.filter((item) => item.id !== id)
+  } else {
+    ElMessage.error(res?.message || '删除属性值失败')
+  }
+  // 刷新属性值列表
+  await getAttrList(categoryStore.category3Id)
 }
 
 // 监听三级分类ID变化，获取属性值列表
@@ -119,7 +150,7 @@ defineOptions({ name: 'YunAttr' })
           <el-table-column label="操作" align="center" width="200px">
             <template #default="{ row }">
               <el-button type="primary" size="small" icon="Edit" @click="editAttr(row)">编辑</el-button>
-              <el-button type="danger" size="small" icon="Delete">删除</el-button>
+              <el-button type="danger" size="small" icon="Delete" @click="deleteAttr(row.id)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -147,7 +178,7 @@ defineOptions({ name: 'YunAttr' })
           <el-table-column label="操作" align="center">
             <template #default="{ row }">
               <el-button type="primary" size="small" icon="Edit" @click="row.isEdit = true">编辑</el-button>
-              <el-button type="danger" size="small" icon="Delete">删除</el-button>
+              <el-button type="danger" size="small" icon="Delete" @click="deleteAttrValue(row.id)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>

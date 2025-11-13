@@ -1,8 +1,9 @@
 import request from '@/utils/request'
 import type { UploadLogoImgRequest, UploadLogoImgResponse } from '@/types/file'
 
-const API = {
-  UPLOAD_IMG_URL: '/file/upload/logo',
+enum API {
+  // 上传 Logo 图片
+  UPLOAD_IMG_URL = '/file/upload/logo',
 }
 
 /**

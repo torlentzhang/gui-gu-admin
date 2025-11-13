@@ -12,11 +12,15 @@ import type {
 } from '@/types/product/tradmark'
 
 // 品牌接口路径
-const API = {
-  TRADMARK_URL: '/product/trademark/getList',
-  ADD_TRADMARK_URL: '/product/trademark/add',
-  UPDATE_TRADMARK_URL: '/product/trademark/update',
-  DELETE_TRADMARK_URL: '/product/trademark/delete',
+enum API {
+  // 获取品牌列表
+  TRADMARK_URL = '/product/trademark/getList',
+  // 添加品牌
+  ADD_TRADMARK_URL = '/product/trademark/add',
+  // 更新品牌
+  UPDATE_TRADMARK_URL = '/product/trademark/update',
+  // 删除品牌
+  DELETE_TRADMARK_URL = '/product/trademark/delete',
 }
 /**
  * 分页获取品牌列表

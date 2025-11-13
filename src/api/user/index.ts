@@ -2,10 +2,13 @@ import request from '@/utils/request' // 引入封装的axios
 import type { LoginRequest, LoginResponse, UserInfoResponse, UserLoginoutResponse } from '@/types' // 引入接口类型
 
 // 统一管理接口地址
-const API = {
-  LOGIN_URL: '/user/login',
-  USERINFO_URL: '/user/info',
-  USERLOGINOUT_URL: '/user/loginout',
+enum API {
+  // 用户登录
+  LOGIN_URL = '/user/login',
+  // 获取用户信息
+  USERINFO_URL = '/user/info',
+  // 用户退出登录
+  USERLOGINOUT_URL = '/user/loginout',
 }
 // 暴露接口方法
 /**

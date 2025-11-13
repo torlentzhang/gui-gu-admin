@@ -537,6 +537,131 @@ const mock: MockMethod[] = [
       }
     },
   },
+  {
+    url: '/api/product/attr/delete(\\d+)',
+    method: 'delete',
+    response: (request: any): any => {
+      // 从URL中提取attrId参数
+      const match = request.url?.match(/\/api\/product\/attr\/delete(\d+)/)
+      const id = match ? Number(match[1]) : 0
+
+      // 验证参数
+      if (!id || isNaN(id)) {
+        return {
+          code: 400,
+          data: null,
+          message: '参数错误：属性ID必须是有效的数字',
+        }
+      }
+
+      // 在categoryAttrMap中查找并删除对应的属性
+      let isDeleted = false
+      for (const categoryId in categoryAttrMap) {
+        const categoryAttrs = categoryAttrMap[categoryId]
+        const attrIndex = categoryAttrs.findIndex((attr) => attr.attrId === id)
+        if (attrIndex !== -1) {
+          // 删除该属性
+          categoryAttrs.splice(attrIndex, 1)
+          isDeleted = true
+          break
+        }
+      }
+
+      if (isDeleted) {
+        return {
+          code: 200,
+          data: null,
+          message: `删除属性ID为${id}的属性成功`,
+        }
+      } else {
+        return {
+          code: 404,
+          data: null,
+          message: `属性ID为${id}的属性不存在`,
+        }
+      }
+    },
+  },
+  {
+    url: '/api/product/attr/value/delete(\\d+)',
+    method: 'delete',
+    response: (request: any): any => {
+      try {
+        // 从URL中提取attrValueId参数
+        const match = request.url?.match(/\/api\/product\/attr\/value\/delete(\d+)/)
+        // 参数存在性和格式验证
+        if (!match || match.length < 2) {
+          return {
+            code: 400,
+            data: undefined, // 符合RestfulRes<void>类型定义
+            message: '参数错误：缺少有效的属性值ID',
+          }
+        }
+        const id = Number(match[1])
+        // 数值有效性验证
+        if (isNaN(id) || id <= 0 || !Number.isInteger(id)) {
+          return {
+            code: 400,
+            data: undefined, // 符合RestfulRes<void>类型定义
+            message: '参数错误：属性值ID必须是正整数',
+          }
+        }
+        // 在categoryAttrMap中查找并删除对应的属性值
+        let isDeleted = false
+        let deletedValueName = ''
+        let deletedAttrName = ''
+
+        // 根据属性值ID的生成规则(attrId * 100 + index + 1)，遍历查找
+        for (const categoryId in categoryAttrMap) {
+          if (!Object.prototype.hasOwnProperty.call(categoryAttrMap, categoryId)) continue
+          const categoryAttrs = categoryAttrMap[categoryId]
+          for (const attr of categoryAttrs) {
+            // 优化查找逻辑：先计算可能的attrId范围
+            const possibleAttrId = Math.floor(id / 100)
+            // 如果当前属性ID不在可能范围内，跳过此属性
+            if (Math.abs(attr.attrId - possibleAttrId) > 1) {
+              continue
+            }
+            // 检查属性值ID是否匹配 attrId * 100 + index + 1 的规则
+            for (let i = 0; i < attr.attrValues.length; i++) {
+              const calculatedId = attr.attrId * 100 + i + 1
+              if (calculatedId === id) {
+                deletedValueName = attr.attrValues[i]
+                deletedAttrName = attr.attrName
+                attr.attrValues.splice(i, 1)
+                isDeleted = true
+                break
+              }
+            }
+            if (isDeleted) break
+          }
+          if (isDeleted) break
+        }
+
+        if (isDeleted) {
+          return {
+            code: 200,
+            data: undefined, // 符合RestfulRes<void>类型定义
+            message: `删除属性'${deletedAttrName}'下的属性值'${deletedValueName}'成功`,
+          }
+        } else {
+          return {
+            code: 404,
+            data: undefined, // 符合RestfulRes<void>类型定义
+            message: `属性值ID为${id}的属性值不存在`,
+          }
+        }
+      } catch (error) {
+        // 捕获并处理所有异常
+        console.error('删除属性值时发生错误:', error)
+        return {
+          code: 500,
+          data: undefined, // 符合RestfulRes<void>类型定义
+          message: '服务器内部错误：删除属性值失败',
+        }
+      }
+    },
+  },
 ]
 
 export default mock

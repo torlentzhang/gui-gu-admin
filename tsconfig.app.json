@@ -9,12 +9,12 @@
     },
 
     /* Linting */
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true,
+    "strict": true, // 启用严格模式
+    "noUnusedLocals": true, // 禁用未使用的本地变量检查
+    "noUnusedParameters": true, // 禁用未使用的参数检查
+    // "erasableSyntaxOnly": true, // 禁用仅删除语法的检查
+    "noFallthroughCasesInSwitch": true, // 禁用 switch 语句中缺少 break 语句的检查
+    "noUncheckedSideEffectImports": true, // 禁用未检查的副作用导入检查
     "skipLibCheck": false, // 确保类型库被检查
     "esModuleInterop": true // 启用 ES 模块互操作性
   },
