@@ -1,13 +1,16 @@
 <script lang="ts" setup>
+// 引入SPU表单模式枚举
+import { SpuFormMode } from '@/types/product/spu'
+
 const emit = defineEmits(['changeComponent'])
 const handleAdd = () => {
-  emit('changeComponent', 'add')
+  emit('changeComponent', SpuFormMode.Add)
 }
 const handleEdit = () => {
-  emit('changeComponent', 'edit')
+  emit('changeComponent', SpuFormMode.Edit)
 }
 const handleSkuList = () => {
-  emit('changeComponent', 'show')
+  console.log('查看SKU列表')
 }
 const handleDelete = () => {
   console.log('删除SPU')
