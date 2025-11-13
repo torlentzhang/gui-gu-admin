@@ -4,10 +4,10 @@ import { SpuFormMode } from '@/types/product/spu'
 
 const emit = defineEmits(['changeComponent'])
 const handleAdd = () => {
-  emit('changeComponent', SpuFormMode.Add)
+  emit('changeComponent', SpuFormMode.AddSku)
 }
 const handleEdit = () => {
-  emit('changeComponent', SpuFormMode.Edit)
+  emit('changeComponent', SpuFormMode.EditSpu)
 }
 const handleSkuList = () => {
   console.log('查看SKU列表')

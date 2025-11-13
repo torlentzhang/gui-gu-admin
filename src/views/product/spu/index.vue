@@ -3,8 +3,8 @@ import { ref } from 'vue'
 
 // 引入子组件
 import ShowSpuFrom from './ShowSpuFrom.vue'
-import YunSpuForm from './SpuForm.vue'
-import EditSpuFrom from './EditSpuFrom.vue'
+import EditSpuForm from './EditSpuForm.vue'
+import AddSkuForm from './AddSkuForm.vue'
 
 // 引入类型
 import type { Component } from 'vue'
@@ -12,9 +12,9 @@ import type { Component } from 'vue'
 import { SpuFormMode } from '@/types/product/spu'
 // 创建组件映射对象，键为组件枚举值，值为对应的组件实例
 const componentMap: Record<SpuFormMode, Component> = {
-  [SpuFormMode.Add]: YunSpuForm,
-  [SpuFormMode.Edit]: EditSpuFrom,
-  [SpuFormMode.Show]: ShowSpuFrom,
+  [SpuFormMode.ShowSpu]: ShowSpuFrom,
+  [SpuFormMode.AddSku]: AddSkuForm,
+  [SpuFormMode.EditSpu]: EditSpuForm,
 }
 let currentComponent = ref<Component>(ShowSpuFrom) // 当前显示的组件
 
@@ -25,7 +25,7 @@ const handleChangeComponent = (mode: SpuFormMode) => {
 }
 // 点击添加SPU的回调函数
 const handleAddSpu = () => {
-  handleChangeComponent(SpuFormMode.Add)
+  handleChangeComponent(SpuFormMode.EditSpu)
 }
 
 defineOptions({ name: 'YunSPU' })

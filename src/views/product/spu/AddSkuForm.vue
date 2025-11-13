@@ -1,9 +1,9 @@
 <script lang="ts" setup>
-defineOptions({ name: 'EditSpuFrom' })
+defineOptions({ name: 'AddSkuForm' })
 </script>
 
 <template>
-  <div>编辑SPU表单</div>
+  <div>添加SKU表单</div>
 </template>
 
 <style scoped></style>

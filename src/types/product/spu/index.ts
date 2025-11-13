@@ -1,5 +1,5 @@
 export enum SpuFormMode {
-  Show = 'show',
-  Add = 'add',
-  Edit = 'edit',
+  ShowSpu = 'show',
+  AddSku = 'add',
+  EditSpu = 'edit',
 }

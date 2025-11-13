@@ -5,14 +5,14 @@ import { SpuFormMode } from '@/types/product/spu'
 const emit = defineEmits(['changeComponent'])
 // 点击取消的回调函数
 const handleCancel = () => {
-  emit('changeComponent', SpuFormMode.Show)
+  emit('changeComponent', SpuFormMode.ShowSpu)
 }
 // 点击提交的回调函数
 const handleSubmit = () => {
-  emit('changeComponent', SpuFormMode.Show)
+  emit('changeComponent', SpuFormMode.ShowSpu)
 }
 
-defineOptions({ name: 'YunSpuForm' })
+defineOptions({ name: 'EditSpuForm' })
 </script>
 
 <template>
