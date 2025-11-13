@@ -12,7 +12,7 @@ const handleSubmit = () => {
   emit('changeComponent', SpuFormMode.Show)
 }
 
-defineOptions({ name: 'AddSpuForm' })
+defineOptions({ name: 'YunSpuForm' })
 </script>
 
 <template>
