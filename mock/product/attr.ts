@@ -1,7 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// 产品属性相关的Mock模拟数据
 import { MockMethod } from 'vite-plugin-mock'
-// 一级分类模拟数据 - 8个不同类别的一级分类
 const category1List = [
   { id: 1, name: '手机数码' },
   { id: 2, name: '电脑办公' },
@@ -12,7 +10,6 @@ const category1List = [
   { id: 7, name: '家居家装' },
   { id: 8, name: '美妆个护' },
 ]
-// 二级分类模拟数据 - 每个一级分类至少3个二级分类
 const category2List = [
   // 手机数码下的二级分类
   { id: 101, name: '手机', category2Id: 101 },
@@ -55,7 +52,6 @@ const category2List = [
   { id: 803, name: '香水香氛', category2Id: 803 },
   { id: 804, name: '个人清洁', category2Id: 804 },
 ]
-// 三级分类模拟数据 - 每个二级分类至少2个三级分类
 const category3List = [
   // 手机下的三级分类
   { id: 10101, name: '智能手机', category2Id: 10101, category3Id: 10101 },
@@ -188,12 +184,6 @@ const category3List = [
   { id: 80403, name: '牙膏', category2Id: 80403, category3Id: 80403 },
 ]
 
-// 分类属性映射关系 - 根据不同分类ID返回对应的特定属性
-// 数据结构设计原理：
-// 1. 使用Record类型建立分类ID到属性数组的映射关系
-// 2. 每个属性对象包含attrId(唯一标识)、attrName(属性名称)和attrValues(属性值数组)
-// 3. 为确保ID唯一性和可追溯性，不同类别的attrId使用不同的数字段
-// 4. 每个分类至少包含4个属性，确保数据丰富性
 const categoryAttrMap: Record<
   number,
   Array<{
@@ -279,7 +269,6 @@ const categoryAttrMap: Record<
     { attrId: 5104, attrName: '包装规格', attrValues: ['500g/份', '1kg/份', '2kg/份'] },
   ],
 }
-// 默认属性 - 当分类没有特定属性映射时使用
 const defaultAttributes = [
   { attrId: 9001, attrName: '品牌', attrValues: ['品牌A', '品牌B', '品牌C', '品牌D'] },
   { attrId: 9002, attrName: '颜色', attrValues: ['红色', '蓝色', '黑色', '白色'] },
@@ -291,7 +280,6 @@ const mock: MockMethod[] = [
     url: '/api/product/attr/category1',
     method: 'get',
     response: (): any => {
-      // 模拟正常返回情况
       return {
         code: 200,
         data: category1List,
@@ -303,11 +291,9 @@ const mock: MockMethod[] = [
     url: '/api/product/attr/category2(\\d+)',
     method: 'get',
     response: (request: any): any => {
-      // 从URL中提取category1Id参数
       const match = request.url?.match(/\/api\/product\/attr\/category2(\d+)/)
       const category1Id = match ? Number(match[1]) : 0
 
-      // 验证参数
       if (!category1Id || isNaN(category1Id)) {
         return {
           code: 400,
@@ -316,7 +302,6 @@ const mock: MockMethod[] = [
         }
       }
 
-      // 检查该一级分类是否存在
       const category1Exists = category1List.some((item) => item.id === category1Id)
       if (!category1Exists) {
         return {
@@ -326,8 +311,6 @@ const mock: MockMethod[] = [
         }
       }
 
-      // 根据一级分类ID过滤二级分类
-      // 使用ID范围来关联一级分类和二级分类
       let filteredCategory2: typeof category2List = []
 
       if (category1Id === 1) {
@@ -348,14 +331,12 @@ const mock: MockMethod[] = [
         filteredCategory2 = category2List.filter((item) => item.id >= 801 && item.id <= 899)
       }
 
-      // 确保返回的二级分类数据结构符合类型定义
       const result = filteredCategory2.map((item) => ({
         id: item.id,
         name: item.name,
         category2Id: item.category2Id,
       }))
 
-      // 模拟正常返回情况
       return {
         code: 200,
         data: result,
@@ -420,9 +401,7 @@ const mock: MockMethod[] = [
     url: '/api/product/attr/value-list',
     method: 'get',
     response: (request: any): any => {
-      // 获取查询参数
       const { category1Id, category2Id, category3Id } = request.query || {}
-      // 验证参数
       if (!category1Id || !category2Id || !category3Id || isNaN(Number(category1Id)) || isNaN(Number(category2Id)) || isNaN(Number(category3Id))) {
         return {
           code: 400,
@@ -430,60 +409,41 @@ const mock: MockMethod[] = [
           message: '参数错误：分类ID必须是有效的数字',
         }
       }
-      // 根据分类ID获取对应的属性列表
       const category3IdNum = Number(category3Id)
 
-      // 优先使用分类特定的属性映射
-      // 如果找不到特定映射，根据分类ID范围确定类别，最后使用默认属性
       let attributes: Array<{ attrId: number; attrName: string; attrValues: string[] }>
 
-      // 属性查找策略：采用三级递进匹配机制
-      // 1. 精确匹配：优先查找与分类ID完全匹配的属性配置
-      // 这里会包含动态添加的属性
       if (categoryAttrMap[category3IdNum] && categoryAttrMap[category3IdNum].length > 0) {
         attributes = categoryAttrMap[category3IdNum]
       } else {
-        // 2. 范围匹配：根据分类ID的数值范围确定产品类别，返回相应类别的通用属性
-        // 这种匹配方式基于项目中分类ID的编码规则，不同类别有固定的ID范围
         if (category3IdNum >= 10101 && category3IdNum <= 19999) {
-          // 数码产品类别 - 使用智能手机的属性作为数码产品通用属性
           attributes = categoryAttrMap[10101]
         } else if (category3IdNum >= 20101 && category3IdNum <= 29999) {
-          // 电脑办公类别 - 使用轻薄本的属性作为电脑产品通用属性
           attributes = categoryAttrMap[20101]
         } else if (category3IdNum >= 30101 && category3IdNum <= 39999) {
-          // 家电类别 - 使用对开门冰箱的属性作为家电通用属性
           attributes = categoryAttrMap[30101]
         } else if (category3IdNum >= 40101 && category3IdNum <= 49999) {
-          // 服装类别 - 使用T恤的属性作为服装通用属性
           attributes = categoryAttrMap[40101]
         } else if (category3IdNum >= 50101 && category3IdNum <= 59999) {
-          // 食品类别 - 尝试使用苹果的属性，如果不存在则使用默认属性
           attributes = categoryAttrMap[50101] || defaultAttributes
         } else {
-          // 3. 默认匹配：兜底方案，确保所有分类都能返回有效的属性数据
           attributes = defaultAttributes
         }
       }
 
-      // 属性数据转换和生成：
-      // 将内部存储的简洁属性格式转换为前端所需的完整数据结构
       const attrData = attributes.map((attr) => {
-        // 为每个属性生成对应的属性值列表(attrValueList)
-        // 通过属性ID和索引组合生成唯一的属性值ID，确保ID全局唯一性
         const attrValueList = attr.attrValues.map((valueName, valueIndex) => ({
-          id: attr.attrId * 100 + valueIndex + 1, // 生成策略：属性ID * 100 + 索引 + 1
-          valueName, // 属性值名称，如'红色'、'M码'等
-          attrId: attr.attrId, // 关联的属性ID，用于前端构建关联关系
-          category3Id: category3IdNum, // 添加三级分类ID关联，便于前端展示
+          id: attr.attrId * 100 + valueIndex + 1,
+          valueName,
+          attrId: attr.attrId,
+          category3Id: category3IdNum,
         }))
-        // 构建符合接口规范的完整属性对象
         return {
-          id: attr.attrId, // 属性ID
-          attrName: attr.attrName, // 属性名称
-          categoryId: category3IdNum, // 关联的分类ID
-          categoryLevel: 3, // 分类级别，固定为3级
-          attrValueList, // 生成的属性值列表
+          id: attr.attrId,
+          attrName: attr.attrName,
+          categoryId: category3IdNum,
+          categoryLevel: 3,
+          attrValueList,
         }
       })
 
@@ -494,14 +454,11 @@ const mock: MockMethod[] = [
       }
     },
   },
-  // 新增或修改属性的模拟数据接口
   {
     url: '/api/product/attr/add-update',
     method: 'post',
     response: (request: any): any => {
-      // 获取请求体数据
       const { attrName, attrValueList, categoryId, id, attrId } = request.body || {}
-      // 参数验证
       if (!attrName || !attrValueList || !Array.isArray(attrValueList) || !categoryId) {
         return {
           code: 400,
@@ -509,7 +466,6 @@ const mock: MockMethod[] = [
           message: '参数错误：属性名称、属性值列表和三级分类ID为必填项',
         }
       }
-      // 验证三级分类是否存在
       const categoryExists = category3List.some((item) => item.id === categoryId)
       if (!categoryExists) {
         return {
@@ -518,25 +474,48 @@ const mock: MockMethod[] = [
           message: `三级分类ID为${categoryId}不存在`,
         }
       }
-      // 生成唯一ID（实际应用中由后端生成）
-      const generatedAttrId = id || Date.now()
-      // 提取属性值名称列表
-      const attrValueNames = attrValueList.map((value: { valueName: string }) => value.valueName)
+      const generatedAttrId = id || attrId || Date.now()
 
-      // 持久化数据：将新增/修改的属性保存到categoryAttrMap中
-      // 确保该分类在categoryAttrMap中有对应的属性列表
       if (!categoryAttrMap[categoryId]) {
         categoryAttrMap[categoryId] = []
       }
 
-      // 查找是否存在相同名称的属性
       const existingAttrIndex = categoryAttrMap[categoryId].findIndex((attr) => attr.attrName === attrName || attr.attrId === generatedAttrId)
 
       if (existingAttrIndex >= 0) {
-        // 修改现有属性：更新属性值列表
-        categoryAttrMap[categoryId][existingAttrIndex].attrValues = attrValueNames
+        const existingAttr = categoryAttrMap[categoryId][existingAttrIndex]
+
+        // 针对每个请求的属性值进行处理
+        attrValueList.forEach((value: { valueName: string; id?: number }) => {
+          // 如果提供了id，说明是更新操作
+          if (value.id) {
+            // 在实际应用中，这里应该通过id查找并更新特定的属性值
+            // 在当前mock结构下，我们通过替换来模拟更新
+            // 查找并移除旧值（简化处理）
+            const oldValueIndex = existingAttr.attrValues.findIndex(
+              () =>
+                // 这里简化处理，实际应通过id映射关系查找
+                // 在mock环境中，我们假设每个更新操作只替换一个值
+                true,
+            )
+
+            if (oldValueIndex !== -1) {
+              // 移除旧值
+              existingAttr.attrValues.splice(oldValueIndex, 1)
+            }
+            // 添加新值
+            if (!existingAttr.attrValues.includes(value.valueName)) {
+              existingAttr.attrValues.push(value.valueName)
+            }
+          } else {
+            // 没有提供id，是新增值
+            if (!existingAttr.attrValues.includes(value.valueName)) {
+              existingAttr.attrValues.push(value.valueName)
+            }
+          }
+        })
       } else {
-        // 新增属性：创建新的属性条目
+        const attrValueNames = attrValueList.map((value: { valueName: string }) => value.valueName)
         categoryAttrMap[categoryId].push({
           attrId: generatedAttrId,
           attrName: attrName,
@@ -544,15 +523,13 @@ const mock: MockMethod[] = [
         })
       }
 
-      // 生成响应数据中的属性值列表
-      const generatedAttrValues = attrValueList.map((value: { valueName: string }, index: number) => ({
-        id: attrId ? attrId + index : generatedAttrId * 100 + index + 1,
+      const generatedAttrValues = attrValueList.map((value: { valueName: string; id?: number }, index: number) => ({
+        id: value.id || generatedAttrId * 100 + index + 1,
         valueName: value.valueName,
         attrId: generatedAttrId,
-        category3Id: categoryId, // 添加三级分类ID关联
+        category3Id: categoryId,
       }))
 
-      // 返回符合AddOrUpdateAttrResponse类型的数据
       return {
         code: 200,
         data: generatedAttrValues,

@@ -45,7 +45,10 @@ const addAttrValue = () => {
 // 点击编辑的回调
 const editAttr = (row: AttrData) => {
   addAttrCardTag.value = true
-  console.log('编辑属性:', row)
+  // 赋值给表单
+  Object.assign(attrParams.value, row)
+  console.log('编辑属性:', attrParams.value)
+  console.log('编辑属性值:', row)
 }
 // 处理属性值输入框失去焦点的回调
 const handleBlur = (row: AttrValue, index: number) => {
@@ -110,7 +113,7 @@ defineOptions({ name: 'YunAttr' })
           <el-table-column label="属性名称" align="center" width="200px" prop="attrName"></el-table-column>
           <el-table-column label="属性值" align="center">
             <template #default="{ row }">
-              <el-tag v-for="item in row.attrValueList" :key="item.attrValueId" style="margin: 0 5px">{{ item.valueName }}</el-tag>
+              <el-tag v-for="item in row.attrValueList" :key="item.id" style="margin: 0 5px">{{ item.valueName }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column label="操作" align="center" width="200px">
