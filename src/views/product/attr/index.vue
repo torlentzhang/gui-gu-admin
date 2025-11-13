@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { useCategoryStore } from '@/store/modules/category'
-import { watch, ref } from 'vue'
+import { watch, ref, onBeforeUnmount } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入API接口
 import { reqAttrList, reqAddOrUpdateAttr, reqDeleteAttr, reqDeleteAttrValue } from '@/api/product/attr'
@@ -128,6 +128,10 @@ watch(
     }
   },
 )
+onBeforeUnmount(() => {
+  // 组件卸载时清空store的分类
+  categoryStore.$reset()
+})
 
 defineOptions({ name: 'YunAttr' })
 </script>
