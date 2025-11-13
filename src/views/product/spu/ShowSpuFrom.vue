@@ -12,6 +12,7 @@ const handleSkuList = () => {
 const handleDelete = () => {
   console.log('删除SPU')
 }
+
 defineOptions({ name: 'ShowSpuFrom' })
 </script>
 

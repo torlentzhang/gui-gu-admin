@@ -9,17 +9,23 @@ import EditSpuFrom from './EditSpuFrom.vue'
 // 引入类型
 import type { Component } from 'vue'
 
+enum Mode {
+  Add = 'add',
+  Edit = 'edit',
+  Show = 'show',
+}
+
 let currentComponent = ref<Component>(ShowSpuFrom) // 当前显示的组件
-// 创建组件映射对象，键为组件名称字符串，值为对应的组件实例
-const componentMap: Record<string, Component> = {
-  add: AddSkuForm,
-  edit: EditSpuFrom,
-  show: ShowSpuFrom,
+// 创建组件映射对象，键为组件枚举值，值为对应的组件实例
+const componentMap: Record<Mode, Component> = {
+  [Mode.Add]: AddSkuForm,
+  [Mode.Edit]: EditSpuFrom,
+  [Mode.Show]: ShowSpuFrom,
 }
 // 切换组件的回调函数
-const handleChangeComponent = (componentName: string) => {
+const handleChangeComponent = (mode: Mode) => {
   // 从映射对象中查找对应组件，如果找不到则使用默认组件ShowSpuFrom
-  currentComponent.value = componentMap[componentName] || ShowSpuFrom
+  currentComponent.value = componentMap[mode] || ShowSpuFrom
 }
 
 defineOptions({ name: 'YunSPU' })
