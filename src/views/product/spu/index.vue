@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import { ref } from 'vue'
-
+import { shallowRef } from 'vue'
 // 引入子组件
 import ShowSpuFrom from './ShowSpuFrom.vue'
 import EditSpuForm from './EditSpuForm.vue'
 import AddSkuForm from './AddSkuForm.vue'
+import YunPagination from '@/components/YunElement/YunPagination.vue'
 
 // 引入类型
 import type { Component } from 'vue'
@@ -16,7 +16,7 @@ const componentMap: Record<SpuFormMode, Component> = {
   [SpuFormMode.AddSku]: AddSkuForm,
   [SpuFormMode.EditSpu]: EditSpuForm,
 }
-let currentComponent = ref<Component>(ShowSpuFrom) // 当前显示的组件
+let currentComponent = shallowRef<Component>(ShowSpuFrom) // 当前显示的组件
 
 // 切换组件的回调函数
 const handleChangeComponent = (mode: SpuFormMode) => {
@@ -44,7 +44,8 @@ defineOptions({ name: 'YunSPU' })
         <component :is="currentComponent" @changeComponent="handleChangeComponent" />
       </keep-alive>
       <template #footer>
-        <el-pagination layout="total, sizes, prev, pager, next, ->, jumper" :total="100" :page-sizes="[3, 5, 7]" :background="true" />
+        <!-- <el-pagination layout="total, sizes, prev, pager, next, ->, jumper" :total="100" :page-sizes="[3, 5, 7]" :background="true" /> -->
+        <YunPagination :total="100" />
       </template>
     </el-card>
   </div>

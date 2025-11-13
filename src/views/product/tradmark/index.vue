@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, useTemplateRef } from 'vue'
 import { onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入品牌相关API
@@ -29,7 +29,7 @@ const dialogFormData = ref<AddTrademarkRequest>({
   logoUrl: '', // 品牌logo URL
 })
 // 表单实例
-const formRef = ref<InstanceType<typeof ElForm>>()
+const formRef = useTemplateRef<InstanceType<typeof ElForm>>('formRef')
 
 // 组件挂载时自动加载数据
 onMounted(async () => {

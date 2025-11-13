@@ -1,7 +1,8 @@
 <script lang="ts" setup>
-import { reactive, ref } from 'vue' // 引入响应式API
+import { reactive, ref, useTemplateRef } from 'vue' // 引入响应式API
 import { ElNotification } from 'element-plus' // 引入通知组件
 import { useRouter, useRoute } from 'vue-router' // 引入路由
+import { type ElForm } from 'element-plus' // 引入表单组件类型
 
 import { getDateTime } from '@/utils/time' // 引入时间工具类
 import useUserStore from '@/store/modules/user' // 引入用户store
@@ -11,7 +12,7 @@ const $router = useRouter() // 获取路由器实例
 const $route = useRoute() // 获取路由实例
 const loginForm = reactive({ username: '', password: '' }) // 登录表单数据
 let isLoading = ref(false) // 登录加载状态标识
-const loginFormRef = ref() // 登录表单实例
+const loginFormRef = useTemplateRef<InstanceType<typeof ElForm>>('loginFormRef') // 登录表单实例
 // 自定义用户名验证规则
 const validatorUsername = (_rule: unknown, value: string, callback: (error?: Error) => void) => {
   if (value.length < 5 || value.length > 10) {
@@ -45,7 +46,7 @@ const rules = {
  * 调用用户store中的登录方法验证用户凭据，并在成功时跳转到主页，失败时显示错误提示
  */
 const login = async (): Promise<void> => {
-  await loginFormRef.value.validate() // 验证表单数据
+  await loginFormRef.value!.validate() // 验证表单数据
   isLoading.value = true // 显示加载状态
   try {
     await userStore.userLogin(loginForm)
