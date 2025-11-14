@@ -1,10 +1,6 @@
 import type { RestfulRes, queryByPageRes, queryByPageReq } from '@/types/restfulApi'
 // 商品SPU表单模式
-export enum SpuFormMode {
-  ShowSpu = 'show',
-  AddSku = 'add',
-  EditSpu = 'edit',
-}
+export type SpuFormMode = 'show' | 'add' | 'edit'
 // 商品SPU图片
 export interface SpuImage {
   id: number

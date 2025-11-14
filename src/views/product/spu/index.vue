@@ -1,31 +1,77 @@
 <script lang="ts" setup>
-import { shallowRef } from 'vue'
+import { shallowRef, watchEffect, onMounted, watch, ref } from 'vue'
+// 引入仓库
+import { useSpuStore } from '@/store/modules/spu'
+import { useCategoryStore } from '@/store/modules/category'
 // 引入子组件
 import ShowSpuFrom from './ShowSpuFrom.vue'
 import EditSpuForm from './EditSpuForm.vue'
 import AddSkuForm from './AddSkuForm.vue'
 import YunPagination from '@/components/YunElement/YunPagination.vue'
-
 // 引入类型
 import type { Component } from 'vue'
-// 引入SPU表单模式枚举
-import { SpuFormMode } from '@/types/product/spu'
-// 创建组件映射对象，键为组件枚举值，值为对应的组件实例
-const componentMap: Record<SpuFormMode, Component> = {
-  [SpuFormMode.ShowSpu]: ShowSpuFrom,
-  [SpuFormMode.AddSku]: AddSkuForm,
-  [SpuFormMode.EditSpu]: EditSpuForm,
-}
-let currentComponent = shallowRef<Component>(ShowSpuFrom) // 当前显示的组件
 
-// 切换组件的回调函数
-const handleChangeComponent = (mode: SpuFormMode) => {
-  // 从映射对象中查找对应组件，如果找不到则使用默认组件ShowSpuFrom
-  currentComponent.value = componentMap[mode] || ShowSpuFrom
-}
+const spuStore = useSpuStore()
+const categoryStore = useCategoryStore()
+const pageParams = ref({
+  pageNum: 1,
+  pageSize: 3,
+  category3Id: categoryStore.category3Id,
+})
+
+let currentComponent = shallowRef<Component>(ShowSpuFrom)
+
+onMounted(() => {
+  spuStore.getSpuList(pageParams.value)
+})
+watch(
+  () => categoryStore.category3Id,
+  (newVal) => {
+    if (newVal) {
+      spuStore.getSpuList({
+        pageNum: pageParams.value.pageNum,
+        pageSize: pageParams.value.pageSize,
+        category3Id: newVal,
+      })
+    }
+  },
+)
+// 监听当前页改变
+watch(
+  () => pageParams.value.pageNum,
+  () => {
+    spuStore.getSpuList(pageParams.value)
+  },
+)
+// 监听当前页记录数大小改变
+watch(
+  () => pageParams.value.pageSize,
+  () => {
+    spuStore.getSpuList(pageParams.value)
+  },
+)
+
+// 监听spuFormMode变化，根据模式切换组件
+watchEffect(() => {
+  switch (spuStore.spuFormMode) {
+    case 'show':
+      currentComponent.value = ShowSpuFrom
+      break
+    case 'edit':
+      currentComponent.value = EditSpuForm
+      break
+    case 'add':
+      currentComponent.value = AddSkuForm
+      break
+    default:
+      currentComponent.value = ShowSpuFrom
+      break
+  }
+})
+
 // 点击添加SPU的回调函数
 const handleAddSpu = () => {
-  handleChangeComponent(SpuFormMode.EditSpu)
+  spuStore.spuFormMode = 'edit'
 }
 
 defineOptions({ name: 'YunSPU' })
@@ -41,11 +87,10 @@ defineOptions({ name: 'YunSPU' })
         <el-button type="primary" icon="Plus" @click="handleAddSpu">添加SPU</el-button>
       </template>
       <keep-alive>
-        <component :is="currentComponent" @changeComponent="handleChangeComponent" />
+        <component :is="currentComponent" />
       </keep-alive>
       <template #footer>
-        <!-- <el-pagination layout="total, sizes, prev, pager, next, ->, jumper" :total="100" :page-sizes="[3, 5, 7]" :background="true" /> -->
-        <YunPagination :total="100" :page-sizes="[3, 5, 7]" />
+        <YunPagination v-model:current-page="pageParams.pageNum" v-model:page-size="pageParams.pageSize" :total="spuStore.total" />
       </template>
     </el-card>
   </div>

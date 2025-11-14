@@ -1,17 +1,20 @@
 <script lang="ts" setup>
-// 引入SPU表单模式枚举
-import { SpuFormMode } from '@/types/product/spu'
+import { useSpuStore } from '@/store/modules/spu'
 
-const emit = defineEmits(['changeComponent'])
+const spuStore = useSpuStore()
+// 点击添加SKU的回调函数
 const handleAdd = () => {
-  emit('changeComponent', SpuFormMode.AddSku)
+  spuStore.spuFormMode = 'add'
 }
+// 点击编辑SPU的回调函数
 const handleEdit = () => {
-  emit('changeComponent', SpuFormMode.EditSpu)
+  spuStore.spuFormMode = 'edit'
 }
+// 点击查看SKU列表的回调函数
 const handleSkuList = () => {
   console.log('查看SKU列表')
 }
+// 点击删除SPU的回调函数
 const handleDelete = () => {
   console.log('删除SPU')
 }

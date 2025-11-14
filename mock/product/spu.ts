@@ -147,10 +147,8 @@ const mock: MockMethod[] = [
           records: paginatedData, // 分页记录
           total: total, // 总记录数
           pageNum: pageNum, // 当前页码
-          pageSize: pageSize, // 每页大小
-          size: paginatedData.length,
-          pages: Math.ceil(total / pageSize),
-          current: pageNum,
+          pageSize: pageSize, // 每页记录数
+          pages: Math.ceil(total / pageSize), // 总页数
         },
         message: 'success',
       }

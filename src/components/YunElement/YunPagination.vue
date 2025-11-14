@@ -5,6 +5,7 @@ import { useTemplateRef } from 'vue'
 const props = withDefaults(defineProps<Partial<PaginationProps>>(), {
   layout: 'total, sizes, prev, pager, next, ->, jumper',
   background: true,
+  pageSizes: () => [3, 5, 7],
 })
 const paginationRef = useTemplateRef<InstanceType<typeof ElPagination>>('paginationRef')
 

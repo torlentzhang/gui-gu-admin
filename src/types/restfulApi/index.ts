@@ -5,13 +5,13 @@ export interface RestfulRes<T> {
 }
 
 export interface queryByPageRes<T> {
-  pageNum: number
-  pageSize: number
-  total: number
+  pageNum: number // 当前页码
+  pageSize: number // 每页记录数
+  total: number // 总记录数
   records: T[]
 }
 
 export interface queryByPageReq {
-  pageNum: number
-  pageSize: number
+  pageNum: number // 当前页码
+  pageSize: number // 每页记录数
 }

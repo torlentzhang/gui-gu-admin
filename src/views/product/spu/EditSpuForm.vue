@@ -1,15 +1,15 @@
 <script lang="ts" setup>
-// 引入SPU表单模式枚举
-import { SpuFormMode } from '@/types/product/spu'
+import { useSpuStore } from '@/store/modules/spu'
 
-const emit = defineEmits(['changeComponent'])
-// 点击取消的回调函数
-const handleCancel = () => {
-  emit('changeComponent', SpuFormMode.ShowSpu)
-}
+const spuStore = useSpuStore()
+
 // 点击提交的回调函数
 const handleSubmit = () => {
-  emit('changeComponent', SpuFormMode.ShowSpu)
+  spuStore.spuFormMode = 'show'
+}
+// 点击取消的回调函数
+const handleCancel = () => {
+  spuStore.spuFormMode = 'show'
 }
 
 defineOptions({ name: 'EditSpuForm' })

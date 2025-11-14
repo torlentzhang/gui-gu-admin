@@ -1,5 +1,6 @@
 // 定义小仓库state的类型
 import type { Category1, Category2 } from '@/types/product/attr'
+import type { SpuData, SpuFormMode } from '@/types/product/spu'
 
 export interface UserState {
   token: string | null // token
@@ -19,4 +20,9 @@ export interface CategoryStore {
   category2List: Category2[] // 二级分类列表
   category3Id: number | string // 当前选中的三级分类ID
   category3List: Category2[] // 三级分类列表
+}
+export interface SpuStore {
+  spuFormMode: SpuFormMode // SPU表单模式
+  spuList: SpuData[] // SPU列表
+  total: number // 总记录数
 }
