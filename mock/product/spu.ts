@@ -62,11 +62,56 @@ const generatePosterUrl = (id: number, index: number) => {
 
 // 生成SPU模拟数据
 function createSpuList() {
-  // 生成更多SPU数据以支持分页
-  return Array.from({ length: 30 }, (_, index) => {
-    const id = index + 1
-    const category3Id = validCategory3Ids[index % validCategory3Ids.length]
-    const brand = brands[index % brands.length]
+  const spuList: any[] = []
+  let id = 1
+  
+  // 首先为每个三级分类生成至少3个记录
+  validCategory3Ids.forEach(category3Id => {
+    // 为每个分类生成3个SPU记录
+    for (let i = 0; i < 3; i++) {
+      // 循环使用品牌，确保每个分类有不同品牌的产品
+      const brand = brands[(id - 1) % brands.length]
+      const tmId = brand.id
+      const spuName = brand.name // 直接使用品牌名称作为SPU名称
+
+      // 生成1-3张图片，确保符合SpuImage接口定义
+      const imageCount = Math.floor(Math.random() * 3) + 1
+      const spuImageList = Array.from({ length: imageCount }, (_, imgIndex) => ({
+        id: id * 10 + imgIndex + 1, // 确保唯一ID
+        imageUrl: generateImageUrl(id, imgIndex),
+        spuId: id,
+      }))
+
+      // 生成1-2张海报，确保符合SpuPoster接口定义
+      const posterCount = Math.floor(Math.random() * 2) + 1
+      const spuPosterList = Array.from({ length: posterCount }, (_, posterIndex) => ({
+        id: id * 100 + posterIndex + 1, // 确保唯一ID
+        posterUrl: generatePosterUrl(id, posterIndex),
+        spuId: id,
+      }))
+
+      // 确保返回的数据完全符合SpuData接口定义
+      spuList.push({
+        id: id, // 确保类型正确
+        category3Id: category3Id, // 确保类型正确
+        description: generateDescription(spuName),
+        spuName: spuName,
+        spuImageList: spuImageList, // 确保数组结构正确
+        spuPosterList: spuPosterList, // 确保数组结构正确
+        tmId: tmId, // 确保类型正确
+      })
+      
+      id++
+    }
+  })
+  
+  // 确保总数据量至少为30条，如果不够则补充
+  const additionalCount = Math.max(0, 30 - spuList.length)
+  for (let i = 0; i < additionalCount; i++) {
+    // 随机选择一个三级分类
+    const category3Id = validCategory3Ids[Math.floor(Math.random() * validCategory3Ids.length)]
+    // 循环使用品牌
+    const brand = brands[(id - 1) % brands.length]
     const tmId = brand.id
     const spuName = brand.name // 直接使用品牌名称作为SPU名称
 
@@ -87,7 +132,7 @@ function createSpuList() {
     }))
 
     // 确保返回的数据完全符合SpuData接口定义
-    return {
+    spuList.push({
       id: id, // 确保类型正确
       category3Id: category3Id, // 确保类型正确
       description: generateDescription(spuName),
@@ -95,8 +140,12 @@ function createSpuList() {
       spuImageList: spuImageList, // 确保数组结构正确
       spuPosterList: spuPosterList, // 确保数组结构正确
       tmId: tmId, // 确保类型正确
-    }
-  })
+    })
+    
+    id++
+  }
+  
+  return spuList
 }
 
 // 创建SPU列表
