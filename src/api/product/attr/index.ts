@@ -16,19 +16,19 @@ import type {
 
 enum API {
   // 获取一级分类列表
-  CATEGORY1_LIST = '/product/attr/category1',
+  CATEGORY1_LIST_URL = '/product/attr/category1',
   // 获取二级分类列表
-  CATEGORY2_LIST = '/product/attr/category2',
+  CATEGORY2_LIST_URL = '/product/attr/category2',
   // 获取三级分类列表
-  CATEGORY3_LIST = '/product/attr/category3',
+  CATEGORY3_LIST_URL = '/product/attr/category3',
   // 获取属性值列表
-  ATTR_VALUE_LIST = '/product/attr/value-list',
+  ATTR_VALUE_LIST_URL = '/product/attr/value-list',
   // 新增属性
-  ADD_ATTR = '/product/attr/add-update',
+  ADD_ATTR_URL = '/product/attr/add-update',
   // 删除属性
-  DELETE_ATTR = '/product/attr/delete',
+  DELETE_ATTR_URL = '/product/attr/delete',
   // 删除属性值
-  DELETE_ATTR_VALUE = '/product/attr/value/delete',
+  DELETE_ATTR_VALUE_URL = '/product/attr/value/delete',
 }
 
 /**
@@ -36,7 +36,7 @@ enum API {
  * @returns 返回一级分类数据
  */
 export const reqCategory1List = () => {
-  return request.get<void, GetCategory1ListResponse>(API.CATEGORY1_LIST)
+  return request.get<void, GetCategory1ListResponse>(API.CATEGORY1_LIST_URL)
 }
 
 /**
@@ -45,7 +45,7 @@ export const reqCategory1List = () => {
  * @returns 返回二级分类数据
  */
 export const reqCategory2List = (category1Id: number) => {
-  return request.get<GetCategory2ListRequest, GetCategory2ListResponse>(API.CATEGORY2_LIST + category1Id)
+  return request.get<GetCategory2ListRequest, GetCategory2ListResponse>(API.CATEGORY2_LIST_URL + category1Id)
 }
 
 /**
@@ -54,7 +54,7 @@ export const reqCategory2List = (category1Id: number) => {
  * @returns 返回三级分类数据
  */
 export const reqCategory3List = (category2Id: number) => {
-  return request.get<GetCategory3ListRequest, GetCategory3ListResponse>(API.CATEGORY3_LIST + category2Id)
+  return request.get<GetCategory3ListRequest, GetCategory3ListResponse>(API.CATEGORY3_LIST_URL + category2Id)
 }
 
 /**
@@ -65,7 +65,7 @@ export const reqCategory3List = (category2Id: number) => {
  * @returns 返回属性值数据
  */
 export const reqAttrList = (data: GetAttrValueListRequest) => {
-  return request.get<GetAttrValueListRequest, GetAttrValueListResponse>(API.ATTR_VALUE_LIST, {
+  return request.get<GetAttrValueListRequest, GetAttrValueListResponse>(API.ATTR_VALUE_LIST_URL, {
     params: {
       ...data,
     },
@@ -78,7 +78,7 @@ export const reqAttrList = (data: GetAttrValueListRequest) => {
  * @returns 返回新增或更新属性数据
  */
 export const reqAddOrUpdateAttr = (data: AttrData) => {
-  return request.post<AttrData, AddOrUpdateAttrResponse>(API.ADD_ATTR, data)
+  return request.post<AttrData, AddOrUpdateAttrResponse>(API.ADD_ATTR_URL, data)
 }
 
 /**
@@ -87,7 +87,7 @@ export const reqAddOrUpdateAttr = (data: AttrData) => {
  * @returns 返回删除属性数据
  */
 export const reqDeleteAttr = (id: number) => {
-  return request.delete<void, DeleteAttrResponse>(API.DELETE_ATTR + id)
+  return request.delete<void, DeleteAttrResponse>(API.DELETE_ATTR_URL + id)
 }
 
 /**
@@ -96,5 +96,5 @@ export const reqDeleteAttr = (id: number) => {
  * @returns 返回删除属性值数据
  */
 export const reqDeleteAttrValue = (id: number) => {
-  return request.delete<void, DeleteAttrValueResponse>(API.DELETE_ATTR_VALUE + id)
+  return request.delete<void, DeleteAttrValueResponse>(API.DELETE_ATTR_VALUE_URL + id)
 }

@@ -23,10 +23,10 @@ defineOptions({ name: 'ShowSpuFrom' })
 </script>
 
 <template>
-  <el-table border :data="[1, 2, 3]">
+  <el-table border :data="spuStore.spuList">
     <el-table-column width="100px" prop="spuName" label="序号" type="index" align="center" />
-    <el-table-column prop="categoryName" label="SPU名称" align="center" />
-    <el-table-column prop="createTime" label="SPU描述" align="center" />
+    <el-table-column label="SPU名称" align="center" prop="spuName" />
+    <el-table-column label="SPU描述" align="center" prop="description" show-overflow-tooltip />
     <el-table-column label="操作" align="center">
       <template #default>
         <el-button type="success" @click="handleAdd">添加</el-button>

@@ -24,30 +24,14 @@ let currentComponent = shallowRef<Component>(ShowSpuFrom)
 onMounted(() => {
   spuStore.getSpuList(pageParams.value)
 })
+// 监听分页参数改变
 watch(
-  () => categoryStore.category3Id,
+  () => [categoryStore.category3Id, pageParams.value.pageNum, pageParams.value.pageSize],
   (newVal) => {
     if (newVal) {
-      spuStore.getSpuList({
-        pageNum: pageParams.value.pageNum,
-        pageSize: pageParams.value.pageSize,
-        category3Id: newVal,
-      })
+      pageParams.value.category3Id = categoryStore.category3Id
+      spuStore.getSpuList(pageParams.value)
     }
-  },
-)
-// 监听当前页改变
-watch(
-  () => pageParams.value.pageNum,
-  () => {
-    spuStore.getSpuList(pageParams.value)
-  },
-)
-// 监听当前页记录数大小改变
-watch(
-  () => pageParams.value.pageSize,
-  () => {
-    spuStore.getSpuList(pageParams.value)
   },
 )
 
@@ -84,7 +68,7 @@ defineOptions({ name: 'YunSPU' })
     <!-- SPU卡片 -->
     <el-card style="margin: 10px 0">
       <template #header>
-        <el-button type="primary" icon="Plus" @click="handleAddSpu">添加SPU</el-button>
+        <el-button :disabled="!categoryStore.category3Id" type="primary" icon="Plus" @click="handleAddSpu">添加SPU</el-button>
       </template>
       <keep-alive>
         <component :is="currentComponent" />

@@ -16,7 +16,7 @@ import type {
 enum API {
   // 获取品牌列表（分页）
   TRADMARK_URL = '/product/trademark/getList',
-  // 获取全部品牌列表（全部）
+  // 获取品牌列表（全部）
   TRADMARK_ALL_URL = '/product/trademark/getAllList',
   // 添加品牌
   ADD_TRADMARK_URL = '/product/trademark/add',
