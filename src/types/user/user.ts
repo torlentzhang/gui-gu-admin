@@ -16,7 +16,7 @@ export interface LoginRequest {
   password: string
 }
 // 登录响应
-export interface LoginResponse {
+export type LoginResponse = {
   code: number
   data: {
     token?: string
@@ -24,7 +24,7 @@ export interface LoginResponse {
   }
 }
 // 用户信息响应
-export interface UserInfoResponse {
+export type UserInfoResponse = {
   code: number
   data: {
     checkUser: UserInfo
@@ -32,7 +32,7 @@ export interface UserInfoResponse {
   }
 }
 // 登出响应
-export interface UserLoginoutResponse {
+export type UserLoginoutResponse = {
   code: number
   data: {
     message: string

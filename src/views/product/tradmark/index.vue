@@ -3,7 +3,7 @@ import { ref, reactive, useTemplateRef } from 'vue'
 import { onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入品牌相关API
-import { reqGetTradmarkList, reqAddTradmark, reqUpdateTradmark, reqDeleteTradmark } from '@/api/product/tradmark'
+import { reqGetTradmarkListByPage, reqAddTradmark, reqUpdateTradmark, reqDeleteTradmark } from '@/api/product/tradmark'
 // 类型引入
 import type { Trademark, AddTrademarkRequest, UpdateTrademarkRequest, AddTrademarkResponse, UpdateTrademarkResponse } from '@/types/product/tradmark'
 import type { UploadRawFile, FormRules, FormItemRule, ElForm } from 'element-plus'
@@ -38,16 +38,12 @@ onMounted(async () => {
 
 // 获取品牌列表数据函数
 const getTradmarkList = async () => {
-  try {
-    const { code, data, message } = await reqGetTradmarkList(pagination.currentPage, pagination.pageSize)
-    if (code === 200) {
-      pagination.total = data.total
-      trademarkList.value = data.records
-    } else {
-      ElMessage.error(message || '获取品牌列表失败')
-    }
-  } catch {
-    ElMessage.error('获取品牌列表时发生错误')
+  const res = await reqGetTradmarkListByPage(pagination.currentPage, pagination.pageSize)
+  if (res.code === 200) {
+    pagination.total = res.data.total
+    trademarkList.value = res.data.records
+  } else {
+    ElMessage.error(res?.message || '获取品牌列表失败')
   }
 }
 // 处理编辑操作
@@ -119,9 +115,14 @@ const confirm = async () => {
 }
 // 品牌logo上传前的钩子
 const beforeLogoUpload = (rawFile: UploadRawFile) => {
-  const isValid = rawFile.type.includes('image')
-  if (!isValid) {
+  let isValid = true
+  if (!rawFile.type.includes('image')) {
+    isValid = false
     ElMessage.error('上传品牌logo必须是图片格式')
+  }
+  if (rawFile.size > 1024 * 1024 * 4) {
+    ElMessage.error('上传品牌logo大小不能超过4MB')
+    isValid = false
   }
   return isValid
 }

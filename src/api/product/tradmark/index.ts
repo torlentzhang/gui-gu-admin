@@ -1,8 +1,9 @@
 import request from '@/utils/request' // 引入封装的axios
 // 品牌类型定义
 import type {
-  GetTrademarkRequest,
-  GetTrademarkResponse,
+  GetTrademarkByPageRequest,
+  GetTrademarkByPageResponse,
+  GetTradmarkListResponse,
   AddTrademarkRequest,
   AddTrademarkResponse,
   UpdateTrademarkRequest,
@@ -13,8 +14,10 @@ import type {
 
 // 品牌接口路径
 enum API {
-  // 获取品牌列表
+  // 获取品牌列表（分页）
   TRADMARK_URL = '/product/trademark/getList',
+  // 获取全部品牌列表（全部）
+  TRADMARK_ALL_URL = '/product/trademark/getAllList',
   // 添加品牌
   ADD_TRADMARK_URL = '/product/trademark/add',
   // 更新品牌
@@ -28,13 +31,20 @@ enum API {
  * @param pageSize 每页条数
  * @returns 返回品牌列表数据
  */
-export const reqGetTradmarkList = (currentPage: number, pageSize: number) => {
-  return request.get<GetTrademarkRequest, GetTrademarkResponse>(API.TRADMARK_URL, {
+export const reqGetTradmarkListByPage = (currentPage: number, pageSize: number) => {
+  return request.get<GetTrademarkByPageRequest, GetTrademarkByPageResponse>(API.TRADMARK_URL, {
     params: {
       currentPage,
       pageSize,
     },
   })
+}
+/**
+ * 获取全部品牌列表（全部）
+ * @returns 返回全部品牌列表数据
+ */
+export const reqGetAllTradmarkList = () => {
+  return request.get<void, GetTradmarkListResponse>(API.TRADMARK_ALL_URL)
 }
 
 /**

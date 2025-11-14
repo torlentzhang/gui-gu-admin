@@ -67,9 +67,7 @@ export const reqCategory3List = (category2Id: number) => {
 export const reqAttrList = (data: GetAttrValueListRequest) => {
   return request.get<GetAttrValueListRequest, GetAttrValueListResponse>(API.ATTR_VALUE_LIST, {
     params: {
-      category1Id: data.category1Id,
-      category2Id: data.category2Id,
-      category3Id: data.category3Id,
+      ...data,
     },
   })
 }

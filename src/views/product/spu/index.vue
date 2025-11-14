@@ -45,7 +45,7 @@ defineOptions({ name: 'YunSPU' })
       </keep-alive>
       <template #footer>
         <!-- <el-pagination layout="total, sizes, prev, pager, next, ->, jumper" :total="100" :page-sizes="[3, 5, 7]" :background="true" /> -->
-        <YunPagination :total="100" />
+        <YunPagination :total="100" :page-sizes="[3, 5, 7]" />
       </template>
     </el-card>
   </div>
