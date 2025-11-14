@@ -64,9 +64,9 @@ const generatePosterUrl = (id: number, index: number) => {
 function createSpuList() {
   const spuList: any[] = []
   let id = 1
-  
+
   // 首先为每个三级分类生成至少3个记录
-  validCategory3Ids.forEach(category3Id => {
+  validCategory3Ids.forEach((category3Id) => {
     // 为每个分类生成3个SPU记录
     for (let i = 0; i < 3; i++) {
       // 循环使用品牌，确保每个分类有不同品牌的产品
@@ -100,11 +100,11 @@ function createSpuList() {
         spuPosterList: spuPosterList, // 确保数组结构正确
         tmId: tmId, // 确保类型正确
       })
-      
+
       id++
     }
   })
-  
+
   // 确保总数据量至少为30条，如果不够则补充
   const additionalCount = Math.max(0, 30 - spuList.length)
   for (let i = 0; i < additionalCount; i++) {
@@ -141,10 +141,10 @@ function createSpuList() {
       spuPosterList: spuPosterList, // 确保数组结构正确
       tmId: tmId, // 确保类型正确
     })
-    
+
     id++
   }
-  
+
   return spuList
 }
 
