@@ -1,4 +1,4 @@
-import type { RestfulRes } from '@/types/restfulApi'
+import type { RestfulRes, queryByPageRes, queryByPageReq } from '@/types/restfulApi'
 // 商品SPU表单模式
 export enum SpuFormMode {
   ShowSpu = 'show',
@@ -29,11 +29,7 @@ export interface SpuData {
 }
 
 // API响应类型定义
-export type SpuListResponse = RestfulRes<SpuData[]> // 商品SPU列表响应
+export type SpuListResponse = RestfulRes<queryByPageRes<SpuData>> // 商品SPU列表响应
 
-// 商品SPU分页请求参数
-export interface SpuListRequest {
-  category3Id: number
-  pageNum: number
-  pageSize: number
-}
+// 商品SPU列表请求参数
+export type SpuListRequest = queryByPageReq & { category3Id: number | string }
