@@ -3,13 +3,14 @@ import { defineStore } from 'pinia'
 import { reqSpuList } from '@/api/product/spu'
 // 引入类型定义
 import type { SpuStore } from '@/store/modules/types'
-import type { SpuListRequest } from '@/types/product/spu'
+import type { SpuListRequest, SpuData } from '@/types/product/spu'
 
 export const useSpuStore = defineStore('SpuStore', {
   state: (): SpuStore => ({
-    spuFormMode: '',
+    formMode: '',
     spuList: [],
     total: 0,
+    spuData: {} as SpuData,
   }),
   actions: {
     async getSpuList(data: SpuListRequest) {

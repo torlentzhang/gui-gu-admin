@@ -1,24 +1,47 @@
 <script lang="ts" setup>
 import { useSpuStore } from '@/store/modules/spu'
+import { useCategoryStore } from '@/store/modules/category'
+import { ref } from 'vue'
+
+import type { SpuImage, SpuPoster } from '@/types/product/spu'
 
 const spuStore = useSpuStore()
+const categoryStore = useCategoryStore()
+const spuFormParams = ref({
+  category3Id: categoryStore.category3Id,
+  spuName: '',
+  description: '',
+  spuImageList: [] as SpuImage[],
+  spuPosterList: [] as SpuPoster[],
+  tmId: 0,
+})
+
+// 监听spuData变化，初始化表单数据
+const initSpuForm = () => {
+  if (spuStore.spuData) {
+    spuFormParams.value = spuStore.spuData
+  }
+}
 
 // 点击提交的回调函数
 const handleSubmit = () => {
-  spuStore.spuFormMode = ''
+  spuStore.formMode = ''
 }
 // 点击取消的回调函数
 const handleCancel = () => {
-  spuStore.spuFormMode = ''
+  spuStore.formMode = ''
 }
 
+defineExpose({
+  initSpuForm,
+})
 defineOptions({ name: 'YunSpuForm' })
 </script>
 
 <template>
   <el-form label-width="100px">
     <el-form-item label="SPU名称">
-      <el-input></el-input>
+      <el-input v-model="spuFormParams.spuName"></el-input>
     </el-form-item>
     <el-form-item label="SPU品牌">
       <el-select style="width: 240px">
@@ -27,7 +50,7 @@ defineOptions({ name: 'YunSpuForm' })
       </el-select>
     </el-form-item>
     <el-form-item label="SPU描述">
-      <el-input type="textarea" placeholder="请输入SPU描述"></el-input>
+      <el-input type="textarea" placeholder="请输入SPU描述" v-model="spuFormParams.description"></el-input>
     </el-form-item>
     <el-form-item label="SPU图片">
       <el-upload

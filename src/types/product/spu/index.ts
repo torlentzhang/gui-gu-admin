@@ -1,6 +1,6 @@
 import type { RestfulRes, queryByPageRes, queryByPageReq } from '@/types/restfulApi'
 // 商品SPU表单模式
-export type SpuFormMode = 'spu' | 'sku' | ''
+export type FormMode = 'spu' | 'sku' | ''
 // 商品SPU图片
 export interface SpuImage {
   id: number
