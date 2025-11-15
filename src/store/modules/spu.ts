@@ -7,7 +7,7 @@ import type { SpuListRequest } from '@/types/product/spu'
 
 export const useSpuStore = defineStore('SpuStore', {
   state: (): SpuStore => ({
-    spuFormMode: 'show',
+    spuFormMode: '',
     spuList: [],
     total: 0,
   }),

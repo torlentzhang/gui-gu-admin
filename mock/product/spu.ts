@@ -5,6 +5,20 @@ import { createTrademarkList } from './tradmark'
 // 导入分类列表
 import { category3List } from './category'
 
+// 基础销售属性列表
+const baseSaleAttrs = [
+  { id: 1, saleAttrName: '颜色' },
+  { id: 2, saleAttrName: '尺寸' },
+  { id: 3, saleAttrName: '内存' },
+  { id: 4, saleAttrName: '存储容量' },
+  { id: 5, saleAttrName: '网络制式' },
+  { id: 6, saleAttrName: '口味' },
+  { id: 7, saleAttrName: '版本' },
+  { id: 8, saleAttrName: '材质' },
+  { id: 9, saleAttrName: '规格' },
+  { id: 10, saleAttrName: '包装' },
+]
+
 // 使用category.ts中的三级分类ID作为有效的分类ID列表
 const validCategory3Ids = category3List.map((item) => item.id)
 
@@ -148,11 +162,141 @@ function createSpuList() {
   return spuList
 }
 
+// 为指定SPU生成销售属性列表
+function createSpuSaleAttrs(spuId: number) {
+  // 为每个SPU随机选择3-6个基础销售属性
+  const saleAttrCount = Math.floor(Math.random() * 4) + 3
+  const selectedBaseAttrs = [...baseSaleAttrs]
+    .sort(() => 0.5 - Math.random())
+    .slice(0, saleAttrCount)
+    .map((attr) => ({ ...attr, spuId }))
+
+  // 为每个销售属性生成对应的销售属性值
+  const spuSaleAttrs = selectedBaseAttrs.map((baseAttr, index) => {
+    const saleAttrId = spuId * 100 + index + 1
+    let saleAttrValues = []
+
+    // 根据不同的属性名称生成对应的属性值
+    switch (baseAttr.saleAttrName) {
+      case '颜色':
+        saleAttrValues = ['红色', '蓝色', '黑色', '白色', '金色'].sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 3) + 2)
+        break
+      case '尺寸':
+        saleAttrValues = ['S', 'M', 'L', 'XL', 'XXL'].sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 3) + 2)
+        break
+      case '内存':
+        saleAttrValues = ['4GB', '6GB', '8GB', '12GB', '16GB'].sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 3) + 2)
+        break
+      case '存储容量':
+        saleAttrValues = ['64GB', '128GB', '256GB', '512GB', '1TB'].sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 3) + 2)
+        break
+      case '网络制式':
+        saleAttrValues = ['4G', '5G', '全网通'].sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 2) + 2)
+        break
+      default:
+        // 为其他属性生成通用的属性值
+        saleAttrValues = ['选项1', '选项2', '选项3', '选项4'].sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 2) + 2)
+    }
+
+    // 生成销售属性值列表
+    const saleAttrValueList = saleAttrValues.map((value, valueIndex) => ({
+      id: saleAttrId * 10 + valueIndex + 1,
+      spuId: spuId,
+      saleAttrValueName: value,
+      baseSaleAttrId: baseAttr.id,
+      isChecked: null,
+    }))
+
+    return {
+      id: saleAttrId,
+      spuId: spuId,
+      saleAttrName: baseAttr.saleAttrName,
+      saleAttrValueList: saleAttrValueList,
+    }
+  })
+
+  return spuSaleAttrs
+}
+
 // 创建SPU列表
 const spuList = createSpuList()
 
+// 为每个SPU创建销售属性列表
+const spuSaleAttrMap = new Map<number, any[]>()
+spuList.forEach((spu) => {
+  spuSaleAttrMap.set(spu.id, createSpuSaleAttrs(spu.id))
+})
+
 // SPU相关的Mock接口
 const mock: MockMethod[] = [
+  {
+    url: '/api/product/spu/base-sale-attr-list:spuId',
+    method: 'get',
+    response: (request: any): any => {
+      // 从URL中提取spuId
+      const spuIdMatch = request.url.match(/base-sale-attr-list(\d+)/)
+      if (!spuIdMatch) {
+        return {
+          code: 400,
+          data: null,
+          message: '参数错误：无效的SPU ID格式',
+        }
+      }
+
+      const spuId = Number(spuIdMatch[1])
+
+      // 验证spuId是否有效
+      const isValidSpuId = spuList.some((spu) => spu.id === spuId)
+      if (!isValidSpuId) {
+        return {
+          code: 404,
+          data: null,
+          message: `SPU ID为${spuId}不存在`,
+        }
+      }
+
+      // 返回所有的基础销售属性
+      return {
+        code: 200,
+        data: baseSaleAttrs,
+        message: 'success',
+      }
+    },
+  },
+  {
+    url: '/api/product/spu/sale-attr-list:spuId',
+    method: 'get',
+    response: (request: any): any => {
+      // 从URL中提取spuId
+      const spuIdMatch = request.url.match(/sale-attr-list(\d+)/)
+      if (!spuIdMatch) {
+        return {
+          code: 400,
+          data: null,
+          message: '参数错误：无效的SPU ID格式',
+        }
+      }
+
+      const spuId = Number(spuIdMatch[1])
+
+      // 验证spuId是否有效
+      const isValidSpuId = spuList.some((spu) => spu.id === spuId)
+      if (!isValidSpuId) {
+        return {
+          code: 404,
+          data: null,
+          message: `SPU ID为${spuId}不存在`,
+        }
+      }
+
+      // 返回该SPU的销售属性列表
+      return {
+        code: 200,
+        data: spuSaleAttrMap.get(spuId) || [],
+        message: 'success',
+      }
+    },
+  },
   {
     url: '/api/product/spu/spu-list',
     method: 'get',

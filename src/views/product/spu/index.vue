@@ -4,12 +4,12 @@ import { shallowRef, watchEffect, onMounted, watch, ref } from 'vue'
 import { useSpuStore } from '@/store/modules/spu'
 import { useCategoryStore } from '@/store/modules/category'
 // 引入子组件
-import ShowSpuFrom from './ShowSpuFrom.vue'
-import EditSpuForm from './EditSpuForm.vue'
-import AddSkuForm from './AddSkuForm.vue'
+import YunSpuForm from './YunSpuForm.vue'
+import YunSkuForm from './YunSkuForm.vue'
 import YunPagination from '@/components/YunElement/YunPagination.vue'
 // 引入类型
 import type { Component } from 'vue'
+import type { SpuData } from '@/types/product/spu'
 
 const spuStore = useSpuStore()
 const categoryStore = useCategoryStore()
@@ -19,7 +19,7 @@ const pageParams = ref({
   category3Id: categoryStore.category3Id,
 })
 
-let currentComponent = shallowRef<Component>(ShowSpuFrom)
+let currentComponent = shallowRef<Component>()
 
 onMounted(() => {
   spuStore.getSpuList(pageParams.value)
@@ -38,24 +38,35 @@ watch(
 // 监听spuFormMode变化，根据模式切换组件
 watchEffect(() => {
   switch (spuStore.spuFormMode) {
-    case 'show':
-      currentComponent.value = ShowSpuFrom
+    case 'spu':
+      currentComponent.value = YunSpuForm
       break
-    case 'edit':
-      currentComponent.value = EditSpuForm
-      break
-    case 'add':
-      currentComponent.value = AddSkuForm
-      break
-    default:
-      currentComponent.value = ShowSpuFrom
+    case 'sku':
+      currentComponent.value = YunSkuForm
       break
   }
 })
 
 // 点击添加SPU的回调函数
 const handleAddSpu = () => {
-  spuStore.spuFormMode = 'edit'
+  spuStore.spuFormMode = 'spu'
+}
+// 点击添加SKU的回调函数
+const handleAdd = () => {
+  spuStore.spuFormMode = 'sku'
+}
+// 点击编辑SPU的回调函数
+const handleEdit = (row: SpuData) => {
+  spuStore.spuFormMode = 'spu'
+  console.log('编辑SPU', row)
+}
+// 点击查看SKU列表的回调函数
+const handleSkuList = () => {
+  console.log('查看SKU列表')
+}
+// 点击删除SPU的回调函数
+const handleDelete = () => {
+  console.log('删除SPU')
 }
 
 defineOptions({ name: 'YunSPU' })
@@ -70,8 +81,21 @@ defineOptions({ name: 'YunSPU' })
       <template #header>
         <el-button :disabled="!categoryStore.category3Id" type="primary" icon="Plus" @click="handleAddSpu">添加SPU</el-button>
       </template>
+      <el-table border :data="spuStore.spuList" v-show="!spuStore.spuFormMode">
+        <el-table-column width="100px" prop="spuName" label="序号" type="index" align="center" />
+        <el-table-column label="SPU名称" align="center" prop="spuName" />
+        <el-table-column label="SPU描述" align="center" prop="description" show-overflow-tooltip />
+        <el-table-column label="操作" align="center">
+          <template #default="scope">
+            <el-button type="success" @click="handleAdd">添加</el-button>
+            <el-button type="primary" @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button type="info" @click="handleSkuList">SKU列表</el-button>
+            <el-button type="danger" @click="handleDelete">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
       <keep-alive>
-        <component :is="currentComponent" />
+        <component :is="currentComponent" v-show="spuStore.spuFormMode" />
       </keep-alive>
       <template #footer>
         <YunPagination v-model:current-page="pageParams.pageNum" v-model:page-size="pageParams.pageSize" :total="spuStore.total" />

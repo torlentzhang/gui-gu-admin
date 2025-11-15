@@ -5,14 +5,14 @@ const spuStore = useSpuStore()
 
 // 点击提交的回调函数
 const handleSubmit = () => {
-  spuStore.spuFormMode = 'show'
+  spuStore.spuFormMode = ''
 }
 // 点击取消的回调函数
 const handleCancel = () => {
-  spuStore.spuFormMode = 'show'
+  spuStore.spuFormMode = ''
 }
 
-defineOptions({ name: 'EditSpuForm' })
+defineOptions({ name: 'YunSpuForm' })
 </script>
 
 <template>
