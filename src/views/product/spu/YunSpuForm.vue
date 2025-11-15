@@ -5,8 +5,9 @@ import { ref, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入api
 import { reqGetAllTradmarkList } from '@/api/product/tradmark'
+import { reqSpuSaleAttr, reqSpuBaseSaleAttr } from '@/api/product/spu'
 // 引入类型
-import type { SpuImage, SpuPoster } from '@/types/product/spu'
+import type { SpuImage, SpuPoster, SpuSaleAttr, BaseSaleAttr } from '@/types/product/spu'
 import type { Trademark } from '@/types/product/tradmark'
 import type { UploadFile, UploadRawFile } from 'element-plus'
 
@@ -14,13 +15,16 @@ const spuStore = useSpuStore() // 引入spu仓库
 const categoryStore = useCategoryStore() // 引入分类仓库
 // 定义spu表单参数的响应式对象
 const spuFormParams = ref({
-  category3Id: categoryStore.category3Id,
-  allTradmarkList: [] as Trademark[],
-  spuName: '',
-  description: '',
-  spuImageList: [] as SpuImage[],
-  spuPosterList: [] as SpuPoster[],
-  tmId: 0,
+  category3Id: categoryStore.category3Id, // 分类三级ID
+  allTradmarkList: [] as Trademark[], // 所有品牌列表
+  tmId: 0, // 商品SPU品牌ID
+  spuName: '', // 商品SPU名称
+  description: '', // 商品SPU描述
+  spuImageList: [] as SpuImage[], // 商品SPU图片列表
+  spuPosterList: [] as SpuPoster[], // 商品SPU海报列表
+  baseSaleAttrList: [] as BaseSaleAttr[], // 商品SPU基础销售属性列表
+  SaleAttrList: [] as SpuSaleAttr[], // 商品SPU销售属性列表
+  saleAttrId: 0, // 商品SPU销售属性ID
 })
 let dialogVisible = ref(false) // 定义对话框是否可见的响应式对象
 let dialogImageUrl = ref('') // 定义对话框中显示的图片URL的响应式对象
@@ -37,11 +41,19 @@ const spuImageFileList = computed(() =>
 // 初始化表单数据的函数
 const initSpuForm = async () => {
   if (spuStore.spuData) {
-    spuFormParams.value = JSON.parse(JSON.stringify(spuStore.spuData))
+    spuFormParams.value = JSON.parse(JSON.stringify(spuStore.spuData)) // 商品SPU数据
   }
-  const res = await reqGetAllTradmarkList()
-  if (res.code === 200) {
-    spuFormParams.value.allTradmarkList = res.data.records
+  const res1 = await reqGetAllTradmarkList()
+  if (res1.code === 200) {
+    spuFormParams.value.allTradmarkList = res1.data.records // 所有品牌列表
+  }
+  const res2 = await reqSpuSaleAttr(spuStore.spuData.id)
+  if (res2.code === 200) {
+    spuFormParams.value.SaleAttrList = res2.data // 商品SPU销售属性列表
+  }
+  const res3 = await reqSpuBaseSaleAttr(spuStore.spuData.id)
+  if (res3.code === 200) {
+    spuFormParams.value.baseSaleAttrList = res3.data // 商品SPU基础销售属性列表
   }
 }
 
@@ -54,7 +66,7 @@ const handlePictureCardPreview = (file: UploadFile) => {
 const handleBeforeUpload = (file: UploadRawFile) => {
   //限制文件必须是图片格式并且不大于4MB
   if (!file.type.includes('image/')) {
-    ElMessage.error('上传图片只能是JPG格式!')
+    ElMessage.error('上传图片只能是图片格式!')
     return false
   }
   if (file.size > 4 * 1024 * 1024) {
@@ -105,16 +117,23 @@ defineOptions({ name: 'YunSpuForm' })
       </el-dialog>
     </el-form-item>
     <el-form-item label="SPU销售属性">
-      <el-select style="width: 240px">
-        <el-option label="选项1" value="1"></el-option>
-        <el-option label="选项2" value="2"></el-option>
+      <el-select style="width: 240px" v-model="spuFormParams.saleAttrId">
+        <el-option v-for="item in spuFormParams.baseSaleAttrList" :key="item.id" :label="item.saleAttrName" :value="item.id!"></el-option>
       </el-select>
       <el-button type="primary" style="margin-left: 10px">添加属性值</el-button>
-      <el-table border style="margin: 10px 0" :data="[1, 2, 3, 4]">
-        <el-table-column label="序号" type="index" width="100px"></el-table-column>
-        <el-table-column label="属性值" prop="attrValueList"></el-table-column>
-        <el-table-column label="属性值" prop="attrValueList"></el-table-column>
-        <el-table-column label="操作" prop="attrValueList"></el-table-column>
+      <el-table border style="margin: 10px 0" :data="spuFormParams.SaleAttrList">
+        <el-table-column label="序号" type="index" width="100px" align="center"></el-table-column>
+        <el-table-column label="属性名" prop="saleAttrName" align="center"></el-table-column>
+        <el-table-column label="属性值" prop="attrValueList" align="center">
+          <template #default="scope">
+            <el-tag v-for="item in scope.row.saleAttrValueList" :key="item.id">{{ item.saleAttrValueName }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" align="center">
+          <template #default>
+            <el-button type="danger" size="small">删除</el-button>
+          </template>
+        </el-table-column>
       </el-table>
     </el-form-item>
     <el-form-item>

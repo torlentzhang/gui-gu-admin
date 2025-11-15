@@ -20,7 +20,7 @@ export const reqSpuList = (data: SpuListRequest) => {
 /**
  * 获取指定SPU的基础销售属性列表
  * @param spuId SPU编号
- * @returns 返回该SPU下的全部基础销售属性
+ * @returns 返回该SPU下的全部基础销售属性(销售属性id, 销售属性名称)
  */
 export const reqSpuBaseSaleAttr = (spuId: number) => {
   return request.get<void, SpuBaseSaleAttrResponse>(API.SPU_BASE_SALE_ATTR_URL + spuId)
@@ -29,7 +29,7 @@ export const reqSpuBaseSaleAttr = (spuId: number) => {
 /**
  * 获取指定SPU的销售属性列表
  * @param spuId SPU编号
- * @returns 返回该SPU下的全部销售属性
+ * @returns 返回该SPU下的全部销售属性(销售属性id, 销售属性名称, 销售属性值列表)
  */
 export const reqSpuSaleAttr = (spuId: number) => {
   return request.get<void, SpuSaleAttrResponse>(API.SPU_SALE_ATTR_URL + spuId)

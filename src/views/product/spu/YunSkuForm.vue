@@ -4,7 +4,7 @@ import { useSpuStore } from '@/store/modules/spu'
 const spuStore = useSpuStore()
 // 点击取消的回调函数
 const handleCancel = () => {
-  spuStore.spuFormMode = ''
+  spuStore.formMode = ''
 }
 
 defineOptions({ name: 'AddSkuForm' })
