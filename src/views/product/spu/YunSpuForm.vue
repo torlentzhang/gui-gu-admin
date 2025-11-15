@@ -1,26 +1,67 @@
 <script lang="ts" setup>
 import { useSpuStore } from '@/store/modules/spu'
 import { useCategoryStore } from '@/store/modules/category'
-import { ref } from 'vue'
-
+import { ref, computed } from 'vue'
+import { ElMessage } from 'element-plus'
+// 引入api
+import { reqGetAllTradmarkList } from '@/api/product/tradmark'
+// 引入类型
 import type { SpuImage, SpuPoster } from '@/types/product/spu'
+import type { Trademark } from '@/types/product/tradmark'
+import type { UploadFile, UploadRawFile } from 'element-plus'
 
-const spuStore = useSpuStore()
-const categoryStore = useCategoryStore()
+const spuStore = useSpuStore() // 引入spu仓库
+const categoryStore = useCategoryStore() // 引入分类仓库
+// 定义spu表单参数的响应式对象
 const spuFormParams = ref({
   category3Id: categoryStore.category3Id,
+  allTradmarkList: [] as Trademark[],
   spuName: '',
   description: '',
   spuImageList: [] as SpuImage[],
   spuPosterList: [] as SpuPoster[],
   tmId: 0,
 })
+let dialogVisible = ref(false) // 定义对话框是否可见的响应式对象
+let dialogImageUrl = ref('') // 定义对话框中显示的图片URL的响应式对象
+// 计算属性，将spuImageList转换为el-upload组件需要的文件列表格式
+const spuImageFileList = computed(() =>
+  spuFormParams.value.spuImageList.map((item) => {
+    return {
+      name: item.imageName,
+      url: item.imageUrl,
+    }
+  }),
+)
 
-// 监听spuData变化，初始化表单数据
-const initSpuForm = () => {
+// 初始化表单数据的函数
+const initSpuForm = async () => {
   if (spuStore.spuData) {
-    spuFormParams.value = spuStore.spuData
+    spuFormParams.value = JSON.parse(JSON.stringify(spuStore.spuData))
   }
+  const res = await reqGetAllTradmarkList()
+  if (res.code === 200) {
+    spuFormParams.value.allTradmarkList = res.data.records
+  }
+}
+
+// 点击图片预览的回调函数
+const handlePictureCardPreview = (file: UploadFile) => {
+  dialogVisible.value = true
+  dialogImageUrl.value = file.url!
+}
+// 上传前的回调函数
+const handleBeforeUpload = (file: UploadRawFile) => {
+  //限制文件必须是图片格式并且不大于4MB
+  if (!file.type.includes('image/')) {
+    ElMessage.error('上传图片只能是JPG格式!')
+    return false
+  }
+  if (file.size > 4 * 1024 * 1024) {
+    ElMessage.error('上传图片大小不能超过4MB!')
+    return false
+  }
+  return true
 }
 
 // 点击提交的回调函数
@@ -32,9 +73,7 @@ const handleCancel = () => {
   spuStore.formMode = ''
 }
 
-defineExpose({
-  initSpuForm,
-})
+defineExpose({ initSpuForm })
 defineOptions({ name: 'YunSpuForm' })
 </script>
 
@@ -44,9 +83,8 @@ defineOptions({ name: 'YunSpuForm' })
       <el-input v-model="spuFormParams.spuName"></el-input>
     </el-form-item>
     <el-form-item label="SPU品牌">
-      <el-select style="width: 240px">
-        <el-option label="选项1" value="1"></el-option>
-        <el-option label="选项2" value="2"></el-option>
+      <el-select style="width: 240px" v-model="spuFormParams.tmId">
+        <el-option v-for="item in spuFormParams.allTradmarkList" :key="item.id" :label="item.name" :value="item.id"></el-option>
       </el-select>
     </el-form-item>
     <el-form-item label="SPU描述">
@@ -54,14 +92,17 @@ defineOptions({ name: 'YunSpuForm' })
     </el-form-item>
     <el-form-item label="SPU图片">
       <el-upload
-        v-model:file-list="fileList"
-        action="https://run.mocky.io/v3/9d059bf9-4660-45f2-925d-ce80ad6c4d15"
+        v-model:file-list="spuImageFileList"
+        action="/api/file/upload/logo"
         list-type="picture-card"
         :on-preview="handlePictureCardPreview"
-        :on-remove="handleRemove"
+        :before-upload="handleBeforeUpload"
       >
         <el-icon><Plus /></el-icon>
       </el-upload>
+      <el-dialog v-model="dialogVisible">
+        <img w-full :src="dialogImageUrl" alt="Preview Image" />
+      </el-dialog>
     </el-form-item>
     <el-form-item label="SPU销售属性">
       <el-select style="width: 240px">

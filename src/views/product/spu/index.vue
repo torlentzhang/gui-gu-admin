@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { shallowRef, watchEffect, onMounted, watch, ref, useTemplateRef, nextTick } from 'vue'
+import { shallowRef, watchEffect, onMounted, watch, ref, useTemplateRef, nextTick, onBeforeUnmount } from 'vue'
 // 引入仓库
 import { useSpuStore } from '@/store/modules/spu'
 import { useCategoryStore } from '@/store/modules/category'
@@ -11,18 +11,19 @@ import YunPagination from '@/components/YunElement/YunPagination.vue'
 import type { Component } from 'vue'
 import type { SpuData } from '@/types/product/spu'
 
-const spuStore = useSpuStore()
-const categoryStore = useCategoryStore()
-const formRef = useTemplateRef<typeof YunSpuForm>('formRef')
+const spuStore = useSpuStore() // 引入spu仓库
+const categoryStore = useCategoryStore() // 引入分类仓库
+const formRef = useTemplateRef<typeof YunSpuForm>('formRef') // 引入spu表单组件的引用
+// 定义分页参数的响应式对象
 const pageParams = ref({
   pageNum: 1,
   pageSize: 3,
   category3Id: categoryStore.category3Id,
 })
-let currentComponent = shallowRef<Component>()
+let currentComponent = shallowRef<Component>() // 定义当前显示的组件的响应式对象
 
 onMounted(() => {
-  spuStore.getSpuList(pageParams.value)
+  spuStore.getSpuList(pageParams.value) // 初始化时发送请求获取spu列表
 })
 // 监听分页参数改变发送请求
 watch(
@@ -58,8 +59,8 @@ const handleAdd = () => {
 const handleEdit = (row: SpuData) => {
   spuStore.formMode = 'spu' // 设置表单模式为spu
   spuStore.spuData = row // 设置spuData为当前行数据
+  // 等待组件挂载完成后初始化表单数据
   nextTick(() => {
-    // 对spuForm的操作
     if (spuStore.formMode === 'spu') {
       formRef.value?.initSpuForm()
     }
@@ -73,6 +74,11 @@ const handleSkuList = () => {
 const handleDelete = () => {
   console.log('删除SPU')
 }
+
+onBeforeUnmount(() => {
+  spuStore.$reset() // 组件卸载时重置spu仓库
+  categoryStore.$reset() // 组件卸载时重置分类仓库
+})
 
 defineOptions({ name: 'YunSPU' })
 </script>
