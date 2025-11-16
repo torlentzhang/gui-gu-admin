@@ -1,23 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { MockMethod } from 'vite-plugin-mock'
-// 导入类型定义
-import type {
-  SpuData,
-  SpuImage,
-  SpuPoster,
-  SpuSaleAttr,
-  SpuSaleAttrValue,
-  SpuListResponse,
-  SpuSaleAttrResponse,
-  SpuBaseSaleAttrResponse,
-} from '@/types/product/spu'
 // 导入品牌列表
 import { createTrademarkList } from './tradmark'
 // 导入分类列表
 import { category3List } from './category'
 
-// 基础销售属性列表 - 符合BaseSaleAttr接口定义
-const baseSaleAttrs: Array<{ id: number; saleAttrName: string }> = [
+// 基础销售属性列表
+const baseSaleAttrs: any = [
   { id: 1, saleAttrName: '颜色' },
   { id: 2, saleAttrName: '尺寸' },
   { id: 3, saleAttrName: '内存' },
@@ -85,9 +74,9 @@ const generatePosterUrl = (id: number, index: number) => {
   return `https://picsum.photos/seed/spu${id}poster${index}/800/400`
 }
 
-// 生成SPU模拟数据 - 符合SpuData接口定义
-function createSpuList(): SpuData[] {
-  const spuList: SpuData[] = []
+// 生成SPU模拟数据
+function createSpuList(): any[] {
+  const spuList: any[] = []
   let id = 1
 
   // 首先为每个三级分类生成至少3个记录
@@ -101,7 +90,7 @@ function createSpuList(): SpuData[] {
 
       // 生成1-3张图片，确保符合SpuImage接口定义（添加必填的imageName字段）
       const imageCount = Math.floor(Math.random() * 3) + 1
-      const spuImageList: SpuImage[] = Array.from({ length: imageCount }, (_, imgIndex) => ({
+      const spuImageList: any[] = Array.from({ length: imageCount }, (_, imgIndex) => ({
         id: id * 10 + imgIndex + 1, // 确保唯一ID
         imageUrl: generateImageUrl(id, imgIndex),
         imageName: `${spuName}图片${imgIndex + 1}`, // 添加必填的imageName字段
@@ -110,7 +99,7 @@ function createSpuList(): SpuData[] {
 
       // 生成1-2张海报，确保符合SpuPoster接口定义
       const posterCount = Math.floor(Math.random() * 2) + 1
-      const spuPosterList: SpuPoster[] = Array.from({ length: posterCount }, (_, posterIndex) => ({
+      const spuPosterList: any[] = Array.from({ length: posterCount }, (_, posterIndex) => ({
         id: id * 100 + posterIndex + 1, // 确保唯一ID
         posterUrl: generatePosterUrl(id, posterIndex),
         spuId: id,
@@ -175,8 +164,8 @@ function createSpuList(): SpuData[] {
   return spuList
 }
 
-// 为指定SPU生成销售属性列表 - 符合SpuSaleAttr接口定义
-function createSpuSaleAttrs(spuId: number): SpuSaleAttr[] {
+// 为指定SPU生成销售属性列表
+function createSpuSaleAttrs(spuId: number): any[] {
   // 为每个SPU随机选择3-6个基础销售属性
   const saleAttrCount = Math.floor(Math.random() * 4) + 3
   const selectedBaseAttrs = [...baseSaleAttrs]
@@ -225,12 +214,11 @@ function createSpuSaleAttrs(spuId: number): SpuSaleAttr[] {
     }
 
     // 生成销售属性值列表 - 符合SpuSaleAttrValue接口定义
-    const saleAttrValueList: SpuSaleAttrValue[] = saleAttrValues.map((value, valueIndex) => ({
+    const saleAttrValueList: any[] = saleAttrValues.map((value, valueIndex) => ({
       id: valueIndex + 1, // 简单的id生成，确保唯一
       spuId: spuId,
       saleAttrValueName: value,
       baseSaleAttrId: baseAttr.id!,
-      isChecked: null,
     }))
 
     return {
@@ -247,8 +235,8 @@ function createSpuSaleAttrs(spuId: number): SpuSaleAttr[] {
 // 创建SPU列表
 const spuList = createSpuList()
 
-// 为每个SPU创建销售属性列表 - 使用正确的类型定义
-const spuSaleAttrMap: Map<number, SpuSaleAttr[]> = new Map<number, SpuSaleAttr[]>()
+// 为每个SPU创建销售属性列表
+const spuSaleAttrMap: any = new Map()
 spuList.forEach((spu) => {
   spuSaleAttrMap.set(spu.id, createSpuSaleAttrs(spu.id))
 })
@@ -256,11 +244,87 @@ spuList.forEach((spu) => {
 // SPU相关的Mock接口
 const mock: MockMethod[] = [
   {
-    url: '/api/product/spu/base-sale-attr-list:spuId',
+    url: '/api/product/spu/sale-attr/add',
+    method: 'post',
+    response: (request: any): any => {
+      // 获取请求体数据
+      const data = request.body || {}
+      // 验证必要参数（根据BaseSaleAttr接口，id、spuId和saleAttrName都是必需的）
+      if (
+        data.id === undefined ||
+        data.id === null ||
+        data.spuId === undefined ||
+        data.spuId === null ||
+        !data.saleAttrName
+      ) {
+        return {
+          code: 400,
+          data: null,
+          message: '参数错误：缺少必要的参数',
+        }
+      }
+
+      // 验证spuId是否有效
+      const spuId = Number(data.spuId)
+      const isValidSpuId = spuList.some((spu: any) => spu.id === spuId)
+      if (!isValidSpuId) {
+        return {
+          code: 404,
+          data: null,
+          message: `SPU ID为${data.spuId}不存在`,
+        }
+      }
+
+      // 模拟添加销售属性
+      // 检查该SPU是否已有销售属性列表
+      if (!spuSaleAttrMap.has(spuId)) {
+        spuSaleAttrMap.set(spuId, [])
+      }
+
+      // 检查是否已存在相同名称的销售属性
+      const existingAttr = spuSaleAttrMap
+        .get(spuId)
+        .find((attr: any) => attr.saleAttrName === data.saleAttrName)
+
+      if (existingAttr) {
+        return {
+          code: 400,
+          data: null,
+          message: `销售属性"${data.saleAttrName}"已存在`,
+        }
+      }
+
+      // 创建新的销售属性（严格符合BaseSaleAttr接口，使用传入的id）
+      const newBaseAttr = {
+        id: data.id,
+        spuId: spuId,
+        saleAttrName: data.saleAttrName,
+      }
+
+      // 添加到销售属性列表时包含完整的属性结构（包括saleAttrValueList）
+      const newSaleAttr = {
+        ...newBaseAttr,
+        saleAttrValueList: [],
+      }
+
+      const saleAttrs = spuSaleAttrMap.get(spuId)
+      saleAttrs.push(newSaleAttr)
+      spuSaleAttrMap.set(spuId, saleAttrs)
+
+      // 模拟成功添加销售属性，返回创建的销售属性对象（严格符合BaseSaleAttr类型）
+      return {
+        code: 200,
+        data: newBaseAttr,
+        message: 'success',
+      }
+    },
+  },
+  {
+    url: '/api/product/spu/sale-attr/base-list:spuId',
     method: 'get',
-    response: (request: any): SpuBaseSaleAttrResponse => {
+    response: (request: any): any => {
       // 从URL中提取spuId
-      const spuIdMatch = request.url.match(/base-sale-attr-list(\d+)/)
+      const spuIdMatch = request.url.match(/base-list(\d+)/)
       if (!spuIdMatch) {
         return {
           code: 400,
@@ -297,11 +361,11 @@ const mock: MockMethod[] = [
     },
   },
   {
-    url: '/api/product/spu/sale-attr-list:spuId',
+    url: '/api/product/spu/sale-attr/list:spuId',
     method: 'get',
-    response: (request: any): SpuSaleAttrResponse => {
+    response: (request: any): any => {
       // 从URL中提取spuId
-      const spuIdMatch = request.url.match(/sale-attr-list(\d+)/)
+      const spuIdMatch = request.url.match(/list(\d+)/)
       if (!spuIdMatch) {
         return {
           code: 400,
@@ -331,9 +395,9 @@ const mock: MockMethod[] = [
     },
   },
   {
-    url: '/api/product/spu/spu-list',
+    url: '/api/product/spu/list',
     method: 'get',
-    response: (request: any): SpuListResponse => {
+    response: (request: any): any => {
       // 获取查询参数
       const query = request.query || {}
       const category3Id = query.category3Id ? Number(query.category3Id) : null
@@ -376,6 +440,75 @@ const mock: MockMethod[] = [
           pageSize: pageSize, // 每页记录数
           pages: Math.ceil(total / pageSize), // 总页数
         },
+        message: 'success',
+      }
+    },
+  },
+  {
+    url: '/api/product/spu/sale-attr/delete',
+    method: 'delete',
+    response: (request: any): any => {
+      // 获取请求体数据
+      const data = request.body || {}
+      // 验证必要参数
+      if (
+        data.spuId === undefined ||
+        data.spuId === null ||
+        data.saleAttrId === undefined ||
+        data.saleAttrId === null
+      ) {
+        return {
+          code: 400,
+          data: null,
+          message: '参数错误：缺少必要的参数',
+        }
+      }
+
+      // 验证spuId是否有效
+      const spuId = Number(data.spuId)
+      const isValidSpuId = spuList.some((spu: any) => spu.id === spuId)
+      if (!isValidSpuId) {
+        return {
+          code: 404,
+          data: null,
+          message: `SPU ID为${spuId}不存在`,
+        }
+      }
+
+      // 验证该SPU是否有销售属性列表
+      if (!spuSaleAttrMap.has(spuId)) {
+        return {
+          code: 404,
+          data: null,
+          message: `SPU ID为${spuId}没有销售属性`,
+        }
+      }
+
+      // 查找并删除指定的销售属性
+      // 确保saleAttrId转换为Number类型，避免类型不匹配问题
+      const saleAttrId = Number(data.saleAttrId)
+      const saleAttrs = spuSaleAttrMap.get(spuId)
+
+      // 优化查找逻辑，确保能正确找到用户添加的属性
+      // 严格使用Number类型进行比较，避免类型转换导致的匹配问题
+      const attrIndex = saleAttrs.findIndex((attr: any) => Number(attr.id) === saleAttrId)
+
+      if (attrIndex === -1) {
+        return {
+          code: 404,
+          data: null,
+          message: `销售属性ID为${saleAttrId}不存在`,
+        }
+      }
+
+      // 删除销售属性
+      saleAttrs.splice(attrIndex, 1)
+      spuSaleAttrMap.set(spuId, saleAttrs)
+
+      // 返回成功响应
+      return {
+        code: 200,
+        data: null,
         message: 'success',
       }
     },

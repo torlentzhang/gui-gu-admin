@@ -5,7 +5,12 @@ import { ref, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入api
 import { reqGetAllTradmarkList } from '@/api/product/tradmark'
-import { reqSpuSaleAttr, reqSpuBaseSaleAttr } from '@/api/product/spu'
+import {
+  reqSpuSaleAttr,
+  reqSpuBaseSaleAttr,
+  reqAddSpuSaleAttr,
+  reqDeleteSpuSaleAttr,
+} from '@/api/product/spu'
 // 引入类型
 import type { SpuImage, SpuPoster, SpuSaleAttr, BaseSaleAttr } from '@/types/product/spu'
 import type { Trademark } from '@/types/product/tradmark'
@@ -14,20 +19,20 @@ import type { UploadImgResponse } from '@/types/file'
 
 const spuStore = useSpuStore() // 引入spu仓库
 const categoryStore = useCategoryStore() // 引入分类仓库
+const allTradmarkList = ref([] as Trademark[]) // 所有品牌列表
 const baseSaleAttrList = ref([] as BaseSaleAttr[]) // 商品SPU全部基础销售属性列表
 // 定义spu表单参数的响应式对象
 const spuFormParams = ref({
+  id: '',
   category3Id: categoryStore.category3Id, // 分类三级ID
-  allTradmarkList: [] as Trademark[], // 所有品牌列表
-  tmId: 0, // 商品SPU品牌ID
   spuName: '', // 商品SPU名称
   description: '', // 商品SPU描述
   spuImageList: [] as SpuImage[], // 商品SPU图片列表
   spuPosterList: [] as SpuPoster[], // 商品SPU海报列表
   SaleAttrList: [] as SpuSaleAttr[], // 商品SPU已有销售属性列表
 })
-let saleAttrId = ref('') // 商品SPU销售属性ID
-let saleAttrName = ref('') // 商品SPU销售属性名称
+let spuBrandId = ref('') // 商品SPUID
+let saleAttrIdAndValueName = ref('') // 商品SPU销售属性ID和名称
 let dialogVisible = ref(false) // 定义对话框是否可见的响应式对象
 let dialogImageUrl = ref('') // 定义对话框中显示的图片URL的响应式对象
 // 计算属性，将spuImageList转换为el-upload组件需要的文件列表格式
@@ -50,7 +55,7 @@ const initSpuForm = async () => {
   }
   const res1 = await reqGetAllTradmarkList()
   if (res1.code === 200) {
-    spuFormParams.value.allTradmarkList = res1.data.records // 所有品牌列表
+    allTradmarkList.value = res1.data.records // 所有品牌列表
   }
   const res2 = await reqSpuSaleAttr(spuStore.spuData.id)
   if (res2.code === 200) {
@@ -90,11 +95,35 @@ const handleUploadSuccess = (res: UploadImgResponse) => {
     })
   }
 }
-// 删除属性的回调函数
-const handleDeleteAttr = (id: number) => {
-  spuFormParams.value.SaleAttrList = spuFormParams.value.SaleAttrList.filter(
-    (item) => item.id !== id,
-  )
+// 删除销售属性的回调函数
+const handleDeleteAttr = async (id: number) => {
+  const res = await reqDeleteSpuSaleAttr({
+    spuId: spuStore.spuData.id,
+    saleAttrId: id,
+  })
+  if (res.code === 200) {
+    spuFormParams.value.SaleAttrList = spuFormParams.value.SaleAttrList.filter(
+      (item) => item.id !== id,
+    )
+  }
+}
+// 添加销售属性的回调函数
+const handleAddAttrValue = async () => {
+  const attrArray = saleAttrIdAndValueName.value.split(':')
+  const params: BaseSaleAttr = {
+    id: attrArray[0] || '',
+    spuId: spuStore.spuData.id,
+    saleAttrName: attrArray[1] || '',
+  }
+  const res = await reqAddSpuSaleAttr(params)
+  if (res.code === 200) {
+    spuFormParams.value.SaleAttrList.push({
+      id: res.data.id,
+      spuId: spuFormParams.value?.id,
+      saleAttrName: res.data.saleAttrName,
+      saleAttrValueList: [],
+    })
+  }
 }
 // 点击提交的回调函数
 const handleSubmit = () => {
@@ -115,9 +144,9 @@ defineOptions({ name: 'YunSpuForm' })
       <el-input v-model="spuFormParams.spuName"></el-input>
     </el-form-item>
     <el-form-item label="SPU品牌">
-      <el-select style="width: 240px" v-model="spuFormParams.tmId">
+      <el-select style="width: 240px" v-model="spuBrandId">
         <el-option
-          v-for="item in spuFormParams.allTradmarkList"
+          v-for="item in allTradmarkList"
           :key="item.id"
           :label="item.name"
           :value="item.id"
@@ -147,16 +176,21 @@ defineOptions({ name: 'YunSpuForm' })
       </el-dialog>
     </el-form-item>
     <el-form-item label="SPU销售属性">
-      <el-select style="width: 240px" v-model="saleAttrId">
+      <el-select style="width: 240px" v-model="saleAttrIdAndValueName">
         <el-option
           v-for="item in saleAttrOptions"
           :key="item.id"
           :label="item.saleAttrName"
-          :value="item.id!"
+          :value="`${item.id}:${item.saleAttrName}`"
         ></el-option>
       </el-select>
-      <el-button type="primary" style="margin-left: 10px" :disabled="!saleAttrId">
-        添加属性值
+      <el-button
+        type="primary"
+        style="margin-left: 10px"
+        :disabled="!saleAttrIdAndValueName"
+        @click="handleAddAttrValue"
+      >
+        添加属性
       </el-button>
       <el-table border style="margin: 10px 0" :data="spuFormParams.SaleAttrList">
         <el-table-column label="序号" type="index" width="100px" align="center"></el-table-column>
