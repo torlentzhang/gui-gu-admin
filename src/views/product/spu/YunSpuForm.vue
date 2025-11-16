@@ -10,6 +10,7 @@ import { reqSpuSaleAttr, reqSpuBaseSaleAttr } from '@/api/product/spu'
 import type { SpuImage, SpuPoster, SpuSaleAttr, BaseSaleAttr } from '@/types/product/spu'
 import type { Trademark } from '@/types/product/tradmark'
 import type { UploadFile, UploadRawFile } from 'element-plus'
+import type { UploadImgResponse } from '@/types/file'
 
 const spuStore = useSpuStore() // 引入spu仓库
 const categoryStore = useCategoryStore() // 引入分类仓库
@@ -22,22 +23,26 @@ const spuFormParams = ref({
   description: '', // 商品SPU描述
   spuImageList: [] as SpuImage[], // 商品SPU图片列表
   spuPosterList: [] as SpuPoster[], // 商品SPU海报列表
-  baseSaleAttrList: [] as BaseSaleAttr[], // 商品SPU基础销售属性列表
-  SaleAttrList: [] as SpuSaleAttr[], // 商品SPU销售属性列表
+  baseSaleAttrList: [] as BaseSaleAttr[], // 商品SPU全部基础销售属性列表
+  SaleAttrList: [] as SpuSaleAttr[], // 商品SPU已有销售属性列表
   saleAttrId: 0, // 商品SPU销售属性ID
 })
 let dialogVisible = ref(false) // 定义对话框是否可见的响应式对象
 let dialogImageUrl = ref('') // 定义对话框中显示的图片URL的响应式对象
 // 计算属性，将spuImageList转换为el-upload组件需要的文件列表格式
-const spuImageFileList = computed(() =>
-  spuFormParams.value.spuImageList.map((item) => {
-    return {
-      name: item.imageName,
-      url: item.imageUrl,
-    }
-  }),
-)
-
+const spuImageFileList = computed(() => {
+  const spuImageList = spuFormParams.value.spuImageList || []
+  return spuImageList.map((item) => ({
+    name: item.imageName,
+    url: item.imageUrl,
+  }))
+})
+// 计算属性：计算出属性下拉框的选项列表（过滤掉已有的属性）
+const saleAttrOptions = computed(() => {
+  const baseSaleAttrList = spuFormParams.value.baseSaleAttrList || []
+  const saleAttrList = spuFormParams.value.SaleAttrList || []
+  return baseSaleAttrList.filter((item) => !saleAttrList.some((attr) => attr.id === item.id))
+})
 // 初始化表单数据的函数
 const initSpuForm = async () => {
   if (spuStore.spuData) {
@@ -62,7 +67,7 @@ const handlePictureCardPreview = (file: UploadFile) => {
   dialogVisible.value = true
   dialogImageUrl.value = file.url!
 }
-// 上传前的回调函数
+// 上传图片前的回调函数
 const handleBeforeUpload = (file: UploadRawFile) => {
   //限制文件必须是图片格式并且不大于4MB
   if (!file.type.includes('image/')) {
@@ -75,7 +80,22 @@ const handleBeforeUpload = (file: UploadRawFile) => {
   }
   return true
 }
-
+// 上传图片成功后的回调函数(将上传成功的图片返回的结果添加到图片列表中)
+const handleUploadSuccess = (res: UploadImgResponse) => {
+  if (res.code === 200) {
+    spuFormParams.value.spuImageList.push({
+      imageName: res.data.message,
+      imageUrl: res.data.imgUrl,
+      spuId: spuStore.spuData.id,
+    })
+  }
+}
+// 删除属性的回调函数
+const handleDeleteAttr = (id: number) => {
+  spuFormParams.value.SaleAttrList = spuFormParams.value.SaleAttrList.filter(
+    (item) => item.id !== id,
+  )
+}
 // 点击提交的回调函数
 const handleSubmit = () => {
   spuStore.formMode = ''
@@ -96,19 +116,29 @@ defineOptions({ name: 'YunSpuForm' })
     </el-form-item>
     <el-form-item label="SPU品牌">
       <el-select style="width: 240px" v-model="spuFormParams.tmId">
-        <el-option v-for="item in spuFormParams.allTradmarkList" :key="item.id" :label="item.name" :value="item.id"></el-option>
+        <el-option
+          v-for="item in spuFormParams.allTradmarkList"
+          :key="item.id"
+          :label="item.name"
+          :value="item.id"
+        ></el-option>
       </el-select>
     </el-form-item>
     <el-form-item label="SPU描述">
-      <el-input type="textarea" placeholder="请输入SPU描述" v-model="spuFormParams.description"></el-input>
+      <el-input
+        type="textarea"
+        placeholder="请输入SPU描述"
+        v-model="spuFormParams.description"
+      ></el-input>
     </el-form-item>
     <el-form-item label="SPU图片">
       <el-upload
         v-model:file-list="spuImageFileList"
-        action="/api/file/upload/logo"
+        action="/api/file/upload/image"
         list-type="picture-card"
         :on-preview="handlePictureCardPreview"
         :before-upload="handleBeforeUpload"
+        :on-success="handleUploadSuccess"
       >
         <el-icon><Plus /></el-icon>
       </el-upload>
@@ -118,7 +148,12 @@ defineOptions({ name: 'YunSpuForm' })
     </el-form-item>
     <el-form-item label="SPU销售属性">
       <el-select style="width: 240px" v-model="spuFormParams.saleAttrId">
-        <el-option v-for="item in spuFormParams.baseSaleAttrList" :key="item.id" :label="item.saleAttrName" :value="item.id!"></el-option>
+        <el-option
+          v-for="item in saleAttrOptions"
+          :key="item.id"
+          :label="item.saleAttrName"
+          :value="item.id!"
+        ></el-option>
       </el-select>
       <el-button type="primary" style="margin-left: 10px">添加属性值</el-button>
       <el-table border style="margin: 10px 0" :data="spuFormParams.SaleAttrList">
@@ -126,12 +161,16 @@ defineOptions({ name: 'YunSpuForm' })
         <el-table-column label="属性名" prop="saleAttrName" align="center"></el-table-column>
         <el-table-column label="属性值" prop="attrValueList" align="center">
           <template #default="scope">
-            <el-tag v-for="item in scope.row.saleAttrValueList" :key="item.id">{{ item.saleAttrValueName }}</el-tag>
+            <el-tag v-for="item in scope.row.saleAttrValueList" :key="item.id">
+              {{ item.saleAttrValueName }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center">
-          <template #default>
-            <el-button type="danger" size="small">删除</el-button>
+          <template #default="scope">
+            <el-button type="danger" size="small" @click="handleDeleteAttr(scope.row.id)">
+              删除
+            </el-button>
           </template>
         </el-table-column>
       </el-table>

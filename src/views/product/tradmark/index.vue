@@ -3,11 +3,22 @@ import { ref, reactive, useTemplateRef } from 'vue'
 import { onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入品牌相关API
-import { reqGetTradmarkListByPage, reqAddTradmark, reqUpdateTradmark, reqDeleteTradmark } from '@/api/product/tradmark'
+import {
+  reqGetTradmarkListByPage,
+  reqAddTradmark,
+  reqUpdateTradmark,
+  reqDeleteTradmark,
+} from '@/api/product/tradmark'
 // 类型引入
-import type { Trademark, AddTrademarkRequest, UpdateTrademarkRequest, AddTrademarkResponse, UpdateTrademarkResponse } from '@/types/product/tradmark'
+import type {
+  Trademark,
+  AddTrademarkRequest,
+  UpdateTrademarkRequest,
+  AddTrademarkResponse,
+  UpdateTrademarkResponse,
+} from '@/types/product/tradmark'
 import type { UploadRawFile, FormRules, FormItemRule, ElForm } from 'element-plus'
-import type { UploadLogoImgResponse } from '@/types/file'
+import type { UploadImgResponse } from '@/types/file'
 
 // 分页相关状态
 const pagination = reactive({
@@ -99,7 +110,10 @@ const confirm = async () => {
       }
     } else if (operation === 'edit') {
       // 更新的数据
-      const updateData: UpdateTrademarkRequest = { ...dialogFormData.value, id: dialogState.currentBrandId }
+      const updateData: UpdateTrademarkRequest = {
+        ...dialogFormData.value,
+        id: dialogState.currentBrandId,
+      }
       result = await reqUpdateTradmark(updateData)
       if (result.code === 200) {
         dialogState.isVisible = false // 操作成功后关闭对话框
@@ -128,9 +142,9 @@ const beforeLogoUpload = (rawFile: UploadRawFile) => {
 }
 
 // logo上传成功后的钩子
-const logoUploadSuccess = (res: UploadLogoImgResponse) => {
+const logoUploadSuccess = (res: UploadImgResponse) => {
   if (res.code === 200) {
-    dialogFormData.value.logoUrl = res.data.logoUrl
+    dialogFormData.value.logoUrl = res.data.imgUrl
     formRef.value?.clearValidate('logoUrl')
   } else {
     ElMessage.error(res.message || '上传品牌logo失败')
@@ -191,9 +205,17 @@ defineOptions({ name: 'YunTrademark' })
         </el-table-column>
         <el-table-column prop="operation" label="操作" width="200px" align="center">
           <template #default="{ row }">
-            <el-button type="primary" size="small" icon="Edit" @click="handleEdit(row)">编辑</el-button>
+            <el-button type="primary" size="small" icon="Edit" @click="handleEdit(row)">
+              编辑
+            </el-button>
             <!-- 删除品牌确认弹窗 -->
-            <el-popconfirm placement="bottom" :width="200" icon="Delete" :title="`确定删除品牌${row.name}吗？`" @confirm="handleDelete(row.id)">
+            <el-popconfirm
+              placement="bottom"
+              :width="200"
+              icon="Delete"
+              :title="`确定删除品牌${row.name}吗？`"
+              @confirm="handleDelete(row.id)"
+            >
               <template #reference>
                 <el-button icon="Delete" type="danger" size="small">删除</el-button>
               </template>
@@ -218,7 +240,10 @@ defineOptions({ name: 'YunTrademark' })
       <!-- 分页器结束 -->
     </el-card>
     <!-- 品牌编辑对话框 -->
-    <el-dialog v-model="dialogState.isVisible" :title="dialogState.mode === 'add' ? '添加品牌' : '编辑品牌'">
+    <el-dialog
+      v-model="dialogState.isVisible"
+      :title="dialogState.mode === 'add' ? '添加品牌' : '编辑品牌'"
+    >
       <el-form style="width: 90%" :model="dialogFormData" :rules="validateRules" ref="formRef">
         <el-form-item label="品牌名称:" label-width="100px" prop="name">
           <el-input v-model="dialogFormData.name" placeholder="请输入品牌名称" />
@@ -226,7 +251,7 @@ defineOptions({ name: 'YunTrademark' })
         <el-form-item label="品牌LOGO:" label-width="100px" prop="logoUrl">
           <el-upload
             class="avatar-uploader"
-            action="/api/file/upload/logo"
+            action="/api/file/upload/image"
             :show-file-list="false"
             :before-upload="beforeLogoUpload"
             :on-success="logoUploadSuccess"

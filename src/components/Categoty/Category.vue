@@ -34,18 +34,41 @@ defineOptions({ name: 'YunCategory' })
   <el-card>
     <el-form :inline="true" :disabled="isDisabled">
       <el-form-item label="一级分类:">
-        <el-select style="width: 200px" v-model.number="categoryStore.category1Id" @change="handleCategory1Change">
-          <el-option v-for="category in categoryStore.category1List" :key="category.id" :label="category.name" :value="category.id"></el-option>
+        <el-select
+          style="width: 200px"
+          v-model.number="categoryStore.category1Id"
+          @change="handleCategory1Change"
+        >
+          <el-option
+            v-for="category in categoryStore.category1List"
+            :key="category.id"
+            :label="category.name"
+            :value="category.id"
+          ></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="二级分类:">
-        <el-select style="width: 200px" v-model.number="categoryStore.category2Id" @change="handleCategory2Change">
-          <el-option v-for="category in categoryStore.category2List" :key="category.id" :label="category.name" :value="category.id"></el-option>
+        <el-select
+          style="width: 200px"
+          v-model.number="categoryStore.category2Id"
+          @change="handleCategory2Change"
+        >
+          <el-option
+            v-for="category in categoryStore.category2List"
+            :key="category.id"
+            :label="category.name"
+            :value="category.id"
+          ></el-option>
         </el-select>
       </el-form-item>
       <el-form-item label="三级分类:">
         <el-select style="width: 200px" v-model.number="categoryStore.category3Id">
-          <el-option v-for="category in categoryStore.category3List" :key="category.id" :label="category.name" :value="category.id"></el-option>
+          <el-option
+            v-for="category in categoryStore.category3List"
+            :key="category.id"
+            :label="category.name"
+            :value="category.id"
+          ></el-option>
         </el-select>
       </el-form-item>
     </el-form>

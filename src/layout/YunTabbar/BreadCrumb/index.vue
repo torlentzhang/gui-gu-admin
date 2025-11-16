@@ -17,7 +17,12 @@ defineOptions({ name: 'BreadCrumb' })
   </el-icon>
   <!-- 面包屑 -->
   <el-breadcrumb separator-icon="ArrowRight">
-    <el-breadcrumb-item v-for="(item, index) in $route.matched" :key="index" v-show="item.meta.title" :to="item.path">
+    <el-breadcrumb-item
+      v-for="(item, index) in $route.matched"
+      :key="index"
+      v-show="item.meta.title"
+      :to="item.path"
+    >
       <span>{{ item.meta.title }}</span>
     </el-breadcrumb-item>
   </el-breadcrumb>

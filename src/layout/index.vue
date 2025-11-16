@@ -25,7 +25,13 @@ defineOptions({ name: 'YunLayout' })
       <!-- 滚动条 -->
       <el-scrollbar class="left-menu-scrollbar">
         <!-- 菜单展示 -->
-        <el-menu :collapse="settingStore.isFold ? true : false" background-color="#212f3d" text-color="white" router :default-active="$route.path">
+        <el-menu
+          :collapse="settingStore.isFold ? true : false"
+          background-color="#212f3d"
+          text-color="white"
+          router
+          :default-active="$route.path"
+        >
           <YunMenu :routesArray="routes"></YunMenu>
         </el-menu>
       </el-scrollbar>

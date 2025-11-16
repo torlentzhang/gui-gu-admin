@@ -1,5 +1,14 @@
 <script lang="ts" setup>
-import { shallowRef, watchEffect, onMounted, watch, ref, useTemplateRef, nextTick, onBeforeUnmount } from 'vue'
+import {
+  shallowRef,
+  watchEffect,
+  onMounted,
+  watch,
+  ref,
+  useTemplateRef,
+  nextTick,
+  onBeforeUnmount,
+} from 'vue'
 // 引入仓库
 import { useSpuStore } from '@/store/modules/spu'
 import { useCategoryStore } from '@/store/modules/category'
@@ -90,7 +99,14 @@ defineOptions({ name: 'YunSPU' })
     <!-- SPU卡片 -->
     <el-card style="margin: 10px 0">
       <template #header>
-        <el-button :disabled="!categoryStore.category3Id" type="primary" icon="Plus" @click="handleAddSpu">添加SPU</el-button>
+        <el-button
+          :disabled="!categoryStore.category3Id"
+          type="primary"
+          icon="Plus"
+          @click="handleAddSpu"
+        >
+          添加SPU
+        </el-button>
       </template>
       <el-table border :data="spuStore.spuList" v-show="!spuStore.formMode">
         <el-table-column width="100px" prop="spuName" label="序号" type="index" align="center" />
@@ -111,7 +127,11 @@ defineOptions({ name: 'YunSPU' })
         </keep-alive>
       </div>
       <template #footer>
-        <YunPagination v-model:current-page="pageParams.pageNum" v-model:page-size="pageParams.pageSize" :total="spuStore.total" />
+        <YunPagination
+          v-model:current-page="pageParams.pageNum"
+          v-model:page-size="pageParams.pageSize"
+          :total="spuStore.total"
+        />
       </template>
     </el-card>
   </div>

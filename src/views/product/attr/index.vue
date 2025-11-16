@@ -3,7 +3,12 @@ import { useCategoryStore } from '@/store/modules/category'
 import { watch, ref, onBeforeUnmount } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入API接口
-import { reqAttrList, reqAddOrUpdateAttr, reqDeleteAttr, reqDeleteAttrValue } from '@/api/product/attr'
+import {
+  reqAttrList,
+  reqAddOrUpdateAttr,
+  reqDeleteAttr,
+  reqDeleteAttrValue,
+} from '@/api/product/attr'
 // 引入类型定义
 import type { AttrData, AttrValue, GetAttrValueListRequest } from '@/types/product/attr'
 
@@ -142,19 +147,32 @@ defineOptions({ name: 'YunAttr' })
     <el-card style="margin: 10px 0">
       <!-- 平台属性展示卡片 -->
       <div v-show="!addAttrCardTag">
-        <el-button type="primary" :disabled="!categoryStore.category3Id" @click="addAttr">添加平台属性</el-button>
+        <el-button type="primary" :disabled="!categoryStore.category3Id" @click="addAttr">
+          添加平台属性
+        </el-button>
         <el-table border style="margin: 10px 0" :data="attrList">
           <el-table-column label="序号" type="index" align="center" width="80px"></el-table-column>
-          <el-table-column label="属性名称" align="center" width="200px" prop="attrName"></el-table-column>
+          <el-table-column
+            label="属性名称"
+            align="center"
+            width="200px"
+            prop="attrName"
+          ></el-table-column>
           <el-table-column label="属性值" align="center">
             <template #default="{ row }">
-              <el-tag v-for="item in row.attrValueList" :key="item.id" style="margin: 0 5px">{{ item.valueName }}</el-tag>
+              <el-tag v-for="item in row.attrValueList" :key="item.id" style="margin: 0 5px">
+                {{ item.valueName }}
+              </el-tag>
             </template>
           </el-table-column>
           <el-table-column label="操作" align="center" width="200px">
             <template #default="{ row }">
-              <el-button type="primary" size="small" icon="Edit" @click="editAttr(row)">编辑</el-button>
-              <el-button type="danger" size="small" icon="Delete" @click="deleteAttr(row.id)">删除</el-button>
+              <el-button type="primary" size="small" icon="Edit" @click="editAttr(row)">
+                编辑
+              </el-button>
+              <el-button type="danger" size="small" icon="Delete" @click="deleteAttr(row.id)">
+                删除
+              </el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -166,13 +184,20 @@ defineOptions({ name: 'YunAttr' })
             <el-input v-model="attrParams.attrName" placeholder="请输入属性名称"></el-input>
           </el-form-item>
         </el-form>
-        <el-button type="primary" :disabled="!attrParams.attrName" @click="addAttrValue">添加属性值</el-button>
+        <el-button type="primary" :disabled="!attrParams.attrName" @click="addAttrValue">
+          添加属性值
+        </el-button>
         <el-table border style="margin: 10px 0" :data="attrParams.attrValueList">
           <el-table-column label="序号" type="index" align="center" width="100px"></el-table-column>
           <el-table-column label="属性值" align="center">
             <template #default="{ row, $index }">
               <div v-if="row.isEdit">
-                <el-input v-focus @blur="handleBlur(row, $index)" v-model="row.valueName" placeholder="请输入属性值"></el-input>
+                <el-input
+                  v-focus
+                  @blur="handleBlur(row, $index)"
+                  v-model="row.valueName"
+                  placeholder="请输入属性值"
+                ></el-input>
               </div>
               <div v-else>
                 <p>{{ row.valueName }}</p>
@@ -181,12 +206,22 @@ defineOptions({ name: 'YunAttr' })
           </el-table-column>
           <el-table-column label="操作" align="center">
             <template #default="{ row }">
-              <el-button type="primary" size="small" icon="Edit" @click="row.isEdit = true">编辑</el-button>
-              <el-button type="danger" size="small" icon="Delete" @click="deleteAttrValue(row.id)">删除</el-button>
+              <el-button type="primary" size="small" icon="Edit" @click="row.isEdit = true">
+                编辑
+              </el-button>
+              <el-button type="danger" size="small" icon="Delete" @click="deleteAttrValue(row.id)">
+                删除
+              </el-button>
             </template>
           </el-table-column>
         </el-table>
-        <el-button type="primary" @click="saveAttr" :disabled="!attrParams.attrName || attrParams.attrValueList.length === 0">保存</el-button>
+        <el-button
+          type="primary"
+          @click="saveAttr"
+          :disabled="!attrParams.attrName || attrParams.attrValueList.length === 0"
+        >
+          保存
+        </el-button>
         <el-button type="danger" @click="cancelAddAttr">取消</el-button>
       </div>
     </el-card>

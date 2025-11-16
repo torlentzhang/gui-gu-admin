@@ -45,7 +45,9 @@ export const reqCategory1List = () => {
  * @returns 返回二级分类数据
  */
 export const reqCategory2List = (category1Id: number) => {
-  return request.get<GetCategory2ListRequest, GetCategory2ListResponse>(API.CATEGORY2_LIST_URL + category1Id)
+  return request.get<GetCategory2ListRequest, GetCategory2ListResponse>(
+    API.CATEGORY2_LIST_URL + category1Id,
+  )
 }
 
 /**
@@ -54,7 +56,9 @@ export const reqCategory2List = (category1Id: number) => {
  * @returns 返回三级分类数据
  */
 export const reqCategory3List = (category2Id: number) => {
-  return request.get<GetCategory3ListRequest, GetCategory3ListResponse>(API.CATEGORY3_LIST_URL + category2Id)
+  return request.get<GetCategory3ListRequest, GetCategory3ListResponse>(
+    API.CATEGORY3_LIST_URL + category2Id,
+  )
 }
 
 /**

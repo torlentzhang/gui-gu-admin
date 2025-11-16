@@ -61,7 +61,10 @@ export const reqAddTradmark = (data: AddTrademarkRequest) => {
  * @returns 返回修改品牌的响应数据
  */
 export const reqUpdateTradmark = (data: UpdateTrademarkRequest) => {
-  return request.post<UpdateTrademarkRequest, UpdateTrademarkResponse>(API.UPDATE_TRADMARK_URL, data)
+  return request.post<UpdateTrademarkRequest, UpdateTrademarkResponse>(
+    API.UPDATE_TRADMARK_URL,
+    data,
+  )
 }
 
 /**

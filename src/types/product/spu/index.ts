@@ -3,7 +3,7 @@ import type { RestfulRes, queryByPageRes, queryByPageReq } from '@/types/restful
 export type FormMode = 'spu' | 'sku' | ''
 // 商品SPU图片
 export interface SpuImage {
-  id: number
+  id?: number
   imageUrl: string
   imageName: string
   spuId: number
@@ -27,12 +27,11 @@ export interface SpuData {
 // 商品SPU基础销售属性
 export interface BaseSaleAttr {
   id?: number
+  spuId: number //对应SpuData.id
   saleAttrName: string
 }
 // 商品SPU销售属性
 export interface SpuSaleAttr extends BaseSaleAttr {
-  id?: number
-  spuId: number
   saleAttrValueList: SpuSaleAttrValue[]
 }
 // 商品SPU销售属性值

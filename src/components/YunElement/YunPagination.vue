@@ -17,7 +17,13 @@ defineOptions({ name: 'YunPagination' })
 </script>
 
 <template>
-  <ElPagination v-bind="{ ...props, ...$attrs }" ref="paginationRef" :layout="layout" :background="background" :page-sizes="pageSizes">
+  <ElPagination
+    v-bind="{ ...props, ...$attrs }"
+    ref="paginationRef"
+    :layout="layout"
+    :background="background"
+    :page-sizes="pageSizes"
+  >
     <template v-for="(_, slotName) in $slots" #[slotName]></template>
   </ElPagination>
 </template>

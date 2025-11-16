@@ -14,8 +14,16 @@ const categoryAttrMap: Record<
   10101: [
     // 智能手机
     { attrId: 1001, attrName: '品牌', attrValues: ['苹果', '华为', '小米', 'OPPO', 'vivo'] },
-    { attrId: 1002, attrName: '型号', attrValues: ['iPhone 15', 'Mate 60', '小米14', 'Reno 12', 'X100 Pro'] },
-    { attrId: 1003, attrName: '颜色', attrValues: ['暗夜紫', '曜金黑', '星耀白', '碧海青', '樱花粉'] },
+    {
+      attrId: 1002,
+      attrName: '型号',
+      attrValues: ['iPhone 15', 'Mate 60', '小米14', 'Reno 12', 'X100 Pro'],
+    },
+    {
+      attrId: 1003,
+      attrName: '颜色',
+      attrValues: ['暗夜紫', '曜金黑', '星耀白', '碧海青', '樱花粉'],
+    },
     { attrId: 1004, attrName: '存储容量', attrValues: ['128GB', '256GB', '512GB', '1TB'] },
   ],
   10201: [
@@ -99,7 +107,14 @@ const mock: MockMethod[] = [
     method: 'get',
     response: (request: any): any => {
       const { category1Id, category2Id, category3Id } = request.query || {}
-      if (!category1Id || !category2Id || !category3Id || isNaN(Number(category1Id)) || isNaN(Number(category2Id)) || isNaN(Number(category3Id))) {
+      if (
+        !category1Id ||
+        !category2Id ||
+        !category3Id ||
+        isNaN(Number(category1Id)) ||
+        isNaN(Number(category2Id)) ||
+        isNaN(Number(category3Id))
+      ) {
         return {
           code: 400,
           data: null,
@@ -177,7 +192,9 @@ const mock: MockMethod[] = [
         categoryAttrMap[categoryId] = []
       }
 
-      const existingAttrIndex = categoryAttrMap[categoryId].findIndex((attr) => attr.attrName === attrName || attr.attrId === generatedAttrId)
+      const existingAttrIndex = categoryAttrMap[categoryId].findIndex(
+        (attr) => attr.attrName === attrName || attr.attrId === generatedAttrId,
+      )
 
       if (existingAttrIndex >= 0) {
         const existingAttr = categoryAttrMap[categoryId][existingAttrIndex]
@@ -220,17 +237,21 @@ const mock: MockMethod[] = [
         })
       }
 
-      const generatedAttrValues = attrValueList.map((value: { valueName: string; id?: number }, index: number) => ({
-        id: value.id || generatedAttrId * 100 + index + 1,
-        valueName: value.valueName,
-        attrId: generatedAttrId,
-        category3Id: categoryId,
-      }))
+      const generatedAttrValues = attrValueList.map(
+        (value: { valueName: string; id?: number }, index: number) => ({
+          id: value.id || generatedAttrId * 100 + index + 1,
+          valueName: value.valueName,
+          attrId: generatedAttrId,
+          category3Id: categoryId,
+        }),
+      )
 
       return {
         code: 200,
         data: generatedAttrValues,
-        message: id ? `修改三级分类ID为${categoryId}的属性成功` : `新增三级分类ID为${categoryId}的属性成功`,
+        message: id
+          ? `修改三级分类ID为${categoryId}的属性成功`
+          : `新增三级分类ID为${categoryId}的属性成功`,
       }
     },
   },

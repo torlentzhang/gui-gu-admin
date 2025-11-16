@@ -1,11 +1,11 @@
 import type { RestfulRes } from '../restfulApi'
 // 图片上传请求参数
-export interface UploadLogoImgRequest {
+export interface UploadImgRequest {
   file: File
 }
 
 // 图片上传响应参数
-export type UploadLogoImgResponse = RestfulRes<{
+export type UploadImgResponse = RestfulRes<{
   message: string
-  logoUrl: string
+  imgUrl: string
 }>

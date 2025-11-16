@@ -1,12 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { MockMethod } from 'vite-plugin-mock'
+// 导入类型定义
+import type {
+  SpuData,
+  SpuImage,
+  SpuPoster,
+  SpuSaleAttr,
+  SpuSaleAttrValue,
+  SpuListResponse,
+  SpuSaleAttrResponse,
+  SpuBaseSaleAttrResponse,
+} from '@/types/product/spu'
 // 导入品牌列表
 import { createTrademarkList } from './tradmark'
 // 导入分类列表
 import { category3List } from './category'
 
-// 基础销售属性列表
-const baseSaleAttrs = [
+// 基础销售属性列表 - 符合BaseSaleAttr接口定义
+const baseSaleAttrs: Array<{ id: number; saleAttrName: string }> = [
   { id: 1, saleAttrName: '颜色' },
   { id: 2, saleAttrName: '尺寸' },
   { id: 3, saleAttrName: '内存' },
@@ -74,9 +85,9 @@ const generatePosterUrl = (id: number, index: number) => {
   return `https://picsum.photos/seed/spu${id}poster${index}/800/400`
 }
 
-// 生成SPU模拟数据
-function createSpuList() {
-  const spuList: any[] = []
+// 生成SPU模拟数据 - 符合SpuData接口定义
+function createSpuList(): SpuData[] {
+  const spuList: SpuData[] = []
   let id = 1
 
   // 首先为每个三级分类生成至少3个记录
@@ -88,17 +99,18 @@ function createSpuList() {
       const tmId = brand.id
       const spuName = brand.name // 直接使用品牌名称作为SPU名称
 
-      // 生成1-3张图片，确保符合SpuImage接口定义
+      // 生成1-3张图片，确保符合SpuImage接口定义（添加必填的imageName字段）
       const imageCount = Math.floor(Math.random() * 3) + 1
-      const spuImageList = Array.from({ length: imageCount }, (_, imgIndex) => ({
+      const spuImageList: SpuImage[] = Array.from({ length: imageCount }, (_, imgIndex) => ({
         id: id * 10 + imgIndex + 1, // 确保唯一ID
         imageUrl: generateImageUrl(id, imgIndex),
+        imageName: `${spuName}图片${imgIndex + 1}`, // 添加必填的imageName字段
         spuId: id,
       }))
 
       // 生成1-2张海报，确保符合SpuPoster接口定义
       const posterCount = Math.floor(Math.random() * 2) + 1
-      const spuPosterList = Array.from({ length: posterCount }, (_, posterIndex) => ({
+      const spuPosterList: SpuPoster[] = Array.from({ length: posterCount }, (_, posterIndex) => ({
         id: id * 100 + posterIndex + 1, // 确保唯一ID
         posterUrl: generatePosterUrl(id, posterIndex),
         spuId: id,
@@ -106,13 +118,13 @@ function createSpuList() {
 
       // 确保返回的数据完全符合SpuData接口定义
       spuList.push({
-        id: id, // 确保类型正确
-        category3Id: category3Id, // 确保类型正确
+        id: id,
+        category3Id: category3Id,
         description: generateDescription(spuName),
         spuName: spuName,
-        spuImageList: spuImageList, // 确保数组结构正确
-        spuPosterList: spuPosterList, // 确保数组结构正确
-        tmId: tmId, // 确保类型正确
+        spuImageList: spuImageList,
+        spuPosterList: spuPosterList,
+        tmId: tmId,
       })
 
       id++
@@ -129,17 +141,18 @@ function createSpuList() {
     const tmId = brand.id
     const spuName = brand.name // 直接使用品牌名称作为SPU名称
 
-    // 生成1-3张图片，确保符合SpuImage接口定义
+    // 生成1-3张图片，确保符合SpuImage接口定义（添加必填的imageName字段）
     const imageCount = Math.floor(Math.random() * 3) + 1
-    const spuImageList = Array.from({ length: imageCount }, (_, imgIndex) => ({
+    const spuImageList: SpuImage[] = Array.from({ length: imageCount }, (_, imgIndex) => ({
       id: id * 10 + imgIndex + 1, // 确保唯一ID
       imageUrl: generateImageUrl(id, imgIndex),
+      imageName: `${spuName}图片${imgIndex + 1}`, // 添加必填的imageName字段
       spuId: id,
     }))
 
     // 生成1-2张海报，确保符合SpuPoster接口定义
     const posterCount = Math.floor(Math.random() * 2) + 1
-    const spuPosterList = Array.from({ length: posterCount }, (_, posterIndex) => ({
+    const spuPosterList: SpuPoster[] = Array.from({ length: posterCount }, (_, posterIndex) => ({
       id: id * 100 + posterIndex + 1, // 确保唯一ID
       posterUrl: generatePosterUrl(id, posterIndex),
       spuId: id,
@@ -147,13 +160,13 @@ function createSpuList() {
 
     // 确保返回的数据完全符合SpuData接口定义
     spuList.push({
-      id: id, // 确保类型正确
-      category3Id: category3Id, // 确保类型正确
+      id: id,
+      category3Id: category3Id,
       description: generateDescription(spuName),
       spuName: spuName,
-      spuImageList: spuImageList, // 确保数组结构正确
-      spuPosterList: spuPosterList, // 确保数组结构正确
-      tmId: tmId, // 确保类型正确
+      spuImageList: spuImageList,
+      spuPosterList: spuPosterList,
+      tmId: tmId,
     })
 
     id++
@@ -162,8 +175,8 @@ function createSpuList() {
   return spuList
 }
 
-// 为指定SPU生成销售属性列表
-function createSpuSaleAttrs(spuId: number) {
+// 为指定SPU生成销售属性列表 - 符合SpuSaleAttr接口定义
+function createSpuSaleAttrs(spuId: number): SpuSaleAttr[] {
   // 为每个SPU随机选择3-6个基础销售属性
   const saleAttrCount = Math.floor(Math.random() * 4) + 3
   const selectedBaseAttrs = [...baseSaleAttrs]
@@ -172,43 +185,56 @@ function createSpuSaleAttrs(spuId: number) {
     .map((attr) => ({ ...attr, spuId }))
 
   // 为每个销售属性生成对应的销售属性值
-  const spuSaleAttrs = selectedBaseAttrs.map((baseAttr, index) => {
-    const saleAttrId = spuId * 100 + index + 1
-    let saleAttrValues = []
+  const spuSaleAttrs: SpuSaleAttr[] = selectedBaseAttrs.map((baseAttr) => {
+    // 使用baseAttr.id作为SpuSaleAttr的id，确保两者一致
+    const saleAttrId = baseAttr.id // 这里id一定存在，因为我们在baseSaleAttrs中明确定义了
+    let saleAttrValues: string[] = []
 
     // 根据不同的属性名称生成对应的属性值
     switch (baseAttr.saleAttrName) {
       case '颜色':
-        saleAttrValues = ['红色', '蓝色', '黑色', '白色', '金色'].sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 3) + 2)
+        saleAttrValues = ['红色', '蓝色', '黑色', '白色', '金色']
+          .sort(() => 0.5 - Math.random())
+          .slice(0, Math.floor(Math.random() * 3) + 2)
         break
       case '尺寸':
-        saleAttrValues = ['S', 'M', 'L', 'XL', 'XXL'].sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 3) + 2)
+        saleAttrValues = ['S', 'M', 'L', 'XL', 'XXL']
+          .sort(() => 0.5 - Math.random())
+          .slice(0, Math.floor(Math.random() * 3) + 2)
         break
       case '内存':
-        saleAttrValues = ['4GB', '6GB', '8GB', '12GB', '16GB'].sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 3) + 2)
+        saleAttrValues = ['4GB', '6GB', '8GB', '12GB', '16GB']
+          .sort(() => 0.5 - Math.random())
+          .slice(0, Math.floor(Math.random() * 3) + 2)
         break
       case '存储容量':
-        saleAttrValues = ['64GB', '128GB', '256GB', '512GB', '1TB'].sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 3) + 2)
+        saleAttrValues = ['64GB', '128GB', '256GB', '512GB', '1TB']
+          .sort(() => 0.5 - Math.random())
+          .slice(0, Math.floor(Math.random() * 3) + 2)
         break
       case '网络制式':
-        saleAttrValues = ['4G', '5G', '全网通'].sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 2) + 2)
+        saleAttrValues = ['4G', '5G', '全网通']
+          .sort(() => 0.5 - Math.random())
+          .slice(0, Math.floor(Math.random() * 2) + 2)
         break
       default:
         // 为其他属性生成通用的属性值
-        saleAttrValues = ['选项1', '选项2', '选项3', '选项4'].sort(() => 0.5 - Math.random()).slice(0, Math.floor(Math.random() * 2) + 2)
+        saleAttrValues = ['选项1', '选项2', '选项3', '选项4']
+          .sort(() => 0.5 - Math.random())
+          .slice(0, Math.floor(Math.random() * 2) + 2)
     }
 
-    // 生成销售属性值列表
-    const saleAttrValueList = saleAttrValues.map((value, valueIndex) => ({
-      id: saleAttrId * 10 + valueIndex + 1,
+    // 生成销售属性值列表 - 符合SpuSaleAttrValue接口定义
+    const saleAttrValueList: SpuSaleAttrValue[] = saleAttrValues.map((value, valueIndex) => ({
+      id: valueIndex + 1, // 简单的id生成，确保唯一
       spuId: spuId,
       saleAttrValueName: value,
-      baseSaleAttrId: baseAttr.id,
+      baseSaleAttrId: baseAttr.id!,
       isChecked: null,
     }))
 
     return {
-      id: saleAttrId,
+      id: saleAttrId!,
       spuId: spuId,
       saleAttrName: baseAttr.saleAttrName,
       saleAttrValueList: saleAttrValueList,
@@ -221,8 +247,8 @@ function createSpuSaleAttrs(spuId: number) {
 // 创建SPU列表
 const spuList = createSpuList()
 
-// 为每个SPU创建销售属性列表
-const spuSaleAttrMap = new Map<number, any[]>()
+// 为每个SPU创建销售属性列表 - 使用正确的类型定义
+const spuSaleAttrMap: Map<number, SpuSaleAttr[]> = new Map<number, SpuSaleAttr[]>()
 spuList.forEach((spu) => {
   spuSaleAttrMap.set(spu.id, createSpuSaleAttrs(spu.id))
 })
@@ -232,7 +258,7 @@ const mock: MockMethod[] = [
   {
     url: '/api/product/spu/base-sale-attr-list:spuId',
     method: 'get',
-    response: (request: any): any => {
+    response: (request: any): SpuBaseSaleAttrResponse => {
       // 从URL中提取spuId
       const spuIdMatch = request.url.match(/base-sale-attr-list(\d+)/)
       if (!spuIdMatch) {
@@ -255,10 +281,17 @@ const mock: MockMethod[] = [
         }
       }
 
-      // 返回所有的基础销售属性
+      // 返回所有的基础销售属性 - 确保符合BaseSaleAttr接口定义
+      // 为每个基础销售属性添加spuId字段以符合接口要求
+      // 严格按照BaseSaleAttr接口返回，不包含saleAttrValueList字段
+      const baseSaleAttrsWithSpuId = baseSaleAttrs.map((attr) => ({
+        id: attr.id,
+        spuId: spuId,
+        saleAttrName: attr.saleAttrName,
+      }))
       return {
         code: 200,
-        data: baseSaleAttrs,
+        data: baseSaleAttrsWithSpuId,
         message: 'success',
       }
     },
@@ -266,7 +299,7 @@ const mock: MockMethod[] = [
   {
     url: '/api/product/spu/sale-attr-list:spuId',
     method: 'get',
-    response: (request: any): any => {
+    response: (request: any): SpuSaleAttrResponse => {
       // 从URL中提取spuId
       const spuIdMatch = request.url.match(/sale-attr-list(\d+)/)
       if (!spuIdMatch) {
@@ -300,7 +333,7 @@ const mock: MockMethod[] = [
   {
     url: '/api/product/spu/spu-list',
     method: 'get',
-    response: (request: any): any => {
+    response: (request: any): SpuListResponse => {
       // 获取查询参数
       const query = request.query || {}
       const category3Id = query.category3Id ? Number(query.category3Id) : null

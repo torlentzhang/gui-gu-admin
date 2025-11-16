@@ -1,7 +1,7 @@
 export default [
   // 模拟logo图片上传接口
   {
-    url: '/api/file/upload/logo',
+    url: '/api/file/upload/image',
     method: 'post',
     response: () => {
       // 生成随机的图片ID，用于生成唯一的图片URL

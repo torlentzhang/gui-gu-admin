@@ -82,10 +82,23 @@ defineOptions({ name: 'YunLogin' })
             <el-input prefix-icon="User" v-model="loginForm.username"></el-input>
           </el-form-item>
           <el-form-item prop="password">
-            <el-input prefix-icon="Lock" type="password" v-model="loginForm.password" show-password></el-input>
+            <el-input
+              prefix-icon="Lock"
+              type="password"
+              v-model="loginForm.password"
+              show-password
+            ></el-input>
           </el-form-item>
           <el-form-item>
-            <el-button :loading="isLoading" class="login-btn" type="primary" size="default" @click="login">登录</el-button>
+            <el-button
+              :loading="isLoading"
+              class="login-btn"
+              type="primary"
+              size="default"
+              @click="login"
+            >
+              登录
+            </el-button>
           </el-form-item>
         </el-form>
       </el-col>
