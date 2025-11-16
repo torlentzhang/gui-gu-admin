@@ -14,6 +14,7 @@ import type { UploadImgResponse } from '@/types/file'
 
 const spuStore = useSpuStore() // 引入spu仓库
 const categoryStore = useCategoryStore() // 引入分类仓库
+const baseSaleAttrList = ref([] as BaseSaleAttr[]) // 商品SPU全部基础销售属性列表
 // 定义spu表单参数的响应式对象
 const spuFormParams = ref({
   category3Id: categoryStore.category3Id, // 分类三级ID
@@ -23,10 +24,10 @@ const spuFormParams = ref({
   description: '', // 商品SPU描述
   spuImageList: [] as SpuImage[], // 商品SPU图片列表
   spuPosterList: [] as SpuPoster[], // 商品SPU海报列表
-  baseSaleAttrList: [] as BaseSaleAttr[], // 商品SPU全部基础销售属性列表
   SaleAttrList: [] as SpuSaleAttr[], // 商品SPU已有销售属性列表
-  saleAttrId: 0, // 商品SPU销售属性ID
 })
+let saleAttrId = ref('') // 商品SPU销售属性ID
+let saleAttrName = ref('') // 商品SPU销售属性名称
 let dialogVisible = ref(false) // 定义对话框是否可见的响应式对象
 let dialogImageUrl = ref('') // 定义对话框中显示的图片URL的响应式对象
 // 计算属性，将spuImageList转换为el-upload组件需要的文件列表格式
@@ -39,9 +40,8 @@ const spuImageFileList = computed(() => {
 })
 // 计算属性：计算出属性下拉框的选项列表（过滤掉已有的属性）
 const saleAttrOptions = computed(() => {
-  const baseSaleAttrList = spuFormParams.value.baseSaleAttrList || []
   const saleAttrList = spuFormParams.value.SaleAttrList || []
-  return baseSaleAttrList.filter((item) => !saleAttrList.some((attr) => attr.id === item.id))
+  return baseSaleAttrList.value?.filter((item) => !saleAttrList.some((attr) => attr.id === item.id))
 })
 // 初始化表单数据的函数
 const initSpuForm = async () => {
@@ -58,7 +58,7 @@ const initSpuForm = async () => {
   }
   const res3 = await reqSpuBaseSaleAttr(spuStore.spuData.id)
   if (res3.code === 200) {
-    spuFormParams.value.baseSaleAttrList = res3.data // 商品SPU基础销售属性列表
+    baseSaleAttrList.value = res3.data // 商品SPU基础销售属性列表
   }
 }
 
@@ -147,7 +147,7 @@ defineOptions({ name: 'YunSpuForm' })
       </el-dialog>
     </el-form-item>
     <el-form-item label="SPU销售属性">
-      <el-select style="width: 240px" v-model="spuFormParams.saleAttrId">
+      <el-select style="width: 240px" v-model="saleAttrId">
         <el-option
           v-for="item in saleAttrOptions"
           :key="item.id"
@@ -155,7 +155,9 @@ defineOptions({ name: 'YunSpuForm' })
           :value="item.id!"
         ></el-option>
       </el-select>
-      <el-button type="primary" style="margin-left: 10px">添加属性值</el-button>
+      <el-button type="primary" style="margin-left: 10px" :disabled="!saleAttrId">
+        添加属性值
+      </el-button>
       <el-table border style="margin: 10px 0" :data="spuFormParams.SaleAttrList">
         <el-table-column label="序号" type="index" width="100px" align="center"></el-table-column>
         <el-table-column label="属性名" prop="saleAttrName" align="center"></el-table-column>

@@ -4,7 +4,7 @@ import { createRouter, createWebHistory } from 'vue-router' // 引入创建路�
 import { constantRoutes } from './routes'
 
 const router = createRouter({
-  history: createWebHistory(), // 创建一个hash路由
+  history: createWebHistory(), // 创建一个history路由
   routes: [...constantRoutes],
   scrollBehavior() {
     return { top: 0, left: 0 }
