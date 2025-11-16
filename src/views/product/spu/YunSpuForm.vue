@@ -88,6 +88,7 @@ const handleBeforeUpload = (file: UploadRawFile) => {
 // 上传图片成功后的回调函数(将上传成功的图片返回的结果添加到图片列表中)
 const handleUploadSuccess = (res: UploadImgResponse) => {
   if (res.code === 200) {
+    console.log('上传图片成功', res)
     spuFormParams.value.spuImageList.push({
       imageName: res.data.message,
       imageUrl: res.data.imgUrl,

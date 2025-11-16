@@ -11,7 +11,7 @@ export default [
         code: 200,
         data: {
           message: 'ok',
-          logoUrl: `https://picsum.photos/seed/logo${randomId}/200/200`,
+          imgUrl: `https://picsum.photos/seed/logo${randomId}/200/200`,
         },
         message: '上传成功',
       }
