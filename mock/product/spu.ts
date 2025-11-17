@@ -78,7 +78,7 @@ const generatePosterUrl = (id: number, index: number) => {
 function createSpuList(): any[] {
   const spuList: any[] = []
   let id = 1
-  
+
   // 增加品牌名称修饰词，使SPU名称更丰富多样
   const productTypes = ['标准版', '旗舰版', '豪华版', '专业版', '青春版', '限量版']
   const productFeatures = ['Pro', 'Max', 'Ultra', 'Plus', 'Mini', 'Air']
@@ -87,22 +87,24 @@ function createSpuList(): any[] {
   validCategory3Ids.forEach((category3Id) => {
     // 为每个分类生成10-15个SPU记录，确保有足够的数据支持分页
     const recordsPerCategory = Math.floor(Math.random() * 6) + 10
-    
+
     for (let i = 0; i < recordsPerCategory; i++) {
       // 循环使用品牌，确保每个分类有不同品牌的产品
       const brand = brands[(id - 1) % brands.length]
       const tmId = brand.id
-      
+
       // 生成更丰富的SPU名称，结合品牌名、产品类型和特性
       const typeModifier = productTypes[Math.floor(Math.random() * productTypes.length)]
-      const featureModifier = Math.random() > 0.5 ? 
-        productFeatures[Math.floor(Math.random() * productFeatures.length)] : ''
-      
+      const featureModifier =
+        Math.random() > 0.5
+          ? productFeatures[Math.floor(Math.random() * productFeatures.length)]
+          : ''
+
       let spuName = `${brand.name} ${typeModifier}`
       if (featureModifier) {
         spuName += ` ${featureModifier}`
       }
-      
+
       // 避免名称过长
       spuName = spuName.trim()
 
@@ -141,24 +143,24 @@ function createSpuList(): any[] {
   // 确保总数据量至少为100条，这样即使只有少数几个分类，也能保证有足够的数据用于分页
   const targetTotalCount = 100
   const additionalCount = Math.max(0, targetTotalCount - spuList.length)
-  
+
   for (let i = 0; i < additionalCount; i++) {
     // 随机选择一个三级分类
     const category3Id = validCategory3Ids[Math.floor(Math.random() * validCategory3Ids.length)]
     // 循环使用品牌
     const brand = brands[(id - 1) % brands.length]
     const tmId = brand.id
-    
+
     // 生成更丰富的SPU名称
     const typeModifier = productTypes[Math.floor(Math.random() * productTypes.length)]
-    const featureModifier = Math.random() > 0.5 ? 
-      productFeatures[Math.floor(Math.random() * productFeatures.length)] : ''
-    
+    const featureModifier =
+      Math.random() > 0.5 ? productFeatures[Math.floor(Math.random() * productFeatures.length)] : ''
+
     let spuName = `${brand.name} ${typeModifier}`
     if (featureModifier) {
       spuName += ` ${featureModifier}`
     }
-    
+
     spuName = spuName.trim()
 
     // 生成图片和海报
@@ -380,12 +382,12 @@ const mock: MockMethod[] = [
       const startIndex = (pageNum - 1) * pageSize
       const endIndex = startIndex + pageSize
       const paginatedData = filteredData.slice(startIndex, endIndex)
-      
+
       // 检查是否有足够的数据支持分页
       const hasEnoughData = total > pageSize
-      const paginationInfo = hasEnoughData ? 
-        `该分类下共有${total}条数据，当前显示第${pageNum}页，共${Math.ceil(total / pageSize)}页` : 
-        `该分类下数据较少，仅有${total}条，建议调整分页大小`
+      const paginationInfo = hasEnoughData
+        ? `该分类下共有${total}条数据，当前显示第${pageNum}页，共${Math.ceil(total / pageSize)}页`
+        : `该分类下数据较少，仅有${total}条，建议调整分页大小`
 
       // 返回符合RestfulRes<queryByPageRes<SpuData>>格式的响应
       return {
@@ -404,7 +406,7 @@ const mock: MockMethod[] = [
           category3Id: category3Id,
           filteredCount: total,
           hasMultiplePages: hasEnoughData,
-        }
+        },
       }
     },
   },
