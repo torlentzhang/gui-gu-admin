@@ -78,26 +78,44 @@ const generatePosterUrl = (id: number, index: number) => {
 function createSpuList(): any[] {
   const spuList: any[] = []
   let id = 1
+  
+  // 增加品牌名称修饰词，使SPU名称更丰富多样
+  const productTypes = ['标准版', '旗舰版', '豪华版', '专业版', '青春版', '限量版']
+  const productFeatures = ['Pro', 'Max', 'Ultra', 'Plus', 'Mini', 'Air']
 
-  // 首先为每个三级分类生成至少3个记录
+  // 为每个三级分类生成更多记录（至少10条）
   validCategory3Ids.forEach((category3Id) => {
-    // 为每个分类生成3个SPU记录
-    for (let i = 0; i < 3; i++) {
+    // 为每个分类生成10-15个SPU记录，确保有足够的数据支持分页
+    const recordsPerCategory = Math.floor(Math.random() * 6) + 10
+    
+    for (let i = 0; i < recordsPerCategory; i++) {
       // 循环使用品牌，确保每个分类有不同品牌的产品
       const brand = brands[(id - 1) % brands.length]
       const tmId = brand.id
-      const spuName = brand.name // 直接使用品牌名称作为SPU名称
+      
+      // 生成更丰富的SPU名称，结合品牌名、产品类型和特性
+      const typeModifier = productTypes[Math.floor(Math.random() * productTypes.length)]
+      const featureModifier = Math.random() > 0.5 ? 
+        productFeatures[Math.floor(Math.random() * productFeatures.length)] : ''
+      
+      let spuName = `${brand.name} ${typeModifier}`
+      if (featureModifier) {
+        spuName += ` ${featureModifier}`
+      }
+      
+      // 避免名称过长
+      spuName = spuName.trim()
 
-      // 生成1-3张图片，确保符合SpuImage接口定义（添加必填的imageName字段）
+      // 生成1-3张图片，确保符合SpuImage接口定义
       const imageCount = Math.floor(Math.random() * 3) + 1
       const spuImageList: any[] = Array.from({ length: imageCount }, (_, imgIndex) => ({
         id: id * 10 + imgIndex + 1, // 确保唯一ID
         imageUrl: generateImageUrl(id, imgIndex),
-        imageName: `${spuName}图片${imgIndex + 1}`, // 添加必填的imageName字段
+        imageName: `${spuName}图片${imgIndex + 1}`,
         spuId: id,
       }))
 
-      // 生成1-2张海报，确保符合SpuPoster接口定义
+      // 生成1-2张海报
       const posterCount = Math.floor(Math.random() * 2) + 1
       const spuPosterList: any[] = Array.from({ length: posterCount }, (_, posterIndex) => ({
         id: id * 100 + posterIndex + 1, // 确保唯一ID
@@ -105,7 +123,7 @@ function createSpuList(): any[] {
         spuId: id,
       }))
 
-      // 确保返回的数据完全符合SpuData接口定义
+      // 添加到列表
       spuList.push({
         id: id,
         category3Id: category3Id,
@@ -120,34 +138,46 @@ function createSpuList(): any[] {
     }
   })
 
-  // 确保总数据量至少为30条，如果不够则补充
-  const additionalCount = Math.max(0, 30 - spuList.length)
+  // 确保总数据量至少为100条，这样即使只有少数几个分类，也能保证有足够的数据用于分页
+  const targetTotalCount = 100
+  const additionalCount = Math.max(0, targetTotalCount - spuList.length)
+  
   for (let i = 0; i < additionalCount; i++) {
     // 随机选择一个三级分类
     const category3Id = validCategory3Ids[Math.floor(Math.random() * validCategory3Ids.length)]
     // 循环使用品牌
     const brand = brands[(id - 1) % brands.length]
     const tmId = brand.id
-    const spuName = brand.name // 直接使用品牌名称作为SPU名称
+    
+    // 生成更丰富的SPU名称
+    const typeModifier = productTypes[Math.floor(Math.random() * productTypes.length)]
+    const featureModifier = Math.random() > 0.5 ? 
+      productFeatures[Math.floor(Math.random() * productFeatures.length)] : ''
+    
+    let spuName = `${brand.name} ${typeModifier}`
+    if (featureModifier) {
+      spuName += ` ${featureModifier}`
+    }
+    
+    spuName = spuName.trim()
 
-    // 生成1-3张图片，确保符合SpuImage接口定义（添加必填的imageName字段）
+    // 生成图片和海报
     const imageCount = Math.floor(Math.random() * 3) + 1
     const spuImageList = Array.from({ length: imageCount }, (_, imgIndex) => ({
-      id: id * 10 + imgIndex + 1, // 确保唯一ID
+      id: id * 10 + imgIndex + 1,
       imageUrl: generateImageUrl(id, imgIndex),
-      imageName: `${spuName}图片${imgIndex + 1}`, // 添加必填的imageName字段
+      imageName: `${spuName}图片${imgIndex + 1}`,
       spuId: id,
     }))
 
-    // 生成1-2张海报，确保符合SpuPoster接口定义
     const posterCount = Math.floor(Math.random() * 2) + 1
     const spuPosterList = Array.from({ length: posterCount }, (_, posterIndex) => ({
-      id: id * 100 + posterIndex + 1, // 确保唯一ID
+      id: id * 100 + posterIndex + 1,
       posterUrl: generatePosterUrl(id, posterIndex),
       spuId: id,
     }))
 
-    // 确保返回的数据完全符合SpuData接口定义
+    // 添加到列表
     spuList.push({
       id: id,
       category3Id: category3Id,
@@ -350,6 +380,12 @@ const mock: MockMethod[] = [
       const startIndex = (pageNum - 1) * pageSize
       const endIndex = startIndex + pageSize
       const paginatedData = filteredData.slice(startIndex, endIndex)
+      
+      // 检查是否有足够的数据支持分页
+      const hasEnoughData = total > pageSize
+      const paginationInfo = hasEnoughData ? 
+        `该分类下共有${total}条数据，当前显示第${pageNum}页，共${Math.ceil(total / pageSize)}页` : 
+        `该分类下数据较少，仅有${total}条，建议调整分页大小`
 
       // 返回符合RestfulRes<queryByPageRes<SpuData>>格式的响应
       return {
@@ -361,7 +397,14 @@ const mock: MockMethod[] = [
           pageSize: pageSize, // 每页记录数
           pages: Math.ceil(total / pageSize), // 总页数
         },
-        message: 'success',
+        message: `${paginationInfo} - 数据加载成功`,
+        // 添加调试信息，帮助开发人员了解数据情况
+        _debug: {
+          totalSpuCount: spuList.length,
+          category3Id: category3Id,
+          filteredCount: total,
+          hasMultiplePages: hasEnoughData,
+        }
       }
     },
   },

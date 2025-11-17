@@ -59,6 +59,7 @@ watchEffect(() => {
 // 点击添加SPU的回调函数
 const handleAddSpu = () => {
   spuStore.formMode = 'spu'
+  spuStore.spuData = {} as SpuData
   nextTick(() => {
     formRef.value?.clearSpuForm() // 清空spu表单数据
   })
