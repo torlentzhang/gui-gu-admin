@@ -240,6 +240,25 @@ spuList.forEach((spu) => {
   spuSaleAttrMap.set(spu.id, createSpuSaleAttrs(spu.id))
 })
 
+// 处理图片列表
+function processImageList(imageList: any[], spuId: string) {
+  return imageList.map((image, index) => ({
+    id: Number(`${spuId}0${index + 1}`),
+    spuId: Number(spuId),
+    imageName: image.imageName || `图片${index + 1}`,
+    imageUrl: image.imageUrl || generateImageUrl(Number(spuId), index),
+  }))
+}
+
+// 处理海报列表
+function processPosterList(posterList: any[], spuId: string) {
+  return posterList.map((poster, index) => ({
+    id: Number(`${spuId}00${index + 1}`),
+    spuId: Number(spuId),
+    posterUrl: poster.posterUrl || generatePosterUrl(Number(spuId), index),
+  }))
+}
+
 // SPU相关的Mock接口
 const mock: MockMethod[] = [
   {
@@ -364,6 +383,158 @@ const mock: MockMethod[] = [
           pageSize: pageSize, // 每页记录数
           pages: Math.ceil(total / pageSize), // 总页数
         },
+        message: 'success',
+      }
+    },
+  },
+  // 新增SPU
+  {
+    url: '/api/product/spu/add',
+    method: 'post',
+    response: (request: any): any => {
+      const spuData = request.body
+      const newSpuId = Math.max(...spuList.map((spu) => spu.id)) + 1
+
+      // 处理数据
+      const newSpu = {
+        ...spuData,
+        id: newSpuId,
+        spuImageList: processImageList(spuData.spuImageList || [], String(newSpuId)),
+        spuPosterList: processPosterList(spuData.spuPosterList || [], String(newSpuId)),
+      }
+
+      // 添加到模拟数据中
+      spuList.unshift(newSpu)
+
+      // 处理销售属性
+      if (spuData.saleAttrList && spuData.saleAttrList.length > 0) {
+        const saleAttrs = spuData.saleAttrList.map((attr: any) => ({
+          ...attr,
+          id: Number(attr.id),
+          spuId: newSpuId,
+          saleAttrValueList:
+            attr.saleAttrValueList?.map((value: any, index: number) => ({
+              ...value,
+              id: Number(value.id || `${newSpuId}${attr.id}${index}`),
+              baseSaleAttrId: Number(attr.id),
+            })) || [],
+        }))
+        spuSaleAttrMap.set(newSpuId, saleAttrs)
+      } else {
+        // 如果没有销售属性，使用默认生成的
+        spuSaleAttrMap.set(newSpuId, createSpuSaleAttrs(newSpuId))
+      }
+
+      return {
+        code: 200,
+        data: {
+          id: newSpuId,
+          name: newSpu.spuName,
+        },
+        message: '添加成功',
+      }
+    },
+  },
+  // 更新SPU
+  {
+    url: '/api/product/spu/update',
+    method: 'put',
+    response: (request: any): any => {
+      const spuData = request.body
+      const spuId = spuData.id
+
+      // 查找并更新现有SPU
+      const index = spuList.findIndex((item) => item.id === spuId)
+      if (index === -1) {
+        return {
+          code: 404,
+          data: null,
+          message: 'SPU不存在',
+        }
+      }
+
+      // 更新数据
+      const updatedSpu = {
+        ...spuList[index],
+        ...spuData,
+        spuImageList: processImageList(spuData.spuImageList || [], String(spuId)),
+        spuPosterList: processPosterList(spuData.spuPosterList || [], String(spuId)),
+      }
+
+      spuList[index] = updatedSpu
+
+      // 更新销售属性
+      if (spuData.saleAttrList && spuData.saleAttrList.length > 0) {
+        const saleAttrs = spuData.saleAttrList.map((attr: any) => ({
+          ...attr,
+          id: Number(attr.id),
+          spuId: spuId,
+          saleAttrValueList:
+            attr.saleAttrValueList?.map((value: any) => ({
+              ...value,
+              id: Number(value.id),
+              baseSaleAttrId: Number(attr.id),
+            })) || [],
+        }))
+        spuSaleAttrMap.set(spuId, saleAttrs)
+      }
+
+      return {
+        code: 200,
+        data: {
+          id: spuId,
+          name: updatedSpu.spuName,
+        },
+        message: '更新成功',
+      }
+    },
+  },
+  // 删除SPU
+  {
+    url: '/api/product/spu/delete/:spuId',
+    method: 'delete',
+    response: (request: any): any => {
+      const spuId = Number(request.params.spuId)
+
+      // 查找并删除现有SPU
+      const index = spuList.findIndex((item) => item.id === spuId)
+      if (index === -1) {
+        return {
+          code: 404,
+          data: null,
+          message: 'SPU不存在',
+        }
+      }
+
+      spuList.splice(index, 1)
+      spuSaleAttrMap.delete(spuId)
+
+      return {
+        code: 200,
+        data: null,
+        message: '删除成功',
+      }
+    },
+  },
+  // 获取单个SPU详情
+  {
+    url: '/api/product/spu/get/:spuId',
+    method: 'get',
+    response: (request: any): any => {
+      const spuId = Number(request.params.spuId)
+      const spu = spuList.find((item) => item.id === spuId)
+
+      if (!spu) {
+        return {
+          code: 404,
+          data: null,
+          message: 'SPU不存在',
+        }
+      }
+
+      return {
+        code: 200,
+        data: spu,
         message: 'success',
       }
     },

@@ -4,6 +4,8 @@ import type {
   SpuListRequest,
   SpuSaleAttrResponse,
   SpuBaseSaleAttrResponse,
+  AddOrUpdateSpuResponse,
+  AddOrUpdateSpuRequest,
 } from '@/types/product/spu'
 
 enum API {
@@ -13,6 +15,10 @@ enum API {
   SPU_SALE_ATTR_URL = '/product/spu/sale-attr/list',
   // 获取某个SPU下的基础销售属性（已有）
   SPU_BASE_SALE_ATTR_URL = '/product/spu/sale-attr/base-list',
+  // 更新SPU
+  SPU_UPDATE_URL = '/product/spu/update',
+  // 新增SPU
+  SPU_ADD_URL = '/product/spu/add',
 }
 /**
  * 获取已有的SPU数据
@@ -27,7 +33,7 @@ export const reqSpuList = (data: SpuListRequest) => {
  * @param spuId SPU编号
  * @returns 返回该SPU下的全部基础销售属性
  */
-export const reqSpuBaseSaleAttr = (spuId: number) => {
+export const reqSpuBaseSaleAttr = (spuId: number | string) => {
   return request.get<void, SpuBaseSaleAttrResponse>(API.SPU_BASE_SALE_ATTR_URL + spuId)
 }
 
@@ -36,6 +42,19 @@ export const reqSpuBaseSaleAttr = (spuId: number) => {
  * @param spuId SPU编号
  * @returns 返回该SPU下的全部销售属性(销售属性id, 销售属性名称, 销售属性值列表)
  */
-export const reqSpuSaleAttr = (spuId: number) => {
+export const reqSpuSaleAttr = (spuId: number | string) => {
   return request.get<void, SpuSaleAttrResponse>(API.SPU_SALE_ATTR_URL + spuId)
+}
+
+/**
+ * 新增或更新指定SPU
+ * @param data 新增或更新数据
+ * @returns 返回新增或更新后的SPU数据
+ */
+export const reqAddOrUpdateSpu = (data: AddOrUpdateSpuRequest) => {
+  if (data.id) {
+    return request.put<void, AddOrUpdateSpuResponse>(API.SPU_UPDATE_URL, data)
+  } else {
+    return request.post<void, AddOrUpdateSpuResponse>(API.SPU_ADD_URL, data)
+  }
 }
