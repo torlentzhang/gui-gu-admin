@@ -45,7 +45,7 @@ watch(
       url: item.imageUrl,
     }))
   },
-  { immediate: true, deep: true },
+  { deep: true },
 )
 // 初始化表单数据的函数
 const initSpuForm = async () => {
