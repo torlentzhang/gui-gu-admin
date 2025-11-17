@@ -262,37 +262,15 @@ function processPosterList(posterList: any[], spuId: string) {
 // SPU相关的Mock接口
 const mock: MockMethod[] = [
   {
-    url: '/api/product/spu/sale-attr/base-list:spuId',
+    url: '/api/product/spu/sale-attr/base-list',
     method: 'get',
-    response: (request: any): any => {
-      // 从URL中提取spuId
-      const spuIdMatch = request.url.match(/base-list(\d+)/)
-      if (!spuIdMatch) {
-        return {
-          code: 400,
-          data: null,
-          message: '参数错误：无效的SPU ID格式',
-        }
-      }
-
-      const spuId = Number(spuIdMatch[1])
-
-      // 验证spuId是否有效
-      const isValidSpuId = spuList.some((spu) => spu.id === spuId)
-      if (!isValidSpuId) {
-        return {
-          code: 404,
-          data: null,
-          message: `SPU ID为${spuId}不存在`,
-        }
-      }
-
+    response: (): any => {
       // 返回所有的基础销售属性 - 确保符合BaseSaleAttr接口定义
-      // 为每个基础销售属性添加spuId字段以符合接口要求
+      // 为每个基础销售属性设置固定的spuId为0（符合接口要求）
       // 严格按照BaseSaleAttr接口返回，不包含saleAttrValueList字段
       const baseSaleAttrsWithSpuId = baseSaleAttrs.map((attr: any) => ({
         id: attr.id,
-        spuId: spuId,
+        spuId: 0,
         saleAttrName: attr.saleAttrName,
       }))
 

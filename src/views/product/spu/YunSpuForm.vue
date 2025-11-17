@@ -60,7 +60,28 @@ const initSpuForm = async () => {
   if (res2.code === 200) {
     spuFormParams.value.saleAttrList = res2.data // 商品SPU销售属性列表
   }
-  const res3 = await reqSpuBaseSaleAttr(spuStore.spuData.id!)
+  const res3 = await reqSpuBaseSaleAttr()
+  if (res3.code === 200) {
+    baseSaleAttrList.value = res3.data // 商品SPU基础销售属性列表
+  }
+}
+// 清空spu表单数据
+const clearSpuForm = async () => {
+  spuFormParams.value = {
+    id: '',
+    category3Id: categoryStore.category3Id, // 分类三级ID
+    spuName: '', // 商品SPU名称
+    description: '', // 商品SPU描述
+    spuImageList: [] as SpuImage[], // 商品SPU图片列表
+    spuPosterList: [] as SpuPoster[], // 商品SPU海报列表
+    tmId: '', // 对应品牌id
+    saleAttrList: [] as SpuSaleAttr[], // 商品SPU已有销售属性列表
+  }
+  const res1 = await reqGetAllTradmarkList()
+  if (res1.code === 200) {
+    allTradmarkList.value = res1.data.records // 所有品牌列表
+  }
+  const res3 = await reqSpuBaseSaleAttr()
   if (res3.code === 200) {
     baseSaleAttrList.value = res3.data // 商品SPU基础销售属性列表
   }
@@ -161,7 +182,7 @@ const handleCancel = () => {
   spuStore.formMode = ''
 }
 
-defineExpose({ initSpuForm })
+defineExpose({ initSpuForm, clearSpuForm })
 defineOptions({ name: 'YunSpuForm' })
 </script>
 

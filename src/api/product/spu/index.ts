@@ -33,8 +33,8 @@ export const reqSpuList = (data: SpuListRequest) => {
  * @param spuId SPU编号
  * @returns 返回该SPU下的全部基础销售属性
  */
-export const reqSpuBaseSaleAttr = (spuId: number | string) => {
-  return request.get<void, SpuBaseSaleAttrResponse>(API.SPU_BASE_SALE_ATTR_URL + spuId)
+export const reqSpuBaseSaleAttr = () => {
+  return request.get<void, SpuBaseSaleAttrResponse>(API.SPU_BASE_SALE_ATTR_URL)
 }
 
 /**
