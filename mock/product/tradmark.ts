@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 // 生成品牌数据函数
 export function createTrademarkList() {
   const brandNames = [

@@ -33,12 +33,14 @@ export interface BaseSaleAttr {
 // 商品SPU销售属性
 export interface SpuSaleAttr extends BaseSaleAttr {
   saleAttrValueList: SpuSaleAttrValue[]
+  editFlag?: boolean
+  saleAttrValue?: string
 }
 // 商品SPU销售属性值
 export interface SpuSaleAttrValue {
   id?: number
   saleAttrValueName: string
-  baseSaleAttrId: number
+  baseSaleAttrId: number | string
 }
 
 // API响应类型定义

@@ -90,12 +90,6 @@ const handleUploadSuccess = (res: UploadImgResponse) => {
     })
   }
 }
-// 删除销售属性的回调函数
-const handleDeleteAttr = (id: number) => {
-  spuFormParams.value.SaleAttrList = spuFormParams.value.SaleAttrList.filter(
-    (item) => item.id !== id,
-  )
-}
 // 添加销售属性的回调函数
 const handleAddAttrValue = () => {
   const attrArray = saleAttrIdAndValueName.value.split(':')
@@ -112,6 +106,39 @@ const handleAddAttrValue = () => {
     saleAttrValueList: [],
   }
   spuFormParams.value.SaleAttrList.push(newSaleAttr)
+}
+// 点击加号的回调函数
+const toEdit = (row: SpuSaleAttr) => {
+  row.editFlag = true
+  row.saleAttrValue = ''
+}
+// 销售属性值输入框失去焦点的回调函数
+const handleAttrValueBlur = (row: SpuSaleAttr) => {
+  const { id, saleAttrValue } = row
+  row.editFlag = false
+  // 检查销售属性值是否为空
+  if (!saleAttrValue) {
+    ElMessage.error('请输入销售属性值')
+    return
+  }
+  // 检查是否已存在相同的销售属性值
+  const repeat = row.saleAttrValueList.find((item) => item.saleAttrValueName === saleAttrValue)
+  if (repeat) {
+    ElMessage.error('已存在相同的销售属性值，请选择其他值')
+    return
+  }
+  row.saleAttrValueList.push({
+    id: row.saleAttrValueList.length + 1,
+    saleAttrValueName: saleAttrValue || '',
+    baseSaleAttrId: id || '',
+  })
+  console.log('row==============>', row)
+}
+// 删除销售属性的回调函数
+const handleDeleteAttr = (id: number) => {
+  spuFormParams.value.SaleAttrList = spuFormParams.value.SaleAttrList.filter(
+    (item) => item.id !== id,
+  )
 }
 // 点击提交的回调函数
 const handleSubmit = () => {
@@ -184,12 +211,26 @@ defineOptions({ name: 'YunSpuForm' })
         <el-table-column label="序号" type="index" width="100px" align="center"></el-table-column>
         <el-table-column label="属性名" prop="saleAttrName" align="center"></el-table-column>
         <el-table-column label="属性值" prop="attrValueList" align="center">
-          <template #default="scope">
-            <el-tag v-for="item in scope.row.saleAttrValueList" :key="item.id">
+          <template #default="{ row }">
+            <el-tag v-for="item in row.saleAttrValueList" :key="item.id">
               {{ item.saleAttrValueName }}
             </el-tag>
-            <el-input placeholder="请输入属性值" size="small" style="width: 100px"></el-input>
-            <el-button type="primary" size="small" icon="Plus"></el-button>
+            <el-input
+              v-focus="true"
+              v-model="row.saleAttrValue"
+              @blur="handleAttrValueBlur(row)"
+              v-if="row.editFlag"
+              placeholder="请输入属性值"
+              size="small"
+              style="width: 100px"
+            ></el-input>
+            <el-button
+              v-else
+              @click="toEdit(row)"
+              type="primary"
+              size="small"
+              icon="Plus"
+            ></el-button>
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center">
