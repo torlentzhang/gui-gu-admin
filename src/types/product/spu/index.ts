@@ -26,7 +26,7 @@ export interface SpuData {
 }
 // 商品SPU基础销售属性
 export interface BaseSaleAttr {
-  id: number | string
+  id?: number | string
   spuId: number | string //对应SpuData.id
   saleAttrName: string
 }
@@ -45,12 +45,6 @@ export interface SpuSaleAttrValue {
 export type SpuListResponse = RestfulRes<queryByPageRes<SpuData>> // 商品SPU列表响应
 export type SpuSaleAttrResponse = RestfulRes<SpuSaleAttr[]> // 商品SPU销售属性列表响应
 export type SpuBaseSaleAttrResponse = RestfulRes<BaseSaleAttr[]> // 商品SPU基础销售属性列表响应
-export type AddSpuSaleAttrResponse = RestfulRes<BaseSaleAttr> // 商品SPU销售属性添加响应
-export type SpuSaleAttrDeleteResponse = RestfulRes<null> // 商品SPU销售属性删除响应
 
 // 商品SPU列表请求参数
 export type SpuListRequest = queryByPageReq & { category3Id: number | string }
-// 商品SPU销售属性添加请求参数
-export type SpuSaleAttrRequest = BaseSaleAttr
-// 商品SPU销售属性删除请求参数
-export type SpuSaleAttrDeleteRequest = { spuId: number; saleAttrId: number }

@@ -5,12 +5,7 @@ import { ref, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入api
 import { reqGetAllTradmarkList } from '@/api/product/tradmark'
-import {
-  reqSpuSaleAttr,
-  reqSpuBaseSaleAttr,
-  reqAddSpuSaleAttr,
-  reqDeleteSpuSaleAttr,
-} from '@/api/product/spu'
+import { reqSpuSaleAttr, reqSpuBaseSaleAttr } from '@/api/product/spu'
 // 引入类型
 import type { SpuImage, SpuPoster, SpuSaleAttr, BaseSaleAttr } from '@/types/product/spu'
 import type { Trademark } from '@/types/product/tradmark'
@@ -96,34 +91,27 @@ const handleUploadSuccess = (res: UploadImgResponse) => {
   }
 }
 // 删除销售属性的回调函数
-const handleDeleteAttr = async (id: number) => {
-  const res = await reqDeleteSpuSaleAttr({
-    spuId: spuStore.spuData.id,
-    saleAttrId: id,
-  })
-  if (res.code === 200) {
-    spuFormParams.value.SaleAttrList = spuFormParams.value.SaleAttrList.filter(
-      (item) => item.id !== id,
-    )
-  }
+const handleDeleteAttr = (id: number) => {
+  spuFormParams.value.SaleAttrList = spuFormParams.value.SaleAttrList.filter(
+    (item) => item.id !== id,
+  )
 }
 // 添加销售属性的回调函数
-const handleAddAttrValue = async () => {
+const handleAddAttrValue = () => {
   const attrArray = saleAttrIdAndValueName.value.split(':')
-  const params: BaseSaleAttr = {
-    id: attrArray[0] || '',
+  // 检查是否已存在相同的销售属性
+  const existingAttr = spuFormParams.value.SaleAttrList.find((item) => item.id === attrArray[0])
+  if (existingAttr) {
+    ElMessage.error('已存在相同的销售属性，请选择其他属性')
+    return
+  }
+  const newSaleAttr: SpuSaleAttr = {
+    id: attrArray[0],
     spuId: spuStore.spuData.id,
     saleAttrName: attrArray[1] || '',
+    saleAttrValueList: [],
   }
-  const res = await reqAddSpuSaleAttr(params)
-  if (res.code === 200) {
-    spuFormParams.value.SaleAttrList.push({
-      id: res.data.id,
-      spuId: spuFormParams.value?.id,
-      saleAttrName: res.data.saleAttrName,
-      saleAttrValueList: [],
-    })
-  }
+  spuFormParams.value.SaleAttrList.push(newSaleAttr)
 }
 // 点击提交的回调函数
 const handleSubmit = () => {
@@ -200,6 +188,8 @@ defineOptions({ name: 'YunSpuForm' })
             <el-tag v-for="item in scope.row.saleAttrValueList" :key="item.id">
               {{ item.saleAttrValueName }}
             </el-tag>
+            <el-input placeholder="请输入属性值" size="small" style="width: 100px"></el-input>
+            <el-button type="primary" size="small" icon="Plus"></el-button>
           </template>
         </el-table-column>
         <el-table-column label="操作" align="center">

@@ -4,10 +4,6 @@ import type {
   SpuListRequest,
   SpuSaleAttrResponse,
   SpuBaseSaleAttrResponse,
-  AddSpuSaleAttrResponse,
-  SpuSaleAttrRequest,
-  SpuSaleAttrDeleteRequest,
-  SpuSaleAttrDeleteResponse,
 } from '@/types/product/spu'
 
 enum API {
@@ -17,10 +13,6 @@ enum API {
   SPU_SALE_ATTR_URL = '/product/spu/sale-attr/list',
   // 获取某个SPU下的基础销售属性（已有）
   SPU_BASE_SALE_ATTR_URL = '/product/spu/sale-attr/base-list',
-  // 添加销售属性值
-  SPU_SALE_ATTR_VALUE_URL = '/product/spu/sale-attr/add',
-  // 删除销售属性值
-  SPU_SALE_ATTR_DELETE_URL = '/product/spu/sale-attr/delete',
 }
 /**
  * 获取已有的SPU数据
@@ -46,22 +38,4 @@ export const reqSpuBaseSaleAttr = (spuId: number) => {
  */
 export const reqSpuSaleAttr = (spuId: number) => {
   return request.get<void, SpuSaleAttrResponse>(API.SPU_SALE_ATTR_URL + spuId)
-}
-
-/**
- * 添加销售属性值
- * @param data 销售属性值数据
- * @returns 返回添加结果
- */
-export const reqAddSpuSaleAttr = (data: SpuSaleAttrRequest) => {
-  return request.post<SpuSaleAttrRequest, AddSpuSaleAttrResponse>(API.SPU_SALE_ATTR_VALUE_URL, data)
-}
-
-/**
- * 删除销售属性值
- * @param data 删除参数
- * @returns 返回删除结果
- */
-export const reqDeleteSpuSaleAttr = (data: SpuSaleAttrDeleteRequest) => {
-  return request.delete<void, SpuSaleAttrDeleteResponse>(API.SPU_SALE_ATTR_DELETE_URL, { data })
 }
