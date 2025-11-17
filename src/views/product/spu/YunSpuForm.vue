@@ -167,9 +167,7 @@ const handleDeleteAttr = (id: number | string) => {
 }
 // 点击提交的回调函数
 const handleSubmit = async () => {
-  console.log('=======>', spuFormParams.value)
   const res = await reqAddOrUpdateSpu(spuFormParams.value)
-  console.log('新增SPU结果:', res)
   if (res.code === 200) {
     ElMessage.success('新增SPU成功')
     spuStore.formMode = ''
