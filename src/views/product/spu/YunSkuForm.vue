@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { ref, useTemplateRef } from 'vue'
+import { ElMessage } from 'element-plus'
 
 import { useSpuStore } from '@/store/modules/spu'
 import { useCategoryStore } from '@/store/modules/category'
@@ -7,6 +8,7 @@ import { useCategoryStore } from '@/store/modules/category'
 // 引入api
 import { reqAttrList } from '@/api/product/attr'
 import { reqSpuSaleAttr } from '@/api/product/spu'
+import { reqAddSku } from '@/api/product/sku'
 
 // 引入类型
 import type { SpuImage } from '@/types/product/spu'
@@ -64,7 +66,7 @@ const handleCancelSelect = (row: SpuImage) => {
   skuImgTable.value?.toggleRowSelection(row, false)
 }
 // 点击保存的回调函数
-const handleSaveSku = () => {
+const handleSaveSku = async () => {
   // 整理平台属性参数
   skuFormParams.value.skuAttrIdList = attrList.value.reduce((prev, cur) => {
     if (cur.attrIdAndValueId) {
@@ -87,6 +89,34 @@ const handleSaveSku = () => {
     }
     return prev
   }, [] as skuSaleAttrId[])
+  // 调用添加sku接口
+  const res = await reqAddSku(skuFormParams.value)
+  if (res.code === 200) {
+    ElMessage.success('添加成功')
+    // 清空表单数据
+    Object.assign(skuFormParams.value, {
+      skuName: '',
+      price: 0,
+      weight: 0,
+      description: '',
+      skuImgUrl: '',
+      skuAttrIdList: [] as skuAttrId[],
+      skuSaleAttrIdList: [] as skuSaleAttrId[],
+    })
+    // 清空平台属性选择
+    attrList.value.forEach((attr) => {
+      attr.attrIdAndValueId = ''
+    })
+    // 清空销售属性选择
+    saleAttrList.value.forEach((saleAttr) => {
+      saleAttr.SaleAttrIdAndValueId = ''
+    })
+    // 取消选中所有图片
+    skuImgTable.value?.clearSelection()
+    spuStore.formMode = ''
+  } else {
+    ElMessage.error(res.message || '添加失败')
+  }
 }
 // 点击取消的回调函数
 const handleCancel = () => {
