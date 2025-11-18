@@ -11,13 +11,28 @@ import { reqSpuSaleAttr } from '@/api/product/spu'
 // 引入类型
 import type { AttrData } from '@/types/product/attr'
 import type { SpuSaleAttr, SpuImage } from '@/types/product/spu'
+import type { skuData } from '@/types/product/sku'
 
 const spuStore = useSpuStore() // 引入spu仓库
 const categoryStore = useCategoryStore() // 引入分类仓库
 const attrList = ref<AttrData[]>([]) // 定义平台属性列表
 const saleAttrList = ref<SpuSaleAttr[]>([]) // 定义销售属性列表
-const spuImgList = ref<SpuImage[]>([])
+const spuImgList = ref<SpuImage[]>([]) // 定义spu图片列表
+const skuFormParams = ref<skuData>({
+  category3Id: categoryStore.category3Id,
+  id: '',
+  skuName: '',
+  price: 0,
+  tmId: spuStore.spuData.tmId as number,
+  weight: 0,
+  description: '',
+  spuId: spuStore.spuData.id as number,
+  skuImgUrl: '',
+  skuAttrList: [],
+  skuSaleAttrList: [],
+})
 
+// 初始化sku数据
 const initSkuData = async () => {
   const res1 = await reqAttrList({
     category1Id: categoryStore.category1Id as number,
@@ -47,16 +62,16 @@ defineOptions({ name: 'AddSkuForm' })
 <template>
   <el-form label-width="120px">
     <el-form-item label="SKU名称：">
-      <el-input placeholder="请输入SKU名称" />
+      <el-input placeholder="请输入SKU名称" v-model="skuFormParams.skuName" />
     </el-form-item>
     <el-form-item label="价格(元)：">
-      <el-input placeholder="价格（元）" type="number" />
+      <el-input placeholder="价格（元）" type="number" v-model="skuFormParams.price" />
     </el-form-item>
     <el-form-item label="重量(克)：">
-      <el-input placeholder="重量（克）" type="number" />
+      <el-input placeholder="重量（克）" type="number" v-model="skuFormParams.weight" />
     </el-form-item>
     <el-form-item label="sku描述：">
-      <el-input placeholder="请输入sku描述" />
+      <el-input placeholder="请输入sku描述" v-model="skuFormParams.description" />
     </el-form-item>
     <!-- 平台属性内嵌form-start -->
     <el-form-item label="平台属性：">
