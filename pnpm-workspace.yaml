@@ -1,4 +1,5 @@
 ignoredBuiltDependencies:
+  - esbuild
   - vue-demi
 
 onlyBuiltDependencies:
