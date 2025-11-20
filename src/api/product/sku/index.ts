@@ -1,5 +1,5 @@
 import request from '@/utils/request'
-import type { skuData, AddSkuResponse, SkuListResponse } from '@/types/product/sku'
+import type { SkuData, AddSkuResponse, SkuListResponse } from '@/types/product/sku'
 
 enum API {
   ADD_SKU = '/product/sku/add',
@@ -11,7 +11,7 @@ enum API {
  * @param data SKU 数据
  * @returns 新增结果
  */
-export const reqAddSku = (data: skuData) => {
+export const reqAddSku = (data: SkuData) => {
   return request.post<void, AddSkuResponse>(API.ADD_SKU, data)
 }
 

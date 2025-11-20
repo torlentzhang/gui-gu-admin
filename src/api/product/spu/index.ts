@@ -7,6 +7,7 @@ import type {
   AddOrUpdateSpuResponse,
   AddOrUpdateSpuRequest,
 } from '@/types/product/spu'
+import type { RestfulRes } from '@/types/restfulApi'
 
 enum API {
   // 获取已有的SPU数据（分页）
@@ -19,6 +20,8 @@ enum API {
   SPU_UPDATE_URL = '/product/spu/update',
   // 新增SPU
   SPU_ADD_URL = '/product/spu/add',
+  // 删除spu
+  SPU_DELETE_URL = '/product/spu/delete',
 }
 /**
  * 获取已有的SPU数据
@@ -57,4 +60,12 @@ export const reqAddOrUpdateSpu = (data: AddOrUpdateSpuRequest) => {
   } else {
     return request.post<void, AddOrUpdateSpuResponse>(API.SPU_ADD_URL, data)
   }
+}
+/**
+ * 删除指定SPU
+ * @param spuId SPU编号
+ * @returns 返回删除结果
+ */
+export const reqDeleteSpu = (spuId: number | string) => {
+  return request.delete<void, RestfulRes<null>>(API.SPU_DELETE_URL + spuId)
 }

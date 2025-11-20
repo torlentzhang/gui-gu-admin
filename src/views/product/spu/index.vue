@@ -14,6 +14,8 @@ import { useSpuStore } from '@/store/modules/spu'
 import { useCategoryStore } from '@/store/modules/category'
 // 引入api
 import { reqShowSkuList } from '@/api/product/sku'
+import { reqDeleteSpu } from '@/api/product/spu'
+
 // 引入子组件
 import YunSpuForm from './YunSpuForm.vue'
 import YunSkuForm from './YunSkuForm.vue'
@@ -21,6 +23,7 @@ import YunPagination from '@/components/YunElement/YunPagination.vue'
 // 引入类型
 import type { Component } from 'vue'
 import type { SpuData } from '@/types/product/spu'
+import type { SkuData } from '@/types/product/sku'
 
 const spuStore = useSpuStore() // 引入spu仓库
 const categoryStore = useCategoryStore() // 引入分类仓库
@@ -31,7 +34,9 @@ const pageParams = ref({
   pageSize: 3,
   category3Id: categoryStore.category3Id,
 })
+const skuList = ref<SkuData[]>([]) // 定义SKU列表的响应式对象
 let currentComponent = shallowRef<Component>() // 定义当前显示的组件的响应式对象
+let skuListDialogVisible = ref(false) // 定义SKU列表弹窗的可见性响应式对象
 
 onMounted(() => {
   spuStore.getSpuList(pageParams.value) // 初始化时发送请求获取spu列表
@@ -89,12 +94,16 @@ const handleEdit = (row: SpuData) => {
 const handleSkuList = async (spuId: number) => {
   const res = await reqShowSkuList(spuId)
   if (res.code === 200) {
-    console.log(res)
+    skuList.value = res.data
+    skuListDialogVisible.value = true
   }
 }
 // 点击删除SPU的回调函数
-const handleDelete = () => {
-  console.log('删除SPU')
+const handleDelete = async (spuId: number) => {
+  const res = await reqDeleteSpu(spuId)
+  if (res.code === 200) {
+    spuStore.getSpuList(pageParams.value) // 删除成功后刷新spu列表
+  }
 }
 
 onBeforeUnmount(() => {
@@ -130,7 +139,15 @@ defineOptions({ name: 'YunSPU' })
             <el-button type="success" @click="handleAddSku(scope.row)">添加SKU</el-button>
             <el-button type="primary" @click="handleEdit(scope.row)">编辑</el-button>
             <el-button type="info" @click="handleSkuList(scope.row.id)">SKU列表</el-button>
-            <el-button type="danger" @click="handleDelete">删除</el-button>
+            <el-popconfirm
+              title="确认删除该SPU吗？"
+              @confirm="handleDelete(scope.row.id)"
+              width="200px"
+            >
+              <template #reference>
+                <el-button type="danger">删除</el-button>
+              </template>
+            </el-popconfirm>
           </template>
         </el-table-column>
       </el-table>
@@ -147,6 +164,18 @@ defineOptions({ name: 'YunSPU' })
         />
       </template>
     </el-card>
+    <el-dialog v-model="skuListDialogVisible">
+      <el-table :data="skuList" border>
+        <el-table-column label="sku名称" align="center" prop="skuName" />
+        <el-table-column label="SKU价格" align="center" prop="price" />
+        <el-table-column label="SKU描述" align="center" prop="description" show-overflow-tooltip />
+        <el-table-column label="SKU图片" align="center">
+          <template #default="scope">
+            <img :src="scope.row.skuImgUrl" style="width: 100px; height: 100px; margin: 0 auto" />
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-dialog>
   </div>
 </template>
 

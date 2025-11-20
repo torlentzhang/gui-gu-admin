@@ -514,11 +514,19 @@ const mock: MockMethod[] = [
   },
   // 删除SPU
   {
-    url: '/api/product/spu/delete/:spuId',
+    url: '/api/product/spu/delete(\\d+)',
     method: 'delete',
     response: (request: any): any => {
-      const spuId = Number(request.params.spuId)
-
+      // 从URL中提取spuId
+      const spuIdMatch = request.url.match(/delete(\d+)/)
+      if (!spuIdMatch) {
+        return {
+          code: 400,
+          data: null,
+          message: '参数错误：无效的SPU ID格式',
+        }
+      }
+      const spuId = Number(spuIdMatch[1])
       // 查找并删除现有SPU
       const index = spuList.findIndex((item) => item.id === spuId)
       if (index === -1) {
@@ -528,10 +536,8 @@ const mock: MockMethod[] = [
           message: 'SPU不存在',
         }
       }
-
       spuList.splice(index, 1)
       spuSaleAttrMap.delete(spuId)
-
       return {
         code: 200,
         data: null,
