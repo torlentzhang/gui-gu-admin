@@ -96,6 +96,8 @@ const handleSkuList = async (spuId: number) => {
   if (res.code === 200) {
     skuList.value = res.data
     skuListDialogVisible.value = true
+  } else {
+    alert(res.message || '获取SKU列表失败')
   }
 }
 // 点击删除SPU的回调函数
@@ -103,6 +105,8 @@ const handleDelete = async (spuId: number) => {
   const res = await reqDeleteSpu(spuId)
   if (res.code === 200) {
     spuStore.getSpuList(pageParams.value) // 删除成功后刷新spu列表
+  } else {
+    alert(res.message || '删除失败')
   }
 }
 

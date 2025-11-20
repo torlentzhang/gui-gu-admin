@@ -13,14 +13,6 @@ const mockSkuList: any = [
     weight: 187,
     description: 'Apple最新旗舰手机，搭载A17 Pro芯片',
     skuImgUrl: 'https://picsum.photos/seed/sku1/300/300',
-    skuAttrIdList: [
-      { attrId: 1, attrValueId: 1 },
-      { attrId: 2, attrValueId: 2 },
-    ],
-    skuSaleAttrIdList: [
-      { SaleAttrId: 1, SaleAttrValueId: 1 },
-      { SaleAttrId: 2, SaleAttrValueId: 2 },
-    ],
   },
   {
     id: 2,
@@ -32,14 +24,6 @@ const mockSkuList: any = [
     weight: 187,
     description: 'Apple最新旗舰手机，搭载A17 Pro芯片',
     skuImgUrl: 'https://picsum.photos/seed/sku2/300/300',
-    skuAttrIdList: [
-      { attrId: 1, attrValueId: 1 },
-      { attrId: 2, attrValueId: 3 },
-    ],
-    skuSaleAttrIdList: [
-      { SaleAttrId: 1, SaleAttrValueId: 1 },
-      { SaleAttrId: 2, SaleAttrValueId: 2 },
-    ],
   },
 ]
 
@@ -79,31 +63,9 @@ const generateRandomSkuData = (spuId: number, count: number) => {
       weight: randomWeight,
       description: `随机生成的${randomName}产品描述`,
       skuImgUrl: `https://picsum.photos/seed/sku${newSkuId}/300/300`,
-      skuAttrIdList: [
-        {
-          attrId: Math.floor(1 + Math.random() * 5),
-          attrValueId: Math.floor(1 + Math.random() * 10),
-        },
-        {
-          attrId: Math.floor(6 + Math.random() * 5),
-          attrValueId: Math.floor(11 + Math.random() * 10),
-        },
-      ],
-      skuSaleAttrIdList: [
-        {
-          SaleAttrId: Math.floor(1 + Math.random() * 3),
-          SaleAttrValueId: Math.floor(1 + Math.random() * 5),
-        },
-        {
-          SaleAttrId: Math.floor(4 + Math.random() * 3),
-          SaleAttrValueId: Math.floor(6 + Math.random() * 5),
-        },
-      ],
     }
-
     generatedSkus.push(newSku)
   }
-
   return generatedSkus
 }
 
@@ -145,10 +107,6 @@ const mock: MockMethod[] = [
         price: Number(skuData.price),
         weight: Number(skuData.weight),
         skuImgUrl: skuData.skuImgUrl || generateSkuImageUrl(newSkuId),
-        skuAttrIdList: Array.isArray(skuData.skuAttrIdList) ? skuData.skuAttrIdList : [],
-        skuSaleAttrIdList: Array.isArray(skuData.skuSaleAttrIdList)
-          ? skuData.skuSaleAttrIdList
-          : [],
       }
       // 添加到模拟数据中
       mockSkuList.unshift(newSku)
@@ -192,6 +150,62 @@ const mock: MockMethod[] = [
         code: 200,
         data: skuList,
         message: `查询成功，共找到${skuList.length}个SKU`,
+      }
+    },
+  },
+
+  // 分页查询SKU列表API
+  {
+    url: '/api/product/sku/listByPage',
+    method: 'get',
+    response: (request: any): any => {
+      // 生成更多SKU数据以实现分页效果
+      // 为不同的spuId生成SKU数据，增加数据多样性
+      const additionalSkus = [
+        ...generateRandomSkuData(1, 5), // 为spuId=1生成5个SKU
+        ...generateRandomSkuData(2, 8), // 为spuId=2生成8个SKU
+        ...generateRandomSkuData(3, 10), // 为spuId=3生成10个SKU
+        ...generateRandomSkuData(4, 7), // 为spuId=4生成7个SKU
+      ]
+
+      // 将生成的额外数据添加到mockSkuList中
+      mockSkuList.push(...additionalSkus)
+      // 获取查询参数
+      const query = request.query || {}
+      const pageNum = query.pageNum ? Number(query.pageNum) : 1
+      const pageSize = query.pageSize ? Number(query.pageSize) : 10
+
+      // 验证分页参数
+      if (pageNum < 1 || pageSize < 1 || pageSize > 100) {
+        return {
+          code: 400,
+          data: null,
+          message: '参数错误：页码必须大于0，每页条数必须在1-100之间',
+        }
+      }
+
+      // 获取总数据量
+      const total = mockSkuList.length
+
+      // 计算分页数据
+      const startIndex = (pageNum - 1) * pageSize
+      const endIndex = startIndex + pageSize
+      const paginatedData = mockSkuList.slice(startIndex, endIndex)
+
+      // 计算总页数
+      const pages = Math.ceil(total / pageSize)
+
+      // 返回符合RestfulRes<queryByPageRes<SkuData[]>>格式的响应
+      return {
+        code: 200,
+        data: {
+          records: paginatedData, // 当前页数据列表
+          total: total, // 总记录数
+          pageNum: pageNum, // 当前页码
+          pageSize: pageSize, // 每页记录数
+          pages: pages, // 总页数
+        },
+        message: `分页查询成功，共${total}条记录`,
       }
     },
   },
