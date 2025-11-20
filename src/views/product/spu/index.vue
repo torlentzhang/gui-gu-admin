@@ -12,6 +12,8 @@ import {
 // 引入仓库
 import { useSpuStore } from '@/store/modules/spu'
 import { useCategoryStore } from '@/store/modules/category'
+// 引入api
+import { reqShowSkuList } from '@/api/product/sku'
 // 引入子组件
 import YunSpuForm from './YunSpuForm.vue'
 import YunSkuForm from './YunSkuForm.vue'
@@ -84,8 +86,11 @@ const handleEdit = (row: SpuData) => {
   })
 }
 // 点击查看SKU列表的回调函数
-const handleSkuList = () => {
-  console.log('查看SKU列表')
+const handleSkuList = async (spuId: number) => {
+  const res = await reqShowSkuList(spuId)
+  if (res.code === 200) {
+    console.log(res)
+  }
 }
 // 点击删除SPU的回调函数
 const handleDelete = () => {
@@ -124,7 +129,7 @@ defineOptions({ name: 'YunSPU' })
           <template #default="scope">
             <el-button type="success" @click="handleAddSku(scope.row)">添加SKU</el-button>
             <el-button type="primary" @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button type="info" @click="handleSkuList">SKU列表</el-button>
+            <el-button type="info" @click="handleSkuList(scope.row.id)">SKU列表</el-button>
             <el-button type="danger" @click="handleDelete">删除</el-button>
           </template>
         </el-table-column>

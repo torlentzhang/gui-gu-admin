@@ -7,7 +7,7 @@
     "dev": "vite --mode dev --open",
     "build": "vue-tsc && vite build",
     "build:test": "vue-tsc -b && vite build --mode test",
-    "build:prod": "vue-tsc -b && vite build --mode production",
+    "build:dev": "vue-tsc -b && vite build --mode dev",
     "preview": "vite preview",
     "lint": "eslint src",
     "fix": "eslint --fix src",

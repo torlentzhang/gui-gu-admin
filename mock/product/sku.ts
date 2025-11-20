@@ -1,295 +1,200 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { MockMethod } from 'vite-plugin-mock'
 
-// 生成随机SKU ID
-const generateSkuId = (): number => {
-  return 100000 + Math.floor(Math.random() * 900000)
-}
-
-// 生成随机价格
-const generatePrice = (min: number = 99, max: number = 9999): number => {
-  return Math.floor(Math.random() * (max - min + 1)) + min
-}
-
-// 生成随机重量（克）
-const generateWeight = (min: number = 10, max: number = 5000): number => {
-  return Math.floor(Math.random() * (max - min + 1)) + min
-}
-
-// 生成SKU描述
-const generateSkuDescription = (spuName: string, specs: string[]): string => {
-  return `${spuName} - ${specs.join('、')}。高品质材料精心打造，经久耐用。`
-}
-
-// 生成SKU图片URL
-const generateSkuImgUrl = (): string => {
-  // 模拟的图片URL集合
-  const imgUrls = [
-    'https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg',
-    'https://fuss10.elemecdn.com/b/6c/3f35396d3632a30672be09a794836jpeg.jpeg',
-    'https://fuss10.elemecdn.com/8/27/f01c15bb73e1ef3793e64e6b7bbccjpeg.jpeg',
-    'https://fuss10.elemecdn.com/1/8e/aeffeb4de74e2fde4bd74fc7b4486jpeg.jpeg',
-    'https://fuss10.elemecdn.com/c/6c/b355a4aea4ba61473a1e86b521b1fjpeg.jpeg',
-  ]
-  return imgUrls[Math.floor(Math.random() * imgUrls.length)]
-}
-
-// 模拟SKU数据列表
-const mockSkuList: any[] = [
-  // 智能手机SKU示例
+// 定义SKU模拟数据列表
+const mockSkuList: any = [
   {
-    id: 100001,
-    category3Id: 10101,
-    spuId: 1001,
+    id: 1,
+    category3Id: 1,
+    spuId: 1,
     tmId: 1,
-    skuName: 'iPhone 15 暗夜紫 256GB',
-    price: 6999,
-    weight: 171,
-    description: 'iPhone 15 暗夜紫 256GB，全新设计，A17 Pro芯片，支持USB-C接口。',
-    skuImgUrl: 'https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg',
+    skuName: 'iPhone 15 Pro 256GB 原色钛金属',
+    price: 9999,
+    weight: 187,
+    description: 'Apple最新旗舰手机，搭载A17 Pro芯片',
+    skuImgUrl: 'https://picsum.photos/seed/sku1/300/300',
     skuAttrIdList: [
-      { attrId: 1001, attrValueId: 1 },
-      { attrId: 1002, attrValueId: 1 },
-      { attrId: 1003, attrValueId: 1 },
-      { attrId: 1004, attrValueId: 2 },
+      { attrId: 1, attrValueId: 1 },
+      { attrId: 2, attrValueId: 2 },
     ],
     skuSaleAttrIdList: [
       { SaleAttrId: 1, SaleAttrValueId: 1 },
-      { SaleAttrId: 4, SaleAttrValueId: 2 },
+      { SaleAttrId: 2, SaleAttrValueId: 2 },
     ],
   },
   {
-    id: 100002,
-    category3Id: 10101,
-    spuId: 1001,
+    id: 2,
+    category3Id: 1,
+    spuId: 1,
     tmId: 1,
-    skuName: 'iPhone 15 星耀白 128GB',
-    price: 5999,
-    weight: 171,
-    description: 'iPhone 15 星耀白 128GB，全新设计，A17 Pro芯片，支持USB-C接口。',
-    skuImgUrl: 'https://fuss10.elemecdn.com/b/6c/3f35396d3632a30672be09a794836jpeg.jpeg',
+    skuName: 'iPhone 15 Pro 512GB 原色钛金属',
+    price: 11999,
+    weight: 187,
+    description: 'Apple最新旗舰手机，搭载A17 Pro芯片',
+    skuImgUrl: 'https://picsum.photos/seed/sku2/300/300',
     skuAttrIdList: [
-      { attrId: 1001, attrValueId: 1 },
-      { attrId: 1002, attrValueId: 1 },
-      { attrId: 1003, attrValueId: 3 },
-      { attrId: 1004, attrValueId: 1 },
-    ],
-    skuSaleAttrIdList: [
-      { SaleAttrId: 1, SaleAttrValueId: 3 },
-      { SaleAttrId: 4, SaleAttrValueId: 1 },
-    ],
-  },
-  // 蓝牙耳机SKU示例
-  {
-    id: 100003,
-    category3Id: 10201,
-    spuId: 1002,
-    tmId: 2,
-    skuName: 'AirPods Pro 2 白色 主动降噪',
-    price: 1899,
-    weight: 5,
-    description: 'AirPods Pro 2 白色，主动降噪功能，空间音频，更长续航。',
-    skuImgUrl: 'https://fuss10.elemecdn.com/8/27/f01c15bb73e1ef3793e64e6b7bbccjpeg.jpeg',
-    skuAttrIdList: [
-      { attrId: 1101, attrValueId: 1 },
-      { attrId: 1102, attrValueId: 1 },
-      { attrId: 1103, attrValueId: 1 },
-      { attrId: 1104, attrValueId: 3 },
+      { attrId: 1, attrValueId: 1 },
+      { attrId: 2, attrValueId: 3 },
     ],
     skuSaleAttrIdList: [
       { SaleAttrId: 1, SaleAttrValueId: 1 },
-      { SaleAttrId: 7, SaleAttrValueId: 1 },
-    ],
-  },
-  // 轻薄本SKU示例
-  {
-    id: 100004,
-    category3Id: 20101,
-    spuId: 1003,
-    tmId: 3,
-    skuName: 'MacBook Pro 14英寸 M3 Pro 16GB 512GB',
-    price: 16999,
-    weight: 1600,
-    description: 'MacBook Pro 14英寸，搭载M3 Pro芯片，16GB内存，512GB SSD，专业级性能。',
-    skuImgUrl: 'https://fuss10.elemecdn.com/1/8e/aeffeb4de74e2fde4bd74fc7b4486jpeg.jpeg',
-    skuAttrIdList: [
-      { attrId: 2001, attrValueId: 5 },
-      { attrId: 2002, attrValueId: 3 },
-      { attrId: 2003, attrValueId: 2 },
-      { attrId: 2004, attrValueId: 2 },
-    ],
-    skuSaleAttrIdList: [
-      { SaleAttrId: 2, SaleAttrValueId: 1 },
-      { SaleAttrId: 3, SaleAttrValueId: 2 },
-      { SaleAttrId: 4, SaleAttrValueId: 2 },
+      { SaleAttrId: 2, SaleAttrValueId: 2 },
     ],
   },
 ]
 
-// Mock API配置
-export default [
-  // 添加SKU接口
+// 生成SKU图片URL
+const generateSkuImageUrl = (skuId: number) => {
+  return `https://picsum.photos/seed/sku${skuId}/300/300`
+}
+
+// 生成唯一的SKU ID
+const generateSkuId = (): number => {
+  if (mockSkuList.length === 0) return 1
+  return Math.max(...mockSkuList.map((sku) => Number(sku.id))) + 1
+}
+
+// 随机生成SKU数据的辅助函数
+const generateRandomSkuData = (spuId: number, count: number) => {
+  const randomNames = ['标准版', '高配版', '尊享版']
+  const randomColors = ['黑色', '白色', '银色', '蓝色', '紫色']
+  const randomStorages = ['128GB', '256GB', '512GB', '1TB']
+  const generatedSkus = []
+
+  for (let i = 0; i < count; i++) {
+    const randomName = randomNames[i % randomNames.length]
+    const randomColor = randomColors[Math.floor(Math.random() * randomColors.length)]
+    const randomStorage = randomStorages[Math.floor(Math.random() * randomStorages.length)]
+    const randomPrice = Math.floor(5000 + Math.random() * 15000)
+    const randomWeight = Math.floor(150 + Math.random() * 100)
+
+    const newSkuId = generateSkuId()
+    const newSku = {
+      id: newSkuId,
+      category3Id: Math.floor(1 + Math.random() * 10),
+      spuId: spuId,
+      tmId: Math.floor(1 + Math.random() * 5),
+      skuName: `${randomName} ${randomColor} ${randomStorage}`,
+      price: randomPrice,
+      weight: randomWeight,
+      description: `随机生成的${randomName}产品描述`,
+      skuImgUrl: `https://picsum.photos/seed/sku${newSkuId}/300/300`,
+      skuAttrIdList: [
+        {
+          attrId: Math.floor(1 + Math.random() * 5),
+          attrValueId: Math.floor(1 + Math.random() * 10),
+        },
+        {
+          attrId: Math.floor(6 + Math.random() * 5),
+          attrValueId: Math.floor(11 + Math.random() * 10),
+        },
+      ],
+      skuSaleAttrIdList: [
+        {
+          SaleAttrId: Math.floor(1 + Math.random() * 3),
+          SaleAttrValueId: Math.floor(1 + Math.random() * 5),
+        },
+        {
+          SaleAttrId: Math.floor(4 + Math.random() * 3),
+          SaleAttrValueId: Math.floor(6 + Math.random() * 5),
+        },
+      ],
+    }
+
+    generatedSkus.push(newSku)
+  }
+
+  return generatedSkus
+}
+
+// SPU相关的Mock接口
+const mock: MockMethod[] = [
+  // 新增SKU数据API
   {
     url: '/api/product/sku/add',
     method: 'post',
-    response: ({ body }) => {
+    response: (request: any): any => {
+      const skuData = request.body
       // 验证必填字段
-      if (!body || !body.category3Id || !body.spuId || !body.tmId) {
+      const requiredFields = [
+        'category3Id',
+        'spuId',
+        'tmId',
+        'skuName',
+        'price',
+        'weight',
+        'description',
+        'skuImgUrl',
+      ]
+      const missingFields = requiredFields.filter((field) => !skuData[field])
+      if (missingFields.length > 0) {
         return {
           code: 400,
-          message: '缺少必要的请求参数',
           data: null,
+          message: `参数错误：缺少必填字段 ${missingFields.join(', ')}`,
         }
       }
-
-      // 创建新的SKU数据
-      const newSku = {
-        id: generateSkuId(),
-        category3Id: Number(body.category3Id),
-        spuId: Number(body.spuId),
-        tmId: Number(body.tmId),
-        skuName: body.skuName || '未命名SKU',
-        price: body.price || generatePrice(),
-        weight: body.weight || generateWeight(),
-        description: body.description || generateSkuDescription(body.skuName || '未命名SKU', []),
-        skuImgUrl: body.skuImgUrl || generateSkuImgUrl(),
-        skuAttrIdList: body.skuAttrIdList || [],
-        skuSaleAttrIdList: body.skuSaleAttrIdList || [],
+      const newSkuId = generateSkuId()
+      // 转换数据类型并创建新的SKU对象
+      const newSku: any = {
+        ...skuData,
+        id: newSkuId,
+        category3Id: Number(skuData.category3Id),
+        spuId: Number(skuData.spuId),
+        tmId: Number(skuData.tmId),
+        price: Number(skuData.price),
+        weight: Number(skuData.weight),
+        skuImgUrl: skuData.skuImgUrl || generateSkuImageUrl(newSkuId),
+        skuAttrIdList: Array.isArray(skuData.skuAttrIdList) ? skuData.skuAttrIdList : [],
+        skuSaleAttrIdList: Array.isArray(skuData.skuSaleAttrIdList)
+          ? skuData.skuSaleAttrIdList
+          : [],
       }
-
-      // 将新SKU添加到模拟数据列表
-      mockSkuList.push(newSku)
-
-      // 返回成功响应
+      // 添加到模拟数据中
+      mockSkuList.unshift(newSku)
+      // 返回符合RestfulRes格式的响应
       return {
         code: 200,
-        message: '添加成功',
         data: newSku,
+        message: '新增SKU成功',
       }
     },
   },
 
-  // 根据SPU ID获取SKU列表
+  // 查询SKU列表API
   {
-    url: '/api/product/sku/list/:spuId',
+    url: '/api/product/sku/list(\\d+)',
     method: 'get',
-    response: ({ query }) => {
-      const spuId = Number(query.spuId)
-      const skuList = mockSkuList.filter((sku) => sku.spuId === spuId)
+    response: (request: any): any => {
+      // 从URL中提取spuId
+      const spuIdMatch = request.url.match(/list(\d+)/)
+      if (!spuIdMatch) {
+        return {
+          code: 400,
+          data: null,
+          message: '参数错误：无效的URL格式',
+        }
+      }
+      const spuId = Number(spuIdMatch[1])
+      // 过滤出该SPU对应的SKU列表
+      let skuList = mockSkuList.filter((sku) => Number(sku.spuId) === spuId)
 
+      // 如果SKU列表为空，随机生成三条数据
+      if (skuList.length === 0) {
+        const generatedSkus = generateRandomSkuData(spuId, 3)
+        // 将生成的数据添加到mockSkuList中
+        mockSkuList.push(...generatedSkus)
+        skuList = generatedSkus
+      }
+
+      // 返回符合RestfulRes格式的响应
       return {
         code: 200,
-        message: '查询成功',
         data: skuList,
+        message: `查询成功，共找到${skuList.length}个SKU`,
       }
     },
   },
+]
 
-  // 上架SKU
-  {
-    url: '/api/product/sku/onSale/:skuId',
-    method: 'get',
-    response: ({ query }) => {
-      const skuId = Number(query.skuId)
-      const skuIndex = mockSkuList.findIndex((sku) => sku.id === skuId)
-
-      if (skuIndex === -1) {
-        return {
-          code: 404,
-          message: 'SKU不存在',
-          data: null,
-        }
-      }
-
-      // 模拟上架操作
-      mockSkuList[skuIndex].isOnSale = 1
-
-      return {
-        code: 200,
-        message: '上架成功',
-        data: null,
-      }
-    },
-  },
-
-  // 下架SKU
-  {
-    url: '/api/product/sku/cancelSale/:skuId',
-    method: 'get',
-    response: ({ query }) => {
-      const skuId = Number(query.skuId)
-      const skuIndex = mockSkuList.findIndex((sku) => sku.id === skuId)
-
-      if (skuIndex === -1) {
-        return {
-          code: 404,
-          message: 'SKU不存在',
-          data: null,
-        }
-      }
-
-      // 模拟下架操作
-      mockSkuList[skuIndex].isOnSale = 0
-
-      return {
-        code: 200,
-        message: '下架成功',
-        data: null,
-      }
-    },
-  },
-
-  // 删除SKU
-  {
-    url: '/api/product/sku/delete/:skuId',
-    method: 'delete',
-    response: ({ query }) => {
-      const skuId = Number(query.skuId)
-      const skuIndex = mockSkuList.findIndex((sku) => sku.id === skuId)
-
-      if (skuIndex === -1) {
-        return {
-          code: 404,
-          message: 'SKU不存在',
-          data: null,
-        }
-      }
-
-      // 从列表中删除SKU
-      mockSkuList.splice(skuIndex, 1)
-
-      return {
-        code: 200,
-        message: '删除成功',
-        data: null,
-      }
-    },
-  },
-
-  // 根据SKU ID获取SKU详情
-  {
-    url: '/api/product/sku/get/:skuId',
-    method: 'get',
-    response: ({ query }) => {
-      const skuId = Number(query.skuId)
-      const sku = mockSkuList.find((sku) => sku.id === skuId)
-
-      if (!sku) {
-        return {
-          code: 404,
-          message: 'SKU不存在',
-          data: null,
-        }
-      }
-
-      return {
-        code: 200,
-        message: '查询成功',
-        data: sku,
-      }
-    },
-  },
-] as MockMethod[]
-
-// 导出mock数据，供其他模块使用
-export { mockSkuList }
+export default mock

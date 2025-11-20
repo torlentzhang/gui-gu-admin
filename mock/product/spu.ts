@@ -264,7 +264,7 @@ function createSpuSaleAttrs(spuId: number): any[] {
 }
 
 // 创建SPU列表
-const spuList = createSpuList()
+export const spuList = createSpuList()
 
 // 为每个SPU创建销售属性列表
 const spuSaleAttrMap: any = new Map()

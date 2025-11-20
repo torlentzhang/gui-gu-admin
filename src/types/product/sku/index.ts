@@ -37,3 +37,4 @@ export interface skuData {
 
 // 响应接口定义
 export type AddSkuResponse = RestfulRes<skuData> // 添加SKU的响应类型，成功响应数据包含skuData
+export type SkuListResponse = RestfulRes<skuData[]> // 获取SKU列表的响应类型，成功响应数据包含skuData列表
