@@ -38,6 +38,6 @@ export interface SkuData {
 // 响应接口定义
 export type AddSkuResponse = RestfulRes<SkuData> // 添加SKU的响应类型，成功响应数据包含SkuData
 export type SkuListResponse = RestfulRes<SkuData[]> // 获取SKU列表的响应类型，成功响应数据包含SkuData列表
-export type SkuListByPageResponse = RestfulRes<queryByPageRes<SkuData[]>> // 获取分页SKU列表的响应类型，成功响应数据包含SkuData列表
+export type SkuListByPageResponse = RestfulRes<queryByPageRes<SkuData>> // 获取分页SKU列表的响应类型，成功响应数据包含SkuData列表
 
 export type ShowSkuListByPageReq = queryByPageReq // 获取分页SKU列表的请求类型，包含分页参数
