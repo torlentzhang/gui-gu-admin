@@ -14,6 +14,7 @@ import YunPagination from '@/components/YunElement/YunPagination.vue'
 const pageParams = reactive({ pageNum: 1, pageSize: 3 }) // 定义分页参数，初始值为第1页，每页3条数据
 const skuList = ref<SkuData[]>([]) // 定义SKU列表，初始值为空数组
 let total = ref(0) // 定义总记录数，初始值为0
+let isShowDrawer = ref(false) // 定义是否显示抽屉，初始值为false
 
 // 定义获取SKU列表的函数
 const getSkuList = async () => {
@@ -53,6 +54,12 @@ const handleOffSale = async (row: SkuData) => {
   getSkuList()
 }
 
+// 定义详情函数
+const showSkuDetail = (row: SkuData) => {
+  isShowDrawer.value = true
+  console.log(row)
+}
+
 defineOptions({ name: 'YunSKU' })
 </script>
 
@@ -90,7 +97,7 @@ defineOptions({ name: 'YunSKU' })
               下架
             </el-button>
             <el-button type="primary" size="small">编辑</el-button>
-            <el-button type="primary" size="small">详情</el-button>
+            <el-button type="primary" size="small" @click="showSkuDetail(row)">详情</el-button>
             <el-button type="danger" size="small">删除</el-button>
           </template>
         </el-table-column>
@@ -103,7 +110,59 @@ defineOptions({ name: 'YunSKU' })
         />
       </template>
     </el-card>
+    <el-drawer v-model="isShowDrawer" :direction="'rtl'">
+      <template #header>
+        <h4>商品详情</h4>
+      </template>
+      <template #default>
+        <el-row>
+          <el-col :span="8">商品名称：</el-col>
+          <el-col :span="16">333</el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="8">商品价格：</el-col>
+          <el-col :span="16">333</el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="8">商品属性：</el-col>
+          <el-col :span="16">
+            <el-tag type="primary" v-for="item in 10" :key="item">{{ item }}</el-tag>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="8">商品销售属性：</el-col>
+          <el-col :span="16">
+            <el-tag type="primary" v-for="item in 10" :key="item">{{ item }}</el-tag>
+          </el-col>
+        </el-row>
+        <el-row>
+          <el-col :span="8">商品描述：</el-col>
+          <el-col :span="16">333</el-col>
+        </el-row>
+        <el-carousel :interval="4000" type="card" height="200px" style="margin: 50px">
+          <el-carousel-item v-for="item in 6" :key="item">
+            <h3 text="2xl" justify="center">{{ item }}</h3>
+          </el-carousel-item>
+        </el-carousel>
+      </template>
+    </el-drawer>
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.el-carousel__item h3 {
+  color: #475669;
+  opacity: 0.75;
+  line-height: 200px;
+  margin: 0;
+  text-align: center;
+}
+
+.el-carousel__item:nth-child(2n) {
+  background-color: #99a9bf;
+}
+
+.el-carousel__item:nth-child(2n + 1) {
+  background-color: #d3dce6;
+}
+</style>

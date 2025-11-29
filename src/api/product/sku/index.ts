@@ -7,10 +7,14 @@ import type {
   SkuListResponse,
   SkuListByPageResponse,
   ShowSkuListByPageReq,
+  SkuDataResponse,
+  DeleteSkuResponse,
 } from '@/types/product/sku'
 
 enum API {
   ADD_SKU = '/product/sku/add',
+  GET_SKU_DATA = '/product/sku/SkuData',
+  DELETE_SKU = '/product/sku/delete',
   SHOW_SKU_LIST = '/product/sku/list',
   SHOW_SKU_LIST_BY_PAGE = '/product/sku/listByPage',
   ON_SALE = '/product/sku/onSale',
@@ -62,4 +66,22 @@ export const reqOnSale = (skuId: number) => {
  */
 export const reqOffSale = (skuId: number) => {
   return request.put<void, OffSaleReq>(API.OFF_SALE + skuId)
+}
+
+/**
+ * 获取skuData
+ * @param skuId SKU ID
+ * @returns skuData
+ */
+export const reqGetSkuData = (skuId: number) => {
+  return request.get<void, SkuDataResponse>(API.GET_SKU_DATA + skuId)
+}
+
+/**
+ * 删除SKU
+ * @param skuId SKU ID
+ * @returns 删除结果
+ */
+export const reqDeleteSku = (skuId: number) => {
+  return request.delete<void, DeleteSkuResponse>(API.DELETE_SKU + skuId)
 }

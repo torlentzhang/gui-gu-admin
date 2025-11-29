@@ -44,6 +44,8 @@ export interface SkuData {
 export type AddSkuResponse = RestfulRes<SkuData> // 添加SKU的响应类型，成功响应数据包含SkuData
 export type SkuListResponse = RestfulRes<SkuData[]> // 获取SKU列表的响应类型，成功响应数据包含SkuData列表
 export type SkuListByPageResponse = RestfulRes<queryByPageRes<SkuData>> // 获取分页SKU列表的响应类型，成功响应数据包含SkuData列表
-export type ShowSkuListByPageReq = queryByPageReq // 获取分页SKU列表的请求类型，包含分页参数
-export type OnSaleReq = RestfulRes<SkuSaleStatus> // 上架sku的请求类型，成功响应数据包含SkuSaleStatus
-export type OffSaleReq = RestfulRes<SkuSaleStatus> // 下架sku的请求类型，成功响应数据包含SkuSaleStatus
+export type ShowSkuListByPageReq = queryByPageReq // 获取分页SKU列表的请求类型，包含分页参数,响应数据包含SkuData列表
+export type OnSaleReq = RestfulRes<SkuSaleStatus> // 上架sku的响应类型，成功响应数据包含SkuSaleStatus
+export type OffSaleReq = RestfulRes<SkuSaleStatus> // 下架sku的响应类型，成功响应数据包含SkuSaleStatus
+export type SkuDataResponse = RestfulRes<SkuData> // 获取SKU数据的响应类型，成功响应数据包含SkuData
+export type DeleteSkuResponse = RestfulRes<void> // 删除SKU的响应类型，成功响应数据为空

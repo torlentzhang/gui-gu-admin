@@ -14,6 +14,8 @@ const mockSkuList: any = [
     description: 'Apple最新旗舰手机，搭载A17 Pro芯片',
     skuImgUrl: 'https://picsum.photos/seed/sku1/300/300',
     skuSaleStatus: 1, // 1: 上架, 2: 下架
+    skuAttrList: ['手机', 'Apple'],
+    skuSaleAttrList: ['暗夜紫', '曜金黑', '星耀白', '碧海青', '樱花粉'],
   },
   {
     id: 2,
@@ -26,6 +28,8 @@ const mockSkuList: any = [
     description: 'Apple最新旗舰手机，搭载A17 Pro芯片',
     skuImgUrl: 'https://picsum.photos/seed/sku2/300/300',
     skuSaleStatus: 2, // 1: 上架, 2: 下架
+    skuAttrList: ['手机', 'Apple'],
+    skuSaleAttrList: ['128GB', '256GB', '512GB'],
   },
 ]
 
@@ -284,6 +288,74 @@ const mock: MockMethod[] = [
           skuSaleStatus: 2,
         },
         message: 'SKU下架成功',
+      }
+    },
+  },
+
+  // 获取SKU数据API
+  {
+    url: '/api/product/sku/SkuData(\\d+)',
+    method: 'get',
+    response: (request: any): any => {
+      // 从URL中提取skuId
+      const skuIdMatch = request.url.match(/SkuData(\d+)/)
+      if (!skuIdMatch) {
+        return {
+          code: 400,
+          data: null,
+          message: '参数错误：无效的URL格式',
+        }
+      }
+      const skuId = Number(skuIdMatch[1])
+      // 查找SKU
+      const sku = mockSkuList.find((sku) => Number(sku.id) === skuId)
+      if (!sku) {
+        return {
+          code: 404,
+          data: null,
+          message: 'SKU不存在',
+        }
+      }
+      // 返回SKU数据
+      return {
+        code: 200,
+        data: sku,
+        message: '获取SKU数据成功',
+      }
+    },
+  },
+
+  // 删除SKU API
+  {
+    url: '/api/product/sku/delete(\\d+)',
+    method: 'delete',
+    response: (request: any): any => {
+      // 从URL中提取skuId
+      const skuIdMatch = request.url.match(/delete(\d+)/)
+      if (!skuIdMatch) {
+        return {
+          code: 400,
+          data: null,
+          message: '参数错误：无效的URL格式',
+        }
+      }
+      const skuId = Number(skuIdMatch[1])
+      // 查找SKU索引
+      const skuIndex = mockSkuList.findIndex((sku) => Number(sku.id) === skuId)
+      if (skuIndex === -1) {
+        return {
+          code: 404,
+          data: null,
+          message: 'SKU不存在',
+        }
+      }
+      // 删除SKU
+      mockSkuList.splice(skuIndex, 1)
+      // 返回响应
+      return {
+        code: 200,
+        data: null,
+        message: '删除SKU成功',
       }
     },
   },
