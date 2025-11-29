@@ -13,6 +13,7 @@ const mockSkuList: any = [
     weight: 187,
     description: 'Apple最新旗舰手机，搭载A17 Pro芯片',
     skuImgUrl: 'https://picsum.photos/seed/sku1/300/300',
+    skuSaleStatus: 1, // 1: 上架, 2: 下架
   },
   {
     id: 2,
@@ -24,6 +25,7 @@ const mockSkuList: any = [
     weight: 187,
     description: 'Apple最新旗舰手机，搭载A17 Pro芯片',
     skuImgUrl: 'https://picsum.photos/seed/sku2/300/300',
+    skuSaleStatus: 2, // 1: 上架, 2: 下架
   },
 ]
 
@@ -63,6 +65,7 @@ const generateRandomSkuData = (spuId: number, count: number) => {
       weight: randomWeight,
       description: `随机生成的${randomName}产品描述`,
       skuImgUrl: `https://picsum.photos/seed/sku${newSkuId}/300/300`,
+      skuSaleStatus: Math.random() > 0.5 ? 1 : 2, // 随机设置上架或下架状态
     }
     generatedSkus.push(newSku)
   }
@@ -107,6 +110,7 @@ const mock: MockMethod[] = [
         price: Number(skuData.price),
         weight: Number(skuData.weight),
         skuImgUrl: skuData.skuImgUrl || generateSkuImageUrl(newSkuId),
+        skuSaleStatus: skuData.skuSaleStatus || 1, // 默认上架状态
       }
       // 添加到模拟数据中
       mockSkuList.unshift(newSku)
@@ -208,6 +212,78 @@ const mock: MockMethod[] = [
           pages: pages, // 总页数
         },
         message: `分页查询成功，共${total}条记录`,
+      }
+    },
+  },
+  // SKU上架API
+  {
+    url: '/api/product/sku/onSale(\\d+)',
+    method: 'put',
+    response: (request: any): any => {
+      // 从URL中提取skuId
+      const skuIdMatch = request.url.match(/onSale(\d+)/)
+      if (!skuIdMatch) {
+        return {
+          code: 400,
+          data: null,
+          message: '参数错误：无效的URL格式',
+        }
+      }
+      const skuId = Number(skuIdMatch[1])
+      // 查找SKU
+      const skuIndex = mockSkuList.findIndex((sku) => Number(sku.id) === skuId)
+      if (skuIndex === -1) {
+        return {
+          code: 404,
+          data: null,
+          message: 'SKU不存在',
+        }
+      }
+      // 更新上架状态
+      mockSkuList[skuIndex].skuSaleStatus = 1
+      // 返回响应
+      return {
+        code: 200,
+        data: {
+          skuSaleStatus: 1,
+        },
+        message: 'SKU上架成功',
+      }
+    },
+  },
+  // SKU下架API
+  {
+    url: '/api/product/sku/offSale(\\d+)',
+    method: 'put',
+    response: (request: any): any => {
+      // 从URL中提取skuId
+      const skuIdMatch = request.url.match(/offSale(\d+)/)
+      if (!skuIdMatch) {
+        return {
+          code: 400,
+          data: null,
+          message: '参数错误：无效的URL格式',
+        }
+      }
+      const skuId = Number(skuIdMatch[1])
+      // 查找SKU
+      const skuIndex = mockSkuList.findIndex((sku) => Number(sku.id) === skuId)
+      if (skuIndex === -1) {
+        return {
+          code: 404,
+          data: null,
+          message: 'SKU不存在',
+        }
+      }
+      // 更新下架状态
+      mockSkuList[skuIndex].skuSaleStatus = 2
+      // 返回响应
+      return {
+        code: 200,
+        data: {
+          skuSaleStatus: 2,
+        },
+        message: 'SKU下架成功',
       }
     },
   },

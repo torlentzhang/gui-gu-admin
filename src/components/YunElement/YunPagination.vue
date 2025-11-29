@@ -22,7 +22,7 @@ defineOptions({ name: 'YunPagination' })
 
 <template>
   <ElPagination
-    v-bind="{ ...props, ...$attrs }"
+    v-bind="{ ...$attrs, ...props }"
     ref="paginationRef"
     :layout="layout"
     :background="background"

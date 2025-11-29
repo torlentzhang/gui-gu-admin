@@ -2,6 +2,8 @@ import request from '@/utils/request'
 import type {
   SkuData,
   AddSkuResponse,
+  OnSaleReq,
+  OffSaleReq,
   SkuListResponse,
   SkuListByPageResponse,
   ShowSkuListByPageReq,
@@ -11,6 +13,8 @@ enum API {
   ADD_SKU = '/product/sku/add',
   SHOW_SKU_LIST = '/product/sku/list',
   SHOW_SKU_LIST_BY_PAGE = '/product/sku/listByPage',
+  ON_SALE = '/product/sku/onSale',
+  OFF_SALE = '/product/sku/offSale',
 }
 
 /**
@@ -42,4 +46,20 @@ export const reqShowSkuListByPage = (data: ShowSkuListByPageReq) => {
   return request.get<ShowSkuListByPageReq, SkuListByPageResponse>(API.SHOW_SKU_LIST_BY_PAGE, {
     params: { ...data },
   })
+}
+/**
+ * 上架SKU
+ * @param skuId SKU ID
+ * @returns 上架结果
+ */
+export const reqOnSale = (skuId: number) => {
+  return request.put<void, OnSaleReq>(API.ON_SALE + skuId)
+}
+/**
+ * 下架SKU
+ * @param skuId SKU ID
+ * @returns 下架结果
+ */
+export const reqOffSale = (skuId: number) => {
+  return request.put<void, OffSaleReq>(API.OFF_SALE + skuId)
 }
