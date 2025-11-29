@@ -3,7 +3,7 @@ import { reactive, watch, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入api
 import { reqShowSkuListByPage } from '@/api/product/sku'
-import { reqOnSale, reqOffSale, reqGetSkuData } from '@/api/product/sku'
+import { reqOnSale, reqOffSale, reqGetSkuData, reqDeleteSku } from '@/api/product/sku'
 // 引入类型
 import type { SkuData } from '@/types/product/sku'
 // 引入枚举
@@ -67,6 +67,17 @@ const showSkuDetail = async (row: SkuData) => {
   }
 }
 
+// 点击删除按钮的回调
+const handleDelete = async (row: SkuData) => {
+  const res = await reqDeleteSku(row.id as number)
+  if (res.code === 200) {
+    ElMessage.success('删除成功')
+  } else {
+    ElMessage.error(res.message || '删除失败')
+  }
+  getSkuList()
+}
+
 defineOptions({ name: 'YunSKU' })
 </script>
 
@@ -105,7 +116,7 @@ defineOptions({ name: 'YunSKU' })
             </el-button>
             <el-button type="primary" size="small">编辑</el-button>
             <el-button type="primary" size="small" @click="showSkuDetail(row)">详情</el-button>
-            <el-button type="danger" size="small">删除</el-button>
+            <el-button type="danger" size="small" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
