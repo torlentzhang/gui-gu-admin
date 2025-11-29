@@ -38,6 +38,8 @@ export interface SkuData {
   skuImgUrl: string
   skuAttrIdList?: SkuAttrId[]
   skuSaleAttrIdList?: SkuSaleAttrId[]
+  skuAttrList?: SkuAttr[]
+  skuSaleAttrList?: SkuSaleAttr[]
 }
 
 // 响应接口定义

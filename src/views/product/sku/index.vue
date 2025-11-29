@@ -3,7 +3,7 @@ import { reactive, watch, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入api
 import { reqShowSkuListByPage } from '@/api/product/sku'
-import { reqOnSale, reqOffSale } from '@/api/product/sku'
+import { reqOnSale, reqOffSale, reqGetSkuData } from '@/api/product/sku'
 // 引入类型
 import type { SkuData } from '@/types/product/sku'
 // 引入枚举
@@ -15,6 +15,7 @@ const pageParams = reactive({ pageNum: 1, pageSize: 3 }) // 定义分页参数�
 const skuList = ref<SkuData[]>([]) // 定义SKU列表，初始值为空数组
 let total = ref(0) // 定义总记录数，初始值为0
 let isShowDrawer = ref(false) // 定义是否显示抽屉，初始值为false
+const skuDetail = ref<Partial<SkuData>>({}) // 定义SKU详情，初始值为空对象
 
 // 定义获取SKU列表的函数
 const getSkuList = async () => {
@@ -54,10 +55,16 @@ const handleOffSale = async (row: SkuData) => {
   getSkuList()
 }
 
-// 定义详情函数
-const showSkuDetail = (row: SkuData) => {
+// 点击详情按钮的回调
+const showSkuDetail = async (row: SkuData) => {
   isShowDrawer.value = true
-  console.log(row)
+  // 调用获取SKU数据的API
+  const res = await reqGetSkuData(row.id as number)
+  if (res.code === 200) {
+    Object.assign(skuDetail.value, res.data)
+  } else {
+    ElMessage.error(res.message || '获取SKU数据失败')
+  }
 }
 
 defineOptions({ name: 'YunSKU' })
@@ -117,30 +124,34 @@ defineOptions({ name: 'YunSKU' })
       <template #default>
         <el-row>
           <el-col :span="8">商品名称：</el-col>
-          <el-col :span="16">333</el-col>
+          <el-col :span="16">{{ skuDetail.skuName }}</el-col>
         </el-row>
         <el-row>
           <el-col :span="8">商品价格：</el-col>
-          <el-col :span="16">333</el-col>
+          <el-col :span="16">{{ skuDetail.price }}</el-col>
         </el-row>
         <el-row>
           <el-col :span="8">商品属性：</el-col>
           <el-col :span="16">
-            <el-tag type="primary" v-for="item in 10" :key="item">{{ item }}</el-tag>
+            <el-tag type="primary" v-for="(item, index) in skuDetail.skuAttrList" :key="index">
+              {{ item }}
+            </el-tag>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="8">商品销售属性：</el-col>
           <el-col :span="16">
-            <el-tag type="primary" v-for="item in 10" :key="item">{{ item }}</el-tag>
+            <el-tag type="primary" v-for="(item, index) in skuDetail.skuSaleAttrList" :key="index">
+              {{ item }}
+            </el-tag>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="8">商品描述：</el-col>
-          <el-col :span="16">333</el-col>
+          <el-col :span="16">{{ skuDetail.description }}</el-col>
         </el-row>
         <el-carousel :interval="4000" type="card" height="200px" style="margin: 50px">
-          <el-carousel-item v-for="item in 6" :key="item">
+          <el-carousel-item v-for="item in 3" :key="item">
             <h3 text="2xl" justify="center">{{ item }}</h3>
           </el-carousel-item>
         </el-carousel>
