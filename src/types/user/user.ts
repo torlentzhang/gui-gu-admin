@@ -1,3 +1,5 @@
+import type { RestfulRes } from '@/types/restfulApi'
+
 // 定义用户信息类型
 export interface UserInfo {
   userId: number
@@ -10,31 +12,13 @@ export interface UserInfo {
   routes: string[]
 }
 
+// restfulApi 定义的登录响应
+export type LoginResponse = RestfulRes<{ token?: string }> // 登录响应
+export type UserInfoResponse = RestfulRes<{ checkUser: UserInfo }> // 用户信息响应
+export type UserLoginoutResponse = RestfulRes<void> // 登出响应s
+
 // 登录请求
 export interface LoginRequest {
   username: string
   password: string
-}
-// 登录响应
-export type LoginResponse = {
-  code: number
-  data: {
-    token?: string
-    message?: string
-  }
-}
-// 用户信息响应
-export type UserInfoResponse = {
-  code: number
-  data: {
-    checkUser: UserInfo
-    message: string
-  }
-}
-// 登出响应
-export type UserLoginoutResponse = {
-  code: number
-  data: {
-    message: string
-  }
 }

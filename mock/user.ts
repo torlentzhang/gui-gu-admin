@@ -44,7 +44,7 @@ export default [
       )
       //没有用户返回失败信息
       if (!checkUser) {
-        return { code: 201, data: { message: '账号或者密码不正确' } }
+        return { code: 201, data: null, message: '账号或者密码不正确' }
       }
 
       // 为用户生成UUID作为token
@@ -53,7 +53,7 @@ export default [
       userTokens.set(token, { ...checkUser, token })
 
       //返回成功信息和token
-      return { code: 200, data: { token } }
+      return { code: 200, data: { token }, message: '登录成功' }
     },
   },
   // 获取用户信息
@@ -67,10 +67,10 @@ export default [
       const checkUser = userTokens.get(token)
       //没有返回失败的信息
       if (!checkUser) {
-        return { code: 201, data: { message: '获取用户信息失败' } }
+        return { code: 201, data: null, message: '获取用户信息失败' }
       }
       //如果有返回成功信息
-      return { code: 200, data: { checkUser } }
+      return { code: 200, data: { checkUser }, message: '获取用户信息成功' }
     },
   },
   // 用户退出登录接口
@@ -87,10 +87,10 @@ export default [
 
       // 如果没有找到对应用户，仍然返回成功
       if (!checkUser) {
-        return { code: 201, data: { message: '获取用户信息失败' } }
+        return { code: 201, data: null, message: '获取用户信息失败' }
       }
       // 如果找到用户，返回退出成功的消息
-      return { code: 200, data: { message: '退出登录成功' } }
+      return { code: 200, data: null, message: '退出登录成功' }
     },
   },
 ]
