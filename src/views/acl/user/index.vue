@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import { reactive, ref, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 // 引入api
-import { getUserList } from '@/api/acl'
+import { getUserList, getUserData, addUser } from '@/api/acl'
 // 引入类型
 import type { UserData } from '@/types'
 // 引入自定义组件
@@ -13,7 +14,13 @@ const pageParams = reactive({
   pageSize: 3,
 })
 const userList = ref<UserData[]>([]) // 用户列表
+const userData = ref<UserData>({
+  name: '',
+  username: '',
+  password: '',
+})
 let total = ref(0) // 总记录数
+let isShowDrawer = ref(false)
 
 // 获取用户列表函数
 const getUserListData = async () => {
@@ -25,6 +32,33 @@ const getUserListData = async () => {
   console.log(userList.value)
 }
 
+// 点击添加用户的回调
+const handleAddUser = () => {
+  userData.value = {
+    name: '',
+    username: '',
+    password: '',
+  }
+  isShowDrawer.value = true
+}
+// 点击编辑用户的回调
+const handleEditUser = async (row: UserData) => {
+  isShowDrawer.value = true
+  const res = await getUserData(row.id as number)
+  console.log('点击编辑回调', res)
+  if (res.code === 200) {
+    userData.value = res.data
+  }
+}
+// 确认添加用户
+const confirmAddUser = async () => {
+  const res = await addUser(userData.value)
+  if (res.code === 200) {
+    isShowDrawer.value = false
+    getUserListData()
+    ElMessage.success('添加用户成功')
+  }
+}
 // 监听分页参数变化
 watch(
   () => pageParams,
@@ -51,7 +85,7 @@ defineOptions({ name: 'YunUser' })
       </el-form>
     </el-card>
     <el-card style="margin-top: 20px">
-      <el-button type="primary">添加用户</el-button>
+      <el-button type="primary" @click="handleAddUser">添加用户</el-button>
       <el-button type="danger">批量删除</el-button>
       <!-- 用户信息table -->
       <el-table border style="margin-top: 10px" :data="userList">
@@ -64,9 +98,9 @@ defineOptions({ name: 'YunUser' })
         <el-table-column label="创建时间" align="center" prop="createTime"></el-table-column>
         <el-table-column label="更新时间" align="center" prop="updateTime"></el-table-column>
         <el-table-column label="操作" align="center" width="200px">
-          <template #default>
+          <template #default="{ row }">
             <el-button type="primary" size="small">角色</el-button>
-            <el-button type="primary" size="small">编辑</el-button>
+            <el-button type="primary" size="small" @click="handleEditUser(row)">编辑</el-button>
             <el-button type="danger" size="small">删除</el-button>
           </template>
         </el-table-column>
@@ -80,6 +114,29 @@ defineOptions({ name: 'YunUser' })
         ></YunPagination>
       </template>
     </el-card>
+    <el-drawer v-model="isShowDrawer">
+      <template #title>
+        <span v-if="!userData.id">添加用户</span>
+        <span v-else>编辑用户</span>
+      </template>
+      <template #default>
+        <el-form label-width="80px">
+          <el-form-item label="姓名">
+            <el-input placeholder="请输入姓名" v-model="userData.name"></el-input>
+          </el-form-item>
+          <el-form-item label="用户名">
+            <el-input placeholder="请输入用户名" v-model="userData.username"></el-input>
+          </el-form-item>
+          <el-form-item label="用户密码">
+            <el-input placeholder="请输入用户密码" v-model="userData.password"></el-input>
+          </el-form-item>
+        </el-form>
+      </template>
+      <template #footer>
+        <el-button type="default" @click="isShowDrawer = false">取消</el-button>
+        <el-button type="primary" @click="confirmAddUser">确定</el-button>
+      </template>
+    </el-drawer>
   </div>
 </template>
 

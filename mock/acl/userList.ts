@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // 生成用户列表数据函数
 function createUserList() {
   const userNames = [
@@ -65,6 +66,79 @@ export default [
           total: userList.length,
           pageNum: pageNum,
           pageSize: pageSize,
+        },
+        message: 'success',
+      }
+    },
+  },
+  // 添加用户接口
+  {
+    url: '/api/acl/user/add',
+    method: 'post',
+    response: ({ body }: { body: any }) => {
+      // 生成新用户ID
+      const newId = Math.max(...userList.map((user) => user.id)) + 1
+      // 生成随机手机号
+      const randomPhone = `138${Math.floor(Math.random() * 100000000)
+        .toString()
+        .padStart(8, '0')}`
+      // 生成随机角色
+      const roleNames = ['超级管理员', '管理员', '普通用户', '游客']
+      const randomRole = roleNames[Math.floor(Math.random() * roleNames.length)]
+      // 创建新用户
+      const newUser = {
+        id: newId,
+        username: body.username,
+        password: body.password,
+        name: body.name,
+        phone: randomPhone,
+        roleName: randomRole,
+        createTime: new Date().toISOString(),
+        updateTime: new Date().toISOString(),
+      }
+      // 添加到用户列表
+      userList.push(newUser)
+      // 返回响应
+      return {
+        code: 200,
+        data: {
+          message: '添加用户成功',
+          ...newUser,
+        },
+        message: 'success',
+      }
+    },
+  },
+  // 根据ID获取用户详情接口
+  {
+    url: '/api/acl/user/data(\\d+)',
+    method: 'get',
+    response: (request: any) => {
+      // 从URL中提取用户ID
+      const match = request.url.match(/data(\d+)/)
+      if (!match) {
+        return {
+          code: 400,
+          data: null,
+          message: '无效的用户ID',
+        }
+      }
+      const userId = parseInt(match[1], 10)
+      // 查找用户
+      const user = userList.find((item) => item.id === userId)
+      if (!user) {
+        return {
+          code: 404,
+          data: null,
+          message: '用户不存在',
+        }
+      }
+      // 返回用户详情
+      return {
+        code: 200,
+        data: {
+          message: '获取用户详情成功',
+          ...user,
         },
         message: 'success',
       }
