@@ -1,10 +1,11 @@
 <script lang="ts" setup>
-import { reactive, ref, watch } from 'vue'
+import { reactive, ref, watch, useTemplateRef } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入api
 import { getUserList, getUserData, addUser, updateUser } from '@/api/acl'
 // 引入类型
 import type { UserData } from '@/types'
+import type { FormInstance, FormItemRule } from 'element-plus'
 // 引入自定义组件
 import YunPagination from '@/components/YunElement/YunPagination.vue'
 
@@ -13,13 +14,15 @@ const pageParams = reactive({
   pageNum: 1,
   pageSize: 3,
 })
-const idEdit = ref(false)
+const idEdit = ref(false) // 控制状态编辑和新增
+const searchParams = ref('')
 const userList = ref<UserData[]>([]) // 用户列表
 const userData = ref<UserData>({
   name: '',
   username: '',
   password: '',
 })
+const ElFormRef = useTemplateRef<FormInstance>('ElFormRef')
 let total = ref(0) // 总记录数
 let isShowDrawer = ref(false)
 
@@ -30,7 +33,6 @@ const getUserListData = async () => {
     total.value = res.data.total
     userList.value = res.data.records
   }
-  console.log(userList.value)
 }
 // 获取用户详情的函数
 const getUserDetail = async (id: number) => {
@@ -38,11 +40,16 @@ const getUserDetail = async (id: number) => {
   if (res.code === 200) {
     Object.assign(userData.value, res.data)
   }
-  console.log('userData.value', userData.value)
+}
+// 根据用户名查询用户函数
+const getUserBySearch = async () => {
+  console.log('后续添加根据用户名查询用户的功能')
 }
 
 // 点击添加用户的回调
 const handleAddUser = () => {
+  // 重置表单校验
+  ElFormRef.value?.clearValidate()
   idEdit.value = false
   userData.value = {
     name: '',
@@ -53,12 +60,16 @@ const handleAddUser = () => {
 }
 // 点击编辑用户的回调
 const handleEditUser = async (row: UserData) => {
+  // 重置表单校验
+  ElFormRef.value?.clearValidate()
   idEdit.value = true
   isShowDrawer.value = true
   getUserDetail(row.id as number)
 }
 // 点击确认的回调
 const handleConfirm = async () => {
+  // 校验表单
+  await ElFormRef.value?.validate()
   // 添加用户
   if (!idEdit.value) {
     const res = await addUser(userData.value)
@@ -79,6 +90,34 @@ const handleConfirm = async () => {
     }
   }
 }
+// 校验的回调函数
+const nameValidator: FormItemRule['validator'] = (_rule, value: string, callback) => {
+  if (value.trim().length > 4) {
+    callback()
+  } else {
+    callback(new Error('姓名长度不能小于5个字符'))
+  }
+}
+const usernameValidator: FormItemRule['validator'] = (_rule, value: string, callback) => {
+  if (value.trim().length > 4) {
+    callback()
+  } else {
+    callback(new Error('用户名长度不能小于5个字符'))
+  }
+}
+const passwordValidator: FormItemRule['validator'] = (_rule, value: string, callback) => {
+  if (value.trim().length > 4) {
+    callback()
+  } else {
+    callback(new Error('用户密码长度不能小于5个字符'))
+  }
+}
+// 表单校验的规则对象
+const rules = {
+  name: [{ required: true, trigger: 'blur', validator: nameValidator }],
+  username: [{ required: true, trigger: 'blur', validator: usernameValidator }],
+  password: [{ required: true, trigger: 'blur', validator: passwordValidator }],
+}
 // 监听分页参数变化
 watch(
   () => pageParams,
@@ -96,10 +135,10 @@ defineOptions({ name: 'YunUser' })
     <el-card style="height: 80px">
       <el-form :inline="true" class="search-form">
         <el-form-item label="用户名">
-          <el-input placeholder="请输入用户名"></el-input>
+          <el-input placeholder="请输入用户名" v-model="searchParams"></el-input>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary">搜索</el-button>
+          <el-button type="primary" @click="getUserBySearch">搜索</el-button>
           <el-button type="primary">重置</el-button>
         </el-form-item>
       </el-form>
@@ -140,14 +179,14 @@ defineOptions({ name: 'YunUser' })
         <span v-else>编辑用户</span>
       </template>
       <template #default>
-        <el-form label-width="80px">
-          <el-form-item label="姓名">
+        <el-form label-width="80px" :model="userData" :rules="rules" ref="ElFormRef">
+          <el-form-item label="姓名" prop="name">
             <el-input placeholder="请输入姓名" v-model="userData.name"></el-input>
           </el-form-item>
-          <el-form-item label="用户名">
+          <el-form-item label="用户名" prop="username">
             <el-input placeholder="请输入用户名" v-model="userData.username"></el-input>
           </el-form-item>
-          <el-form-item label="用户密码">
+          <el-form-item label="用户密码" prop="password">
             <el-input placeholder="请输入用户密码" v-model="userData.password"></el-input>
           </el-form-item>
         </el-form>
