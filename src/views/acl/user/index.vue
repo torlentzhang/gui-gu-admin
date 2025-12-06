@@ -5,7 +5,7 @@ import { ElMessage } from 'element-plus'
 import { getUserList, getUserData, addUser, updateUser } from '@/api/acl'
 // 引入类型
 import type { UserData } from '@/types'
-import type { FormInstance, FormItemRule } from 'element-plus'
+import type { FormInstance, FormItemRule, CheckboxValueType } from 'element-plus'
 // 引入自定义组件
 import YunPagination from '@/components/YunElement/YunPagination.vue'
 
@@ -25,6 +25,9 @@ const userData = ref<UserData>({
 const ElFormRef = useTemplateRef<FormInstance>('ElFormRef')
 let total = ref(0) // 总记录数
 let isShowDrawer = ref(false)
+let isShowRoleDrawer = ref(false)
+const checkAll = ref(false)
+const isIndeterminate = ref(false)
 
 // 获取用户列表函数
 const getUserListData = async () => {
@@ -45,7 +48,6 @@ const getUserDetail = async (id: number) => {
 const getUserBySearch = async () => {
   console.log('后续添加根据用户名查询用户的功能')
 }
-
 // 点击添加用户的回调
 const handleAddUser = () => {
   // 重置表单校验
@@ -57,6 +59,11 @@ const handleAddUser = () => {
     password: '',
   }
   isShowDrawer.value = true
+}
+// 点击角色的回调
+const handleEditRole = (row: UserData) => {
+  isShowRoleDrawer.value = true
+  console.log('row', row)
 }
 // 点击编辑用户的回调
 const handleEditUser = async (row: UserData) => {
@@ -90,6 +97,7 @@ const handleConfirm = async () => {
     }
   }
 }
+
 // 校验的回调函数
 const nameValidator: FormItemRule['validator'] = (_rule, value: string, callback) => {
   if (value.trim().length > 4) {
@@ -117,6 +125,20 @@ const rules = {
   name: [{ required: true, trigger: 'blur', validator: nameValidator }],
   username: [{ required: true, trigger: 'blur', validator: usernameValidator }],
   password: [{ required: true, trigger: 'blur', validator: passwordValidator }],
+}
+
+const checkedCities = ref(['Shanghai', 'Beijing'])
+const cities = ['Shanghai', 'Beijing', 'Guangzhou', 'Shenzhen']
+// 全选是否勾选的回调
+const handleCheckAllChange = (val: CheckboxValueType) => {
+  checkedCities.value = val ? cities : []
+  isIndeterminate.value = false
+}
+// 选中的城市变化的回调
+const handleCheckedCitiesChange = (value: CheckboxValueType[]) => {
+  const checkedCount = value.length
+  checkAll.value = checkedCount === cities.length
+  isIndeterminate.value = checkedCount > 0 && checkedCount < cities.length
 }
 // 监听分页参数变化
 watch(
@@ -158,7 +180,7 @@ defineOptions({ name: 'YunUser' })
         <el-table-column label="更新时间" align="center" prop="updateTime"></el-table-column>
         <el-table-column label="操作" align="center" width="200px">
           <template #default="{ row }">
-            <el-button type="primary" size="small">角色</el-button>
+            <el-button type="primary" size="small" @click="handleEditRole(row)">角色</el-button>
             <el-button type="primary" size="small" @click="handleEditUser(row)">编辑</el-button>
             <el-button type="danger" size="small">删除</el-button>
           </template>
@@ -194,6 +216,23 @@ defineOptions({ name: 'YunUser' })
       <template #footer>
         <el-button type="default" @click="isShowDrawer = false">取消</el-button>
         <el-button type="primary" @click="handleConfirm">确定</el-button>
+      </template>
+    </el-drawer>
+    <el-drawer v-model="isShowRoleDrawer">
+      <template #title>
+        <span>用户角色</span>
+      </template>
+      <template #default>
+        <el-checkbox
+          v-model="checkAll"
+          :indeterminate="isIndeterminate"
+          @change="handleCheckAllChange"
+        >
+          Check all
+        </el-checkbox>
+        <el-checkbox-group v-model="checkedCities" @change="handleCheckedCitiesChange">
+          <el-checkbox v-for="city in cities" :label="city" :key="city">{{ city }}</el-checkbox>
+        </el-checkbox-group>
       </template>
     </el-drawer>
   </div>

@@ -1,32 +1,30 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { createRoleList } from './role'
 // 生成用户列表数据函数
-function createUserList() {
+export function createUserList() {
   const userNames = [
-    { username: 'admin', name: '管理员' },
-    { username: 'user1', name: '用户1' },
-    { username: 'user2', name: '用户2' },
-    { username: 'user3', name: '用户3' },
-    { username: 'user4', name: '用户4' },
-    { username: 'user5', name: '用户5' },
-    { username: 'user6', name: '用户6' },
-    { username: 'user7', name: '用户7' },
-    { username: 'user8', name: '用户8' },
-    { username: 'user9', name: '用户9' },
-    { username: 'user10', name: '用户10' },
-    { username: 'user11', name: '用户11' },
-    { username: 'user12', name: '用户12' },
-    { username: 'user13', name: '用户13' },
-    { username: 'user14', name: '用户14' },
-    { username: 'user15', name: '用户15' },
-    { username: 'user16', name: '用户16' },
-    { username: 'user17', name: '用户17' },
-    { username: 'user18', name: '用户18' },
-    { username: 'user19', name: '用户19' },
-    { username: 'user20', name: '用户20' },
+    { username: 'admin', name: '张三' },
+    { username: 'user1', name: '李四' },
+    { username: 'user2', name: '王五' },
+    { username: 'user3', name: '赵六' },
+    { username: 'user4', name: '刘备' },
+    { username: 'user5', name: '关羽' },
+    { username: 'user6', name: '张飞' },
+    { username: 'user7', name: '诸葛亮' },
+    { username: 'user8', name: '黄忠' },
+    { username: 'user9', name: '马超' },
+    { username: 'user10', name: '赵云' },
+    { username: 'user11', name: '魏延' },
+    { username: 'user12', name: '曹操' },
+    { username: 'user13', name: '曹丕' },
+    { username: 'user14', name: '曹植' },
+    { username: 'user15', name: '司马懿' },
+    { username: 'user16', name: '司马昭' },
+    { username: 'user17', name: '许褚' },
+    { username: 'user18', name: '徐庶' },
+    { username: 'user19', name: '贾诩' },
+    { username: 'user20', name: '郭嘉' },
   ]
-
-  // 生成角色名称列表
-  const roleNames = ['超级管理员', '管理员', '普通用户', '游客']
 
   return userNames.map((user, index) => ({
     id: index + 1,
@@ -34,7 +32,7 @@ function createUserList() {
     password: '123456', // 默认密码
     name: user.name,
     phone: `1380013800${index < 10 ? `0${index}` : index}`,
-    roleName: roleNames[Math.floor(Math.random() * roleNames.length)],
+    roleName: createRoleList()[createRoleList().length - 1],
     createTime: new Date(Date.now() - Math.random() * 365 * 24 * 60 * 60 * 1000).toISOString(),
     updateTime: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
   }))
