@@ -61,7 +61,6 @@ export default [
       return {
         code: 200,
         data: {
-          message: '获取用户列表成功',
           records: paginatedData,
           total: userList.length,
           pageNum: pageNum,
@@ -137,8 +136,48 @@ export default [
       return {
         code: 200,
         data: {
-          message: '获取用户详情成功',
           ...user,
+        },
+        message: 'success',
+      }
+    },
+  },
+  // 更新用户信息接口
+  {
+    url: '/api/acl/user/update',
+    method: 'put',
+    response: ({ body }: { body: any }) => {
+      // 从请求体中获取用户ID
+      const userId = body.id
+      if (!userId) {
+        return {
+          code: 400,
+          data: null,
+          message: '无效的用户ID',
+        }
+      }
+      // 查找用户
+      const userIndex = userList.findIndex((item) => item.id === userId)
+      if (userIndex === -1) {
+        return {
+          code: 404,
+          data: null,
+          message: '用户不存在',
+        }
+      }
+      // 更新用户信息
+      const updatedUser = {
+        ...userList[userIndex],
+        ...body,
+        updateTime: new Date().toISOString(),
+      }
+      userList[userIndex] = updatedUser
+      // 返回更新后的用户信息
+      return {
+        code: 200,
+        data: {
+          message: '更新用户信息成功',
+          ...updatedUser,
         },
         message: 'success',
       }

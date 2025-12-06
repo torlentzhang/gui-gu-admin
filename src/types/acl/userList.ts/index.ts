@@ -13,3 +13,4 @@ export interface UserData {
 export type UserListResponse = RestfulRes<queryByPageRes<UserData>> // 用户列表响应体
 export type addUserResponse = RestfulRes<UserData> // 添加用户响应体
 export type UserDataResponse = RestfulRes<UserData> // 用户数据响应体
+export type updateUserResponse = RestfulRes<UserData> // 更新用户响应体

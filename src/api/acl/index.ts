@@ -5,12 +5,14 @@ import type {
   addUserResponse,
   UserDataResponse,
   UserData,
+  updateUserResponse,
 } from '@/types'
 
 enum API {
   USER_LIST = '/acl/user/list',
   ADD_USER = '/acl/user/add',
   USER_DATA = '/acl/user/data',
+  UPDATE_USER = '/acl/user/update',
 }
 
 /**
@@ -40,4 +42,14 @@ export const addUser = (params: UserData) => {
  */
 export const getUserData = (id: number) => {
   return request.get<void, UserDataResponse>(API.USER_DATA + id)
+}
+
+/**
+ * 更新用户信息
+ * @param id 用户ID
+ * @param params 用户数据
+ * @returns 返回更新用户响应数据
+ */
+export const updateUser = (params: UserData) => {
+  return request.put<UserData, updateUserResponse>(API.UPDATE_USER, params)
 }

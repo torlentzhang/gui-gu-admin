@@ -2,7 +2,7 @@
 import { reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入api
-import { getUserList, getUserData, addUser } from '@/api/acl'
+import { getUserList, getUserData, addUser, updateUser } from '@/api/acl'
 // 引入类型
 import type { UserData } from '@/types'
 // 引入自定义组件
@@ -13,6 +13,7 @@ const pageParams = reactive({
   pageNum: 1,
   pageSize: 3,
 })
+const idEdit = ref(false)
 const userList = ref<UserData[]>([]) // 用户列表
 const userData = ref<UserData>({
   name: '',
@@ -31,9 +32,18 @@ const getUserListData = async () => {
   }
   console.log(userList.value)
 }
+// 获取用户详情的函数
+const getUserDetail = async (id: number) => {
+  const res = await getUserData(id)
+  if (res.code === 200) {
+    Object.assign(userData.value, res.data)
+  }
+  console.log('userData.value', userData.value)
+}
 
 // 点击添加用户的回调
 const handleAddUser = () => {
+  idEdit.value = false
   userData.value = {
     name: '',
     username: '',
@@ -43,20 +53,30 @@ const handleAddUser = () => {
 }
 // 点击编辑用户的回调
 const handleEditUser = async (row: UserData) => {
+  idEdit.value = true
   isShowDrawer.value = true
-  const res = await getUserData(row.id as number)
-  console.log('点击编辑回调', res)
-  if (res.code === 200) {
-    userData.value = res.data
-  }
+  getUserDetail(row.id as number)
 }
-// 确认添加用户
-const confirmAddUser = async () => {
-  const res = await addUser(userData.value)
-  if (res.code === 200) {
-    isShowDrawer.value = false
-    getUserListData()
-    ElMessage.success('添加用户成功')
+// 点击确认的回调
+const handleConfirm = async () => {
+  // 添加用户
+  if (!idEdit.value) {
+    const res = await addUser(userData.value)
+    if (res.code === 200) {
+      isShowDrawer.value = false
+      getUserListData()
+      ElMessage.success('添加用户成功')
+    }
+  }
+  // 编辑用户信息
+  else {
+    const res = await updateUser(userData.value)
+    console.log('res', res)
+    if (res.code === 200) {
+      isShowDrawer.value = false
+      getUserListData()
+      ElMessage.success('更新用户成功')
+    }
   }
 }
 // 监听分页参数变化
@@ -116,7 +136,7 @@ defineOptions({ name: 'YunUser' })
     </el-card>
     <el-drawer v-model="isShowDrawer">
       <template #title>
-        <span v-if="!userData.id">添加用户</span>
+        <span v-if="!idEdit">添加用户</span>
         <span v-else>编辑用户</span>
       </template>
       <template #default>
@@ -134,7 +154,7 @@ defineOptions({ name: 'YunUser' })
       </template>
       <template #footer>
         <el-button type="default" @click="isShowDrawer = false">取消</el-button>
-        <el-button type="primary" @click="confirmAddUser">确定</el-button>
+        <el-button type="primary" @click="handleConfirm">确定</el-button>
       </template>
     </el-drawer>
   </div>
