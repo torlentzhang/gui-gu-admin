@@ -27,16 +27,20 @@ function createUserList() {
   ]
 
   const roles = createRoleList()
-  return userNames.map((user, index) => ({
-    id: index + 1,
-    username: user.username,
-    password: '123456', // 默认密码
-    name: user.name,
-    phone: `1380013800${index < 10 ? `0${index}` : index}`,
-    roleName: roles[index % roles.length], // 为不同用户分配不同的角色
-    createTime: new Date(Date.now() - Math.random() * 365 * 24 * 60 * 60 * 1000).toISOString(),
-    updateTime: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
-  }))
+  return userNames.map((user, index) => {
+    // 为每个用户默认分配普通用户角色
+    const userRoles: string[] = [roles[roles.length - 1]]
+    return {
+      id: index + 1,
+      username: user.username,
+      password: '123456', // 默认密码
+      name: user.name,
+      phone: `1380013800${index < 10 ? `0${index}` : index}`,
+      roleNames: userRoles, // 每个用户现在有一个角色数组
+      createTime: new Date(Date.now() - Math.random() * 365 * 24 * 60 * 60 * 1000).toISOString(),
+      updateTime: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
+    }
+  })
 }
 
 // 创建用户列表
@@ -80,9 +84,9 @@ export default [
       const randomPhone = `138${Math.floor(Math.random() * 100000000)
         .toString()
         .padStart(8, '0')}`
-      // 生成随机角色
-      const roleNames = ['超级管理员', '管理员', '普通用户', '游客']
-      const randomRole = roleNames[Math.floor(Math.random() * roleNames.length)]
+      // 为新用户默认分配普通用户角色
+      const userRoles: string[] = ['普通用户']
+
       // 创建新用户
       const newUser = {
         id: newId,
@@ -90,7 +94,7 @@ export default [
         password: body.password,
         name: body.name,
         phone: randomPhone,
-        roleName: randomRole,
+        roleNames: userRoles,
         createTime: new Date().toISOString(),
         updateTime: new Date().toISOString(),
       }

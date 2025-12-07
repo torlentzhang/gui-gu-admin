@@ -5,7 +5,7 @@ export interface UserData {
   password: string // 密码
   name: string // 姓名
   phone?: string // 手机号
-  roleName?: string // 角色名称
+  roleNames?: string[] // 角色名称数组
   createTime?: string // 创建时间
   updateTime?: string // 更新时间
 }

@@ -46,17 +46,19 @@ export default [
           message: '用户不存在',
         }
       }
-
-      // 根据用户的roleName在角色列表中查找对应的角色
-      const role = roleList.find((item) => item.roleName === user.roleName) || {
-        id: roleList.length + 1, // 为未找到的角色分配一个新ID
-        roleName: user.roleName,
-      }
-
+      // 根据用户的roleNames数组在角色列表中查找对应的角色数组
+      const roles = user.roleNames.map((roleName) => {
+        return (
+          roleList.find((item) => item.roleName === roleName) || {
+            id: roleList.length + 1 + roleList.filter((item) => item.id > roleList.length).length, // 为未找到的角色分配新ID
+            roleName: roleName,
+          }
+        )
+      })
       // 返回符合接口定义的响应数据
       return {
         code: 200,
-        data: role,
+        data: roles,
         message: 'success',
       }
     },

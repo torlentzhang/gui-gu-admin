@@ -1,10 +1,11 @@
 <script lang="ts" setup>
-import { reactive, ref, watch, useTemplateRef } from 'vue'
+import { reactive, ref, watch, useTemplateRef, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入api
 import { getUserList, getUserData, addUser, updateUser } from '@/api/acl/userList'
+import { getRoleList, getRoleById } from '@/api/acl/role'
 // 引入类型
-import type { UserData } from '@/types'
+import type { UserData, RoleData } from '@/types'
 import type { FormInstance, FormItemRule, CheckboxValueType } from 'element-plus'
 // 引入自定义组件
 import YunPagination from '@/components/YunElement/YunPagination.vue'
@@ -28,6 +29,8 @@ let isShowDrawer = ref(false)
 let isShowRoleDrawer = ref(false)
 const checkAll = ref(false)
 const isIndeterminate = ref(false)
+const roleList = ref<RoleData[]>([]) // 角色列表
+const checkedRoles = ref<number[]>([])
 
 // 获取用户列表函数
 const getUserListData = async () => {
@@ -35,6 +38,13 @@ const getUserListData = async () => {
   if (res.code === 200) {
     total.value = res.data.total
     userList.value = res.data.records
+  }
+}
+// 获取角色列表函数
+const getRoleListData = async () => {
+  const res = await getRoleList()
+  if (res.code === 200) {
+    roleList.value = res.data
   }
 }
 // 获取用户详情的函数
@@ -61,9 +71,13 @@ const handleAddUser = () => {
   isShowDrawer.value = true
 }
 // 点击角色的回调
-const handleEditRole = (row: UserData) => {
+const handleEditRole = async (row: UserData) => {
   isShowRoleDrawer.value = true
-  console.log('row', row)
+  Object.assign(userData.value, row)
+  const res = await getRoleById(row.id as number)
+  if (res.code === 200) {
+    checkedRoles.value = res.data.map((item) => item.id as number)
+  }
 }
 // 点击编辑用户的回调
 const handleEditUser = async (row: UserData) => {
@@ -127,23 +141,24 @@ const rules = {
   password: [{ required: true, trigger: 'blur', validator: passwordValidator }],
 }
 
-const checkedCities = ref(['Shanghai', 'Beijing'])
-const cities = ['Shanghai', 'Beijing', 'Guangzhou', 'Shenzhen']
 // 全选是否勾选的回调
 const handleCheckAllChange = (val: CheckboxValueType) => {
-  checkedCities.value = val ? cities : []
+  checkedRoles.value = val ? roleList.value.map((item) => item.id) : []
   isIndeterminate.value = false
 }
-// 选中的城市变化的回调
-const handleCheckedCitiesChange = (value: CheckboxValueType[]) => {
+// 选中的角色变化的回调
+const handleCheckedRolesChange = (value: CheckboxValueType[]) => {
   const checkedCount = value.length
-  checkAll.value = checkedCount === cities.length
-  isIndeterminate.value = checkedCount > 0 && checkedCount < cities.length
+  checkAll.value = checkedCount === roleList.value.length
+  isIndeterminate.value = checkedCount > 0 && checkedCount < roleList.value.length
 }
-// handleRoleConfirm 点击角色确认的回调
+// 点击角色确认的回调
 const handleRoleConfirm = async () => {
   isShowRoleDrawer.value = false
 }
+onMounted(() => {
+  getRoleListData()
+})
 // 监听分页参数变化
 watch(
   () => pageParams,
@@ -179,7 +194,7 @@ defineOptions({ name: 'YunUser' })
         <el-table-column label="id" align="center" prop="id"></el-table-column>
         <el-table-column label="姓名" align="center" prop="name"></el-table-column>
         <el-table-column label="用户名" align="center" prop="username"></el-table-column>
-        <el-table-column label="用户角色" align="center" prop="roleName"></el-table-column>
+        <el-table-column label="用户角色" align="center" prop="roleNames"></el-table-column>
         <el-table-column label="创建时间" align="center" prop="createTime"></el-table-column>
         <el-table-column label="更新时间" align="center" prop="updateTime"></el-table-column>
         <el-table-column label="操作" align="center" width="200px">
@@ -227,16 +242,25 @@ defineOptions({ name: 'YunUser' })
         <span>用户角色</span>
       </template>
       <template #default>
-        <el-checkbox
-          v-model="checkAll"
-          :indeterminate="isIndeterminate"
-          @change="handleCheckAllChange"
-        >
-          Check all
-        </el-checkbox>
-        <el-checkbox-group v-model="checkedCities" @change="handleCheckedCitiesChange">
-          <el-checkbox v-for="city in cities" :label="city" :key="city">{{ city }}</el-checkbox>
-        </el-checkbox-group>
+        <el-form>
+          <el-form-item label="用户名:">
+            <el-input v-model="userData.username" :disabled="true"></el-input>
+          </el-form-item>
+          <el-form-item>
+            <el-checkbox
+              v-model="checkAll"
+              :indeterminate="isIndeterminate"
+              @change="handleCheckAllChange"
+            >
+              Check all
+            </el-checkbox>
+            <el-checkbox-group v-model="checkedRoles" @change="handleCheckedRolesChange">
+              <el-checkbox v-for="role in roleList" :label="role.id" :key="role.id">
+                {{ role.roleName }}
+              </el-checkbox>
+            </el-checkbox-group>
+          </el-form-item>
+        </el-form>
       </template>
       <template #footer>
         <el-button type="default" @click="isShowRoleDrawer = false">取消</el-button>
