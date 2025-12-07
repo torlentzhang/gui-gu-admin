@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createRoleList } from './role'
 // 生成用户列表数据函数
-export function createUserList() {
+function createUserList() {
   const userNames = [
     { username: 'admin', name: '张三' },
     { username: 'user1', name: '李四' },
@@ -26,20 +26,21 @@ export function createUserList() {
     { username: 'user20', name: '郭嘉' },
   ]
 
+  const roles = createRoleList()
   return userNames.map((user, index) => ({
     id: index + 1,
     username: user.username,
     password: '123456', // 默认密码
     name: user.name,
     phone: `1380013800${index < 10 ? `0${index}` : index}`,
-    roleName: createRoleList()[createRoleList().length - 1],
+    roleName: roles[index % roles.length], // 为不同用户分配不同的角色
     createTime: new Date(Date.now() - Math.random() * 365 * 24 * 60 * 60 * 1000).toISOString(),
     updateTime: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
   }))
 }
 
 // 创建用户列表
-const userList = createUserList()
+export const userList = createUserList()
 
 export default [
   // 获取用户列表接口（分页）

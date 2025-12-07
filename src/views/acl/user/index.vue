@@ -2,7 +2,7 @@
 import { reactive, ref, watch, useTemplateRef } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入api
-import { getUserList, getUserData, addUser, updateUser } from '@/api/acl'
+import { getUserList, getUserData, addUser, updateUser } from '@/api/acl/userList'
 // 引入类型
 import type { UserData } from '@/types'
 import type { FormInstance, FormItemRule, CheckboxValueType } from 'element-plus'
@@ -140,6 +140,10 @@ const handleCheckedCitiesChange = (value: CheckboxValueType[]) => {
   checkAll.value = checkedCount === cities.length
   isIndeterminate.value = checkedCount > 0 && checkedCount < cities.length
 }
+// handleRoleConfirm 点击角色确认的回调
+const handleRoleConfirm = async () => {
+  isShowRoleDrawer.value = false
+}
 // 监听分页参数变化
 watch(
   () => pageParams,
@@ -233,6 +237,10 @@ defineOptions({ name: 'YunUser' })
         <el-checkbox-group v-model="checkedCities" @change="handleCheckedCitiesChange">
           <el-checkbox v-for="city in cities" :label="city" :key="city">{{ city }}</el-checkbox>
         </el-checkbox-group>
+      </template>
+      <template #footer>
+        <el-button type="default" @click="isShowRoleDrawer = false">取消</el-button>
+        <el-button type="primary" @click="handleRoleConfirm">确定</el-button>
       </template>
     </el-drawer>
   </div>
