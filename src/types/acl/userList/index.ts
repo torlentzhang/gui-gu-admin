@@ -1,4 +1,4 @@
-import type { RestfulRes, queryByPageRes,queryByPageReq } from '@/types/restfulApi'
+import type { RestfulRes, queryByPageRes, queryByPageReq } from '@/types/restfulApi'
 export interface UserData {
   id?: number // 用户ID
   username: string // 用户名
