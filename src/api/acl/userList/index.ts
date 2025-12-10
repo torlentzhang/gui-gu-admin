@@ -1,11 +1,14 @@
 import request from '@/utils/request'
 import type {
   UserListResponse,
-  queryByPageReq,
-  addUserResponse,
+  GetUserListReq,
+  AddUserResponse,
   UserDataResponse,
   UserData,
-  updateUserResponse,
+  UpdateUserResponse,
+  DeleteUserResponse,
+  DeleteUserListResponse,
+  DeleteUserListReq,
 } from '@/types'
 
 enum API {
@@ -13,6 +16,8 @@ enum API {
   ADD_USER = '/acl/user/add',
   USER_DATA = '/acl/user/data',
   UPDATE_USER = '/acl/user/update',
+  DELETE_USER = '/acl/user/delete/:id',
+  DELETE_USER_LIST = '/acl/user/delete/batch',
 }
 
 /**
@@ -20,8 +25,8 @@ enum API {
  * @param params 分页查询参数
  * @returns 返回用户列表响应数据
  */
-export const getUserList = (params: queryByPageReq) => {
-  return request.get<queryByPageReq, UserListResponse>(API.USER_LIST, {
+export const getUserList = (params: GetUserListReq) => {
+  return request.get<GetUserListReq, UserListResponse>(API.USER_LIST, {
     params,
   })
 }
@@ -32,7 +37,7 @@ export const getUserList = (params: queryByPageReq) => {
  * @returns 返回新增用户响应数据
  */
 export const addUser = (params: UserData) => {
-  return request.post<UserData, addUserResponse>(API.ADD_USER, params)
+  return request.post<UserData, AddUserResponse>(API.ADD_USER, params)
 }
 
 /**
@@ -51,5 +56,24 @@ export const getUserData = (id: number) => {
  * @returns 返回更新用户响应数据
  */
 export const updateUser = (params: UserData) => {
-  return request.put<UserData, updateUserResponse>(API.UPDATE_USER, params)
+  return request.put<UserData, UpdateUserResponse>(API.UPDATE_USER, params)
+}
+
+/**
+ * 删除用户
+ * @param id 用户ID
+ * @returns 返回删除用户响应数据
+ */
+export const deleteUser = (id: number) => {
+  return request.delete<void, DeleteUserResponse>(API.DELETE_USER.replace(':id', id.toString()))
+}
+/**
+ * 批量删除用户
+ * @param params 删除用户参数
+ * @returns 返回批量删除用户响应数据
+ */
+export const deleteUserList = (params: DeleteUserListReq) => {
+  return request.delete<DeleteUserListReq, DeleteUserListResponse>(API.DELETE_USER_LIST, {
+    data: params,
+  })
 }

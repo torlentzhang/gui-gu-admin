@@ -2,10 +2,17 @@
 import { reactive, ref, watch, useTemplateRef, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 // 引入api
-import { getUserList, getUserData, addUser, updateUser } from '@/api/acl/userList'
-import { getRoleList, getRoleById } from '@/api/acl/role'
+import {
+  getUserList,
+  getUserData,
+  addUser,
+  updateUser,
+  deleteUser,
+  deleteUserList,
+} from '@/api/acl/userList'
+import { getRoleList, getRoleById, addRoleByUserId } from '@/api/acl/role'
 // 引入类型
-import type { UserData, RoleData } from '@/types'
+import type { UserData, RoleData, DeleteUserListReq } from '@/types'
 import type { FormInstance, FormItemRule, CheckboxValueType } from 'element-plus'
 // 引入自定义组件
 import YunPagination from '@/components/YunElement/YunPagination.vue'
@@ -16,8 +23,9 @@ const pageParams = reactive({
   pageSize: 3,
 })
 const idEdit = ref(false) // 控制状态编辑和新增
-const searchParams = ref('')
+const keyWord = ref('') // 搜索参数
 const userList = ref<UserData[]>([]) // 用户列表
+const roleList = ref<RoleData[]>([]) // 角色列表
 const userData = ref<UserData>({
   name: '',
   username: '',
@@ -29,12 +37,13 @@ let isShowDrawer = ref(false)
 let isShowRoleDrawer = ref(false)
 const checkAll = ref(false)
 const isIndeterminate = ref(false)
-const roleList = ref<RoleData[]>([]) // 角色列表
+const checkedUser = ref<UserData[]>([])
 const checkedRoles = ref<number[]>([])
 
 // 获取用户列表函数
 const getUserListData = async () => {
-  const res = await getUserList(pageParams)
+  const params = { ...pageParams, userName: keyWord.value?.trim() || '' }
+  const res = await getUserList(params)
   if (res.code === 200) {
     total.value = res.data.total
     userList.value = res.data.records
@@ -54,9 +63,20 @@ const getUserDetail = async (id: number) => {
     Object.assign(userData.value, res.data)
   }
 }
-// 根据用户名查询用户函数
+// 点击搜索的回调
 const getUserBySearch = async () => {
-  console.log('后续添加根据用户名查询用户的功能')
+  getUserListData()
+}
+// 点击重置的回调
+const reset = () => {
+  keyWord.value = ''
+  pageParams.pageNum = 1
+  pageParams.pageSize = 3
+  getUserListData()
+}
+// 选择用户的回调函数
+const handleSelectUser = (val: UserData[]) => {
+  checkedUser.value = val
 }
 // 点击添加用户的回调
 const handleAddUser = () => {
@@ -69,6 +89,17 @@ const handleAddUser = () => {
     password: '',
   }
   isShowDrawer.value = true
+}
+// 批量删除用户的回调函数
+const handleDeleteUserList = async () => {
+  const userIdList = checkedUser.value.map((item) => item.id as number)
+  const res = await deleteUserList({ userIdList } as DeleteUserListReq)
+  if (res.code === 200) {
+    ElMessage.success('删除用户成功')
+    getUserListData()
+  } else {
+    ElMessage.error('删除用户失败')
+  }
 }
 // 点击角色的回调
 const handleEditRole = async (row: UserData) => {
@@ -86,6 +117,14 @@ const handleEditUser = async (row: UserData) => {
   idEdit.value = true
   isShowDrawer.value = true
   getUserDetail(row.id as number)
+}
+// 点击删除用户的回调
+const handleDeleteUser = async (row: UserData) => {
+  const res = await deleteUser(row.id as number)
+  if (res.code === 200) {
+    ElMessage.success('删除用户成功')
+    getUserListData()
+  }
 }
 // 点击确认的回调
 const handleConfirm = async () => {
@@ -113,13 +152,6 @@ const handleConfirm = async () => {
 }
 
 // 校验的回调函数
-const nameValidator: FormItemRule['validator'] = (_rule, value: string, callback) => {
-  if (value.trim().length > 4) {
-    callback()
-  } else {
-    callback(new Error('姓名长度不能小于5个字符'))
-  }
-}
 const usernameValidator: FormItemRule['validator'] = (_rule, value: string, callback) => {
   if (value.trim().length > 4) {
     callback()
@@ -136,7 +168,7 @@ const passwordValidator: FormItemRule['validator'] = (_rule, value: string, call
 }
 // 表单校验的规则对象
 const rules = {
-  name: [{ required: true, trigger: 'blur', validator: nameValidator }],
+  name: [{ required: true, trigger: 'blur' }],
   username: [{ required: true, trigger: 'blur', validator: usernameValidator }],
   password: [{ required: true, trigger: 'blur', validator: passwordValidator }],
 }
@@ -154,6 +186,14 @@ const handleCheckedRolesChange = (value: CheckboxValueType[]) => {
 }
 // 点击角色确认的回调
 const handleRoleConfirm = async () => {
+  // 调用添加角色接口
+  const res = await addRoleByUserId(userData.value.id as number, { rolesId: checkedRoles.value })
+  if (res.code === 200) {
+    ElMessage.success('添加角色成功')
+    getUserListData()
+  } else {
+    ElMessage.error(res.message || '添加角色失败')
+  }
   isShowRoleDrawer.value = false
 }
 onMounted(() => {
@@ -176,32 +216,52 @@ defineOptions({ name: 'YunUser' })
     <el-card style="height: 80px">
       <el-form :inline="true" class="search-form">
         <el-form-item label="用户名">
-          <el-input placeholder="请输入用户名" v-model="searchParams"></el-input>
+          <el-input placeholder="请输入用户名" v-model="keyWord"></el-input>
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="getUserBySearch">搜索</el-button>
-          <el-button type="primary">重置</el-button>
+          <el-button type="primary" @click="reset">重置</el-button>
         </el-form-item>
       </el-form>
     </el-card>
     <el-card style="margin-top: 20px">
       <el-button type="primary" @click="handleAddUser">添加用户</el-button>
-      <el-button type="danger">批量删除</el-button>
+      <el-button type="danger" @click="handleDeleteUserList">批量删除</el-button>
       <!-- 用户信息table -->
-      <el-table border style="margin-top: 10px" :data="userList">
+      <el-table
+        border
+        style="margin-top: 10px"
+        :data="userList"
+        @selection-change="handleSelectUser"
+      >
         <el-table-column type="selection" align="center"></el-table-column>
         <el-table-column label="序号" type="index" align="center"></el-table-column>
         <el-table-column label="id" align="center" prop="id"></el-table-column>
         <el-table-column label="姓名" align="center" prop="name"></el-table-column>
         <el-table-column label="用户名" align="center" prop="username"></el-table-column>
-        <el-table-column label="用户角色" align="center" prop="roleNames"></el-table-column>
+        <el-table-column label="用户角色" align="center">
+          <template #default="{ row }">
+            <el-tag
+              v-for="item in row.roleNames"
+              :key="item"
+              size="small"
+              style="margin-right: 5px"
+            >
+              {{ item }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column label="创建时间" align="center" prop="createTime"></el-table-column>
         <el-table-column label="更新时间" align="center" prop="updateTime"></el-table-column>
         <el-table-column label="操作" align="center" width="200px">
           <template #default="{ row }">
             <el-button type="primary" size="small" @click="handleEditRole(row)">角色</el-button>
             <el-button type="primary" size="small" @click="handleEditUser(row)">编辑</el-button>
-            <el-button type="danger" size="small">删除</el-button>
+            <el-popconfirm :title="`确认删除用户${row.name}吗？`" @confirm="handleDeleteUser(row)">
+              <template #reference>
+                <el-button type="danger" size="small">删除</el-button>
+              </template>
+            </el-popconfirm>
           </template>
         </el-table-column>
       </el-table>

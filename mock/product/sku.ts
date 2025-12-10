@@ -167,14 +167,14 @@ const mock: MockMethod[] = [
     url: '/api/product/sku/listByPage',
     method: 'get',
     response: (request: any): any => {
-      if (mockSkuList.length < 100) {
+      if (mockSkuList.length < 50) {
         // 生成更多SKU数据以实现分页效果
         // 为不同的spuId生成SKU数据，增加数据多样性
         const additionalSkus = [
           ...generateRandomSkuData(1, 5), // 为spuId=1生成5个SKU
-          ...generateRandomSkuData(2, 8), // 为spuId=2生成8个SKU
-          ...generateRandomSkuData(3, 10), // 为spuId=3生成10个SKU
-          ...generateRandomSkuData(4, 7), // 为spuId=4生成7个SKU
+          ...generateRandomSkuData(2, 6), // 为spuId=2生成8个SKU
+          ...generateRandomSkuData(3, 5), // 为spuId=3生成10个SKU
+          ...generateRandomSkuData(4, 3), // 为spuId=4生成7个SKU
         ]
 
         // 将生成的额外数据添加到mockSkuList中

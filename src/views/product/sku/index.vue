@@ -114,7 +114,6 @@ defineOptions({ name: 'YunSKU' })
             <el-button v-else type="default" size="small" @click="handleOffSale(row)">
               下架
             </el-button>
-            <el-button type="primary" size="small">编辑</el-button>
             <el-button type="primary" size="small" @click="showSkuDetail(row)">详情</el-button>
             <el-button type="danger" size="small" @click="handleDelete(row)">删除</el-button>
           </template>
