@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // 创建角色列表数据
-export const roleNames = ['超级管理员', '管理员', 'vip用户', '普通用户']
+import { roleList } from './roleList.ts'
 // 生成用户列表数据函数
 function createUserList() {
   const userNames = [
@@ -23,7 +23,7 @@ function createUserList() {
   ]
   const userList = userNames.map((user, index) => {
     // 为每个用户默认分配第一个角色（超级管理员）
-    const userRoles: string[] = [roleNames[0]]
+    const userRoles: string[] = [roleList[0].roleName]
     return {
       id: index + 1,
       username: user.username,
@@ -38,11 +38,6 @@ function createUserList() {
   return userList
 }
 const userList = createUserList()
-const roleList = roleNames.map((roleName, index) => ({
-  id: index + 1,
-  roleName,
-}))
-
 export default [
   // 获取用户列表接口（分页）
   {
@@ -89,7 +84,6 @@ export default [
         .padStart(8, '0')}`
       // 为新用户默认分配普通用户角色
       const userRoles: string[] = ['普通用户']
-
       // 创建新用户
       const newUser = {
         id: newId,
@@ -185,19 +179,6 @@ export default [
           message: '更新用户信息成功',
           ...updatedUser,
         },
-        message: 'success',
-      }
-    },
-  },
-  // 获取角色列表接口
-  {
-    url: '/api/acl/role/list',
-    method: 'get',
-    response: () => {
-      // 返回符合接口定义的响应数据
-      return {
-        code: 200,
-        data: roleList,
         message: 'success',
       }
     },

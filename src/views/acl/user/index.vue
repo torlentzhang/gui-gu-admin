@@ -10,7 +10,7 @@ import {
   deleteUser,
   deleteUserList,
 } from '@/api/acl/userList'
-import { getRoleList, getRoleById, addRoleByUserId } from '@/api/acl/role'
+import { getRoleList, getRoleById, assignRoleByUserId } from '@/api/acl/role'
 // 引入类型
 import type { UserData, RoleData, DeleteUserListReq } from '@/types'
 import type { FormInstance, FormItemRule, CheckboxValueType } from 'element-plus'
@@ -175,7 +175,7 @@ const rules = {
 
 // 全选是否勾选的回调
 const handleCheckAllChange = (val: CheckboxValueType) => {
-  checkedRoles.value = val ? roleList.value.map((item) => item.id) : []
+  checkedRoles.value = val ? roleList.value.map((item) => item.id as number) : []
   isIndeterminate.value = false
 }
 // 选中的角色变化的回调
@@ -187,7 +187,7 @@ const handleCheckedRolesChange = (value: CheckboxValueType[]) => {
 // 点击角色确认的回调
 const handleRoleConfirm = async () => {
   // 调用添加角色接口
-  const res = await addRoleByUserId(userData.value.id as number, { rolesId: checkedRoles.value })
+  const res = await assignRoleByUserId(userData.value.id as number, { rolesId: checkedRoles.value })
   if (res.code === 200) {
     ElMessage.success('添加角色成功')
     getUserListData()
