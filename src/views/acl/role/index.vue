@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import YunPagination from '@/components/YunElement/YunPagination.vue'
+import RoleDrawer from './components/RoleDrawer.vue'
 import { reactive, ref, watch, useTemplateRef } from 'vue'
 import { getRoleListByPage } from '@/api/acl/role'
 import type { RoleData } from '@/types'
@@ -92,6 +93,7 @@ defineOptions({ name: 'YunRole' })
       </template>
     </el-card>
     <AddRoleDialog ref="roleDialogRef" @success="handleSuccess"></AddRoleDialog>
+    <RoleDrawer></RoleDrawer>
   </div>
 </template>
 

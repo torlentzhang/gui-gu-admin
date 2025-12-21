@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 export const roleNames = ['超级管理员', '管理员', 'vip用户', '普通用户']
 // 创建角色列表数据
 export const roleList = roleNames.map((roleName, index) => {
