@@ -1,12 +1,13 @@
 <script lang="ts" setup>
 import YunPagination from '@/components/YunElement/YunPagination.vue'
 import RoleDrawer from './components/RoleDrawer.vue'
+import AddRoleDialog from './components/RoleDialog.vue'
+
 import { reactive, ref, watch, useTemplateRef } from 'vue'
 import { getRoleListByPage } from '@/api/acl/role'
 import type { RoleData } from '@/types'
 
-import AddRoleDialog from './components/RoleDialog.vue'
-
+const roleDrawerRef = useTemplateRef('roleDrawerRef')
 const keyWord = ref('')
 const total = ref(0)
 const pageParams = reactive({
@@ -36,7 +37,10 @@ const updateRole = (role: RoleData) => {
 const handleSuccess = () => {
   getRoleList()
 }
-
+// 分配权限回调
+const assignPermission = (role: RoleData) => {
+  roleDrawerRef.value?.openDrawer(role.id!)
+}
 // 监听分页参数变化
 watch(
   () => pageParams,
@@ -78,7 +82,7 @@ defineOptions({ name: 'YunRole' })
         <el-table-column label="修改时间" prop="updateTime" align="center"></el-table-column>
         <el-table-column label="操作" align="center">
           <template #default="{ row }">
-            <el-button type="primary">分配权限</el-button>
+            <el-button type="primary" @click="assignPermission(row)">分配权限</el-button>
             <el-button type="primary" @click="updateRole(row)">编辑</el-button>
             <el-button type="danger">删除</el-button>
           </template>
@@ -93,7 +97,7 @@ defineOptions({ name: 'YunRole' })
       </template>
     </el-card>
     <AddRoleDialog ref="roleDialogRef" @success="handleSuccess"></AddRoleDialog>
-    <RoleDrawer></RoleDrawer>
+    <RoleDrawer ref="roleDrawerRef"></RoleDrawer>
   </div>
 </template>
 

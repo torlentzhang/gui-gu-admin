@@ -1,61 +1,37 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
+import type { PermissionDataTree } from '@/types'
+import { getPermissionDataTree } from '@/api/acl/permission'
 
-const drawer = ref(true)
+const drawer = ref(false)
 const defaultProps = {
   children: 'children',
-  label: 'label',
+  label: 'name',
 }
-const data = [
-  {
-    id: 1,
-    label: 'Level one 1',
-    children: [
-      {
-        id: 4,
-        label: 'Level two 1-1',
-        children: [
-          {
-            id: 9,
-            label: 'Level three 1-1-1',
-          },
-          {
-            id: 10,
-            label: 'Level three 1-1-2',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 2,
-    label: 'Level one 2',
-    children: [
-      {
-        id: 5,
-        label: 'Level two 2-1',
-      },
-      {
-        id: 6,
-        label: 'Level two 2-2',
-      },
-    ],
-  },
-  {
-    id: 3,
-    label: 'Level one 3',
-    children: [
-      {
-        id: 7,
-        label: 'Level two 3-1',
-      },
-      {
-        id: 8,
-        label: 'Level two 3-2',
-      },
-    ],
-  },
-]
+const data = ref<PermissionDataTree[]>([])
+const selectedPermissionNames = ref<number[]>([])
+// 递归过滤选中的权限
+const filterCheckedPermissions = (nodes: PermissionDataTree[]) => {
+  nodes.forEach((item: PermissionDataTree) => {
+    if (item.select && !item.children) {
+      selectedPermissionNames.value.push(item.id!)
+    }
+    if (item.children && item.children.length > 0) {
+      filterCheckedPermissions(item.children)
+    }
+  })
+}
+// 打开抽屉的函数
+const openDrawer = async (roleId: number) => {
+  selectedPermissionNames.value = []
+  drawer.value = true
+  const res = await getPermissionDataTree(roleId)
+  if (res.code === 200) {
+    data.value = res.data
+    filterCheckedPermissions(data.value)
+  }
+}
+defineExpose({ openDrawer })
 defineOptions({ name: 'RoleDrawer' })
 </script>
 
@@ -67,9 +43,9 @@ defineOptions({ name: 'RoleDrawer' })
         :data="data"
         show-checkbox
         node-key="id"
-        :default-expanded-keys="[2, 3]"
-        :default-checked-keys="[5]"
         :props="defaultProps"
+        :default-checked-keys="selectedPermissionNames"
+        :default-expand-all="true"
       />
     </el-drawer>
   </div>

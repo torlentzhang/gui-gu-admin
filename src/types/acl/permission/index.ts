@@ -24,4 +24,4 @@ export interface PermissionDataTree {
   select?: boolean
 }
 
-export type PermissionDataTreeRes = RestfulRes<PermissionDataTree> // 全部权限数据的响应
+export type PermissionDataTreeRes = RestfulRes<PermissionDataTree[]> // 全部权限数据的响应
