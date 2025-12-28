@@ -25,3 +25,10 @@ export interface PermissionDataTree {
 }
 
 export type PermissionDataTreeRes = RestfulRes<PermissionDataTree[]> // 全部权限数据的响应
+export type setPermissionRes = RestfulRes<PermissionDataTree[]> // 设置权限的响应
+
+/** 设置权限的请求参数类型 */
+export type setPermissionReq = {
+  roleId: number
+  permissionIds: number[]
+}
