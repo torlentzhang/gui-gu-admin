@@ -133,4 +133,37 @@ export default [
       }
     },
   },
+  // 删除角色
+  {
+    url: '/api/acl/role/delete/:id',
+    method: 'delete',
+    response: ({ url }: { url: string }) => {
+      // 从URL中提取角色ID
+      const id = parseInt(url.split('/').pop() || '0', 10)
+      if (!id || isNaN(id)) {
+        return {
+          code: 400,
+          data: null,
+          message: '无效的角色ID',
+        }
+      }
+      // 查找角色索引
+      const roleIndex = roleList.findIndex((role) => role.id === id)
+      if (roleIndex === -1) {
+        return {
+          code: 404,
+          data: null,
+          message: '角色不存在',
+        }
+      }
+      // 从角色列表中删除角色
+      roleList.splice(roleIndex, 1)
+      // 返回符合接口定义的响应数据
+      return {
+        code: 200,
+        data: null,
+        message: 'success',
+      }
+    },
+  },
 ]

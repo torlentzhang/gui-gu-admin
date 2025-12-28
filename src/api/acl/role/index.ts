@@ -9,6 +9,7 @@ import type {
   RoleListResponseByPage,
   AddRoleResponse,
   UpdateRoleResponse,
+  DeleteRoleResponse,
 } from '@/types'
 
 // 枚举api地址
@@ -19,6 +20,7 @@ enum API {
   ROLE_LIST_BY_PAGE = '/acl/role/listByPage', // 获取角色列表（分页）
   ADD_ROLE = '/acl/role/add', // 添加角色
   UPDATE_ROLE = '/acl/role/update', // 更新角色
+  DELETE_ROLE = '/acl/role/delete/:id', // 删除角色
 }
 
 /**
@@ -79,4 +81,13 @@ export const addRole = (data: RoleData) => {
  */
 export const updateRole = (data: RoleData) => {
   return request.put<RoleData, UpdateRoleResponse>(API.UPDATE_ROLE, data)
+}
+
+/**
+ * 删除角色
+ * @param id - 角色id
+ * @returns {Promise<DeleteRoleResponse>} 删除角色响应体
+ */
+export const deleteRole = (id: number) => {
+  return request.delete<void, DeleteRoleResponse>(API.DELETE_ROLE.replace(':id', id.toString()))
 }

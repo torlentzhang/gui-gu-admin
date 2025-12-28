@@ -14,6 +14,7 @@ export type AssignRoleResponse = RestfulRes<UserData> // 给用户分配角色�
 export type RoleListResponseByPage = RestfulRes<queryByPageRes<RoleData>> // 分页查询角色列表响应体
 export type AddRoleResponse = RestfulRes<RoleData> // 给用户添加角色响应体
 export type UpdateRoleResponse = RestfulRes<RoleData> // 更新角色响应体
+export type DeleteRoleResponse = RestfulRes<void> // 删除角色响应体
 
 // 给用户分配角色请求体
 export interface AssignRoleRequest {

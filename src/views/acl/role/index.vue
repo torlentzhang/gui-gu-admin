@@ -4,8 +4,9 @@ import RoleDrawer from './components/RoleDrawer.vue'
 import AddRoleDialog from './components/RoleDialog.vue'
 
 import { reactive, ref, watch, useTemplateRef } from 'vue'
-import { getRoleListByPage } from '@/api/acl/role'
+import { getRoleListByPage, deleteRole } from '@/api/acl/role'
 import type { RoleData } from '@/types'
+import { ElMessage } from 'element-plus'
 
 const roleDrawerRef = useTemplateRef('roleDrawerRef')
 const keyWord = ref('')
@@ -32,6 +33,17 @@ const addRole = () => {
 // 编辑角色回调
 const updateRole = (role: RoleData) => {
   roleDialogRef.value?.openDialog(role)
+}
+// 删除角色回调
+const handleDelete = async (id: number) => {
+  const res = await deleteRole(id)
+  if (res.code === 200) {
+    ElMessage({
+      type: 'success',
+      message: '删除成功',
+    })
+    getRoleList()
+  }
 }
 // 对话框成功的回调
 const handleSuccess = () => {
@@ -84,7 +96,14 @@ defineOptions({ name: 'YunRole' })
           <template #default="{ row }">
             <el-button type="primary" @click="assignPermission(row)">分配权限</el-button>
             <el-button type="primary" @click="updateRole(row)">编辑</el-button>
-            <el-button type="danger">删除</el-button>
+            <el-popconfirm
+              :title="`确认删除角色${row.roleName}吗？`"
+              @confirm="handleDelete(row.id)"
+            >
+              <template #reference>
+                <el-button type="primary">删除</el-button>
+              </template>
+            </el-popconfirm>
           </template>
         </el-table-column>
       </el-table>
