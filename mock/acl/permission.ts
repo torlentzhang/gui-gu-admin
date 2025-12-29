@@ -3,7 +3,7 @@ import { MockMethod } from 'vite-plugin-mock'
 const generateTime = () => new Date().toISOString()
 
 // 基础权限数据结构
-const allPermissions = [
+export const allPermissions = [
   {
     id: 1,
     pid: 0,
@@ -329,7 +329,6 @@ const allPermissions = [
   },
 ]
 // 定义角色权限策略（需要持久化，所以定义在外面）
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const rolePermissions: Record<number, Record<string, boolean>> = {
   // 超级管理员 - 所有权限
   1: {

@@ -49,9 +49,9 @@ export const constantRoutes = [
     redirect: '/acl/permission',
     children: [
       {
-        name: 'yun-permission',
-        path: '/acl/permission',
-        component: () => import('@/views/acl/permission/index.vue'),
+        name: 'yun-menu',
+        path: '/acl/menu',
+        component: () => import('@/views/acl/menu/index.vue'),
         meta: { title: '菜单管理', icon: 'Menu' },
       },
       {
