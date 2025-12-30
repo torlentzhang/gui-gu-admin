@@ -2,8 +2,8 @@ import type { RestfulRes } from '@/types'
 
 /** 权限类型枚举，按钮为1，菜单为2 */
 export enum PermissionType {
-  button = 1,
-  menu = 2,
+  BUTTON = 1,
+  MENU = 2,
 }
 /** 权限层级枚举，1为一级，2为二级，3为三级 */
 export enum PermissionLevelType {
@@ -18,8 +18,8 @@ export interface PermissionDataTree {
   name: string
   createTime?: string
   updateTime?: string
-  type: PermissionType
-  level: PermissionLevelType
+  type: PermissionType | ''
+  level?: PermissionLevelType
   children?: PermissionDataTree[]
   select?: boolean
 }
