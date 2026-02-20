@@ -14,6 +14,7 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn' // element-plus中文语言
 import * as ElementPlusIconsVue from '@element-plus/icons-vue' // element-plus图标库
 import pinia from '@/store' // 引入pinia状态管理
 import 'virtual:svg-icons-register' // 引入svg注册插件
+import 'element-plus/theme-chalk/dark/css-vars.css' //引入element-plus暗黑模式
 
 const app = createApp(App) // 创建app
 

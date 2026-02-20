@@ -19,7 +19,7 @@ defineOptions({ name: 'YunLayout' })
 <template>
   <div class="layout-container">
     <!-- 左侧菜单开始 -->
-    <div class="layout-left-menu">
+    <div class="layout-left-menu" :class="{ fold: settingStore.isFold ? true : false }">
       <!-- logo -->
       <YunLogo></YunLogo>
       <!-- 滚动条 -->
@@ -61,6 +61,9 @@ defineOptions({ name: 'YunLayout' })
     height: 100vh;
     background-color: $layout-leftmenu-color;
     transition: all 0.3s;
+    &.fold {
+      width: $layout-leftmenu-with-fold;
+    }
     .left-menu-scrollbar {
       height: calc(100vh - $logo-container-height);
       .el-menu {
@@ -87,7 +90,6 @@ defineOptions({ name: 'YunLayout' })
     top: $layout-toptabbar-height;
     width: calc(100% - $layout-leftmenu-with);
     height: calc(100vh - $layout-toptabbar-height);
-    background-color: #fff;
     padding: 20px;
     overflow: auto;
     transition: all 0.3s;

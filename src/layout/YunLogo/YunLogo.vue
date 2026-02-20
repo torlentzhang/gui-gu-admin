@@ -20,6 +20,7 @@ const title = import.meta.env.VITE_APP_TITLE // 从env中引入项目标题
   width: 100%;
   align-items: center;
   padding: 0 10px;
+  overflow: hidden;
   img {
     width: 40px;
     height: 40px;
