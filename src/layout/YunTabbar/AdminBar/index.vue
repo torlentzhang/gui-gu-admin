@@ -67,7 +67,6 @@ const changeThemeMode = () => {
 /** 设置主题颜色 */
 const setColor = () => {
   const html = document.documentElement
-  console.log('111', html.style)
   html.style.setProperty('--el-color-primary', color.value)
 }
 defineOptions({ name: 'AdminBar' })

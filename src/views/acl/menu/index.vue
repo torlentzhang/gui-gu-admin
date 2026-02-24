@@ -13,7 +13,6 @@ const getMenuListFn = async () => {
   const res = await getMenuList()
   if (res.code === 200) {
     menuList.value = res.data || []
-    console.log('menuList', menuList.value)
   }
 }
 

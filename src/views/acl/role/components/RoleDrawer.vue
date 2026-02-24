@@ -38,7 +38,6 @@ const openDrawer = async (roleId: number) => {
 /** 复选框改变的回调 */
 const handleCheckChange = () => {
   selectedPermissionIds.value = treeRef.value?.getCheckedKeys() || []
-  console.log('selectedPermissionIds', selectedPermissionIds.value)
 }
 /** 点击确认的回调 */
 const handleSubmit = async () => {
@@ -46,7 +45,6 @@ const handleSubmit = async () => {
     roleId: currentRoleId.value,
     permissionIds: selectedPermissionIds.value,
   })
-  console.log('selectedPermissionNames', selectedPermissionIds.value)
   if (res.code === 200) {
     ElMessage.success('权限分配成功')
     drawer.value = false

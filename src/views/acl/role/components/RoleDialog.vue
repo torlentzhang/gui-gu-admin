@@ -16,7 +16,6 @@ const openDialog = (role?: RoleData) => {
   ruleFormRef.value?.clearValidate()
   if (role?.id) {
     Object.assign(formData.value, JSON.parse(JSON.stringify(role)))
-    console.log('role', role)
   } else {
     formData.value = { roleName: '' }
   }

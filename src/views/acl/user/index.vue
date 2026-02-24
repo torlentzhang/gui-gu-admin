@@ -142,7 +142,6 @@ const handleConfirm = async () => {
   // 编辑用户信息
   else {
     const res = await updateUser(userData.value)
-    console.log('res', res)
     if (res.code === 200) {
       isShowDrawer.value = false
       getUserListData()
